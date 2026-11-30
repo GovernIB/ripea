@@ -749,6 +749,7 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
     		"from DocumentEntity d " +
     		"join d.contingut c " +
             "where c.expedient = :expedient " +
+            "and c.esborrat = 0 " +
             "and d.arxiuEstat = es.caib.ripea.service.intf.dto.ArxiuEstatEnumDto.DEFINITIU")
     Boolean expedientHasDocumentsDefinitius(@Param("expedient") ExpedientEntity expedient);
 
@@ -756,6 +757,7 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
     		"from DocumentEntity d " +
     		"join d.contingut c " +
             "where c.pare = :carpeta " +
+            "and c.esborrat = 0 " +
             "and d.arxiuEstat = es.caib.ripea.service.intf.dto.ArxiuEstatEnumDto.DEFINITIU")
     Boolean carpetaHasDocumentsDefinitius(@Param("carpeta") CarpetaEntity carpeta);
 

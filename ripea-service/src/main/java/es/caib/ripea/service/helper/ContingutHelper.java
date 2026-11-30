@@ -1510,8 +1510,8 @@ public class ContingutHelper {
 		}
 		
 		//O no es definitiu, o la propietat de esborrar definitius esta a true
-		boolean permetEsborrarPerDefinitiu = (conteDocumentsDefinitius(contingut) && isPermesEsborrarFinals()) || 
-				!conteDocumentsDefinitius(contingut);
+		boolean conteDefinitius = conteDocumentsDefinitius(contingut);
+		boolean permetEsborrarPerDefinitiu = !conteDefinitius || isPermesEsborrarFinals();
 		
 		if (permetEsborrarPerDefinitiu) {
 			if (!conteDocumentsAnotacions(contingut)) {
@@ -1611,6 +1611,8 @@ public class ContingutHelper {
 		ContingutEntity deproxied = HibernateHelper.deproxy(contingut);
 		if (deproxied instanceof ExpedientEntity || deproxied instanceof CarpetaEntity) {
 			for (ContingutEntity contingutFill: contingut.getFills()) {
+				if (contingutFill.getEsborrat() != 0)
+					continue;
 				conteDefinitius = conteDocumentsDefinitius(contingutFill);
 				if (conteDefinitius)
 					break;

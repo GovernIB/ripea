@@ -19,6 +19,7 @@ public interface DocumentResourceRepository extends BaseRepository<DocumentResou
     @Query("select case when count(d) > 0 then true else false end " +
             "from DocumentResourceEntity d " +
             "where d.expedient = :expedient " +
+            "and d.esborrat = 0 " +
             "and d.arxiuEstat = es.caib.ripea.service.intf.dto.ArxiuEstatEnumDto.DEFINITIU")
     Boolean expedientHasDocumentsDefinitius(@Param("expedient") ExpedientResourceEntity expedient);
 
