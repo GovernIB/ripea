@@ -70,6 +70,11 @@ public class IncorporacioDocumentsSegonPlaHelper {
 	private final Map<String, Date> darreraComprovacio = new ConcurrentHashMap<>();
 	/** Darrer valor incorrecte avisat de cada propietat, per no repetir l'avís a cada comprovació. */
 	private final Map<String, String> darrerValorIncorrecte = new ConcurrentHashMap<>();
+	/**
+	 * Processos en execució. En reprogramar la tasca des del monitor de tasques, l'execució en curs no s'interromp i la
+	 * nova programació no n'ha d'iniciar una altra mentre aquesta no acabi.
+	 */
+	private final Set<String> enExecucio = ConcurrentHashMap.newKeySet();
 
 	/** Processa un element i retorna el missatge del resultat; una excepció indica que l'element ha fallat. */
 	@FunctionalInterface
@@ -91,6 +96,28 @@ public class IncorporacioDocumentsSegonPlaHelper {
 		}
 		LocalDateTime seguent = cron.next(toLocalDateTime(anterior));
 		return seguent != null && !seguent.isAfter(toLocalDateTime(ara));
+	}
+
+	/**
+	 * Reinicia la comprovació del procés com en arrencar el servidor: les execucions del cron anteriors a aquest moment
+	 * ja no s'executen. Es crida en reprogramar la tasca des del monitor de tasques: si s'havia aturat feia dies, no
+	 * s'ha d'iniciar en aquell moment (p.ex. en horari de feina) per recuperar l'execució perduda.
+	 */
+	public void reiniciarComprovacio(String codiProces) {
+		darreraComprovacio.put(codiProces, new Date());
+	}
+
+	/**
+	 * Marca el procés com a iniciat. Retorna false si ja n'hi ha una execució en curs, i llavors no s'ha d'iniciar.
+	 * Si retorna true, en acabar cal cridar {@link #desmarcarEnExecucio(String)}.
+	 */
+	public boolean marcarEnExecucio(String codiProces) {
+		return enExecucio.add(codiProces);
+	}
+
+	/** Marca el procés com a acabat: la propera execució del cron ja el pot iniciar. */
+	public void desmarcarEnExecucio(String codiProces) {
+		enExecucio.remove(codiProces);
 	}
 
 	/** Propera execució segons el cron de la propietat, o null si està buida o no és vàlida. */

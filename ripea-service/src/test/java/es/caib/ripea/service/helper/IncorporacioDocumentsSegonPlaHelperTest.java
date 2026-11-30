@@ -13,16 +13,21 @@ import java.io.IOException;
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
 import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import com.sun.jersey.api.client.ClientResponse;
 import com.sun.jersey.api.client.UniformInterfaceException;
@@ -30,8 +35,8 @@ import com.sun.jersey.api.client.UniformInterfaceException;
 import es.caib.plugins.arxiu.caib.ArxiuCaibException;
 
 /**
- * Tests unitaris per a IncorporacioDocumentsSegonPlaHelper: classificació dels errors de disponibilitat i ús del
- * darrer id desat. Els escenaris amb més d'un element no s'hi inclouen perquè el bucle espera 5 s entre elements.
+ * Tests unitaris per a IncorporacioDocumentsSegonPlaHelper: classificació dels errors de disponibilitat, ús del
+ * darrer id desat i moment d'inici del procés (també en reprogramar-lo des del monitor de tasques). Els escenaris amb més d'un element no s'hi inclouen perquè el bucle espera 5 s entre elements.
  */
 @ExtendWith(MockitoExtension.class)
 class IncorporacioDocumentsSegonPlaHelperTest {
@@ -186,6 +191,52 @@ class IncorporacioDocumentsSegonPlaHelperTest {
 				progres -> {});
 
 		verify(configHelper, never()).updateConfigNewTransaction(anyString(), anyString());
+	}
+
+	// ---------------------------------------------------------------- isMomentInici i reprogramació
+
+	@Test
+	void execucioDelCronPosteriorALaComprovacioAnteriorIniciaElProces() {
+		when(configHelper.getConfig(PROPIETAT_CRON)).thenReturn(cronDiariLlunyDeAra());
+		// Com una tasca aturada fa dos dies: la propera comprovació recupera l'execució perduda
+		darreraComprovacio().put("proces", faDosDies());
+
+		assertThat(helper.isMomentInici("proces", PROPIETAT_CRON)).isTrue();
+	}
+
+	@Test
+	void reiniciarComprovacioNoRecuperaLesExecucionsAnteriors() {
+		when(configHelper.getConfig(PROPIETAT_CRON)).thenReturn(cronDiariLlunyDeAra());
+		darreraComprovacio().put("proces", faDosDies());
+
+		helper.reiniciarComprovacio("proces");
+
+		assertThat(helper.isMomentInici("proces", PROPIETAT_CRON)).isFalse();
+	}
+
+	@Test
+	void unProcesEnExecucioNoEsPotTornarAIniciarFinsQueAcabi() {
+		assertThat(helper.marcarEnExecucio("proces")).isTrue();
+		assertThat(helper.marcarEnExecucio("proces")).isFalse();
+		assertThat(helper.marcarEnExecucio("altre")).isTrue();
+
+		helper.desmarcarEnExecucio("proces");
+
+		assertThat(helper.marcarEnExecucio("proces")).isTrue();
+	}
+
+	/** Cron diari a 12 h de l'hora actual, perquè cap execució no caigui entre dues crides seguides del test. */
+	private static String cronDiariLlunyDeAra() {
+		return "0 0 " + ((LocalDateTime.now().getHour() + 12) % 24) + " * * *";
+	}
+
+	private static Date faDosDies() {
+		return Date.from(LocalDateTime.now().minusDays(2).atZone(ZoneId.systemDefault()).toInstant());
+	}
+
+	@SuppressWarnings("unchecked")
+	private Map<String, Date> darreraComprovacio() {
+		return (Map<String, Date>) ReflectionTestUtils.getField(helper, "darreraComprovacio");
 	}
 
 	private static ClientResponse respostaAmbEstat(int estat) {
