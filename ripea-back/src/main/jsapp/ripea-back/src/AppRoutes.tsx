@@ -52,7 +52,8 @@ import Accesibilitat from "./pages/Accesibilitat.tsx";
 import Sitemap from "./pages/Sitemap.tsx";
 import UsuariGrid from "./pages/usuari/UsuariGrid.tsx";
 import Load from "./components/Load.tsx";
-import Inici, {PAGINA_ENTRADA_INICI, RUTA_INICI} from "./pages/inici/Inici.tsx";
+import Inici, {PAGINA_ENTRADA_INICI} from "./pages/inici/Inici.tsx";
+import {RUTA_INICI} from "./pages/inici/rutaInici.ts";
 
 const ProtectedRoute = ({ allowedRoles = [], params = [] }: any) => {
     const {value: user, isLoaded} = useUserSession();

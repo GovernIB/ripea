@@ -10,9 +10,6 @@ import { TargetaIndicador, TargetaIndicadorCarregant } from './TargetaIndicador.
 import { DetallTascaContext, LlistaResum, LlistaResumCarregant } from './LlistaResum.tsx';
 import { CATALEG_LLISTES } from './catalegLlistes.tsx';
 
-/** Ruta de la pantalla d'inici. */
-export const RUTA_INICI = '/inici';
-
 /**
  * Valor de la preferència del perfil `paginaEntrada` (PaginaEntradaEnum del backend) per entrar a la
  * pantalla d'inici en lloc de la pantalla per defecte del rol.

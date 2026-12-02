@@ -14,7 +14,7 @@ import { useToProgramaAntic } from '@src/pages/user/UserHeadToolbar';
 import { useLocation } from 'react-router-dom';
 import { useUserSession } from '@src/components/Session';
 import { icons } from '@src/util/icons';
-import { RUTA_INICI } from '@src/pages/inici/Inici';
+import { RUTA_INICI } from '@src/pages/inici/rutaInici';
 
 const filterHiddenEntries = (entries: any[]): any[] =>
     entries

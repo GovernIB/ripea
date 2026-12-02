@@ -4,6 +4,7 @@ import {StyledBadge} from "../../components/StyledBadge.tsx";
 import {useCapsaleraColors} from "../../components/Session.tsx";
 import {useTranslation} from "react-i18next";
 import {useResourceApiContext} from "reactlib";
+import {RUTA_INICI} from "../inici/rutaInici.ts";
 import {
     Link as RouterLink,
     LinkProps as RouterLinkProps,
@@ -87,6 +88,13 @@ const UserHeadToolbar = () => {
                 if (location.pathname.includes('/tasca/')) {
                     const url = location.pathname.replace('/tasca/', '?tascaId=') + '&origenTasques=true';
                     toProgramaAntic(url);
+                    return;
+                }
+
+                // La pantalla d'inici no existeix a la interfície clàssica: s'hi entra per /index, que porta cada
+                // rol a la seva pantalla per defecte (el llistat d'expedients, excepte els rols de configuració).
+                if (location.pathname === RUTA_INICI) {
+                    toProgramaAntic('/index?interficie=JSP');
                     return;
                 }
 
