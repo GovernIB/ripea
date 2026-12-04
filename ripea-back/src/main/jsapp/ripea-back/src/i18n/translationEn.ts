@@ -2401,6 +2401,7 @@ const translationEn = {
         propietats: {
             title: "Property",
             empty: "No properties found",
+            noEditable: 'Not editable: the value is defined in the server properties files',
             action: {
                 sync: {
                     label: "Synchronize with JBoss",

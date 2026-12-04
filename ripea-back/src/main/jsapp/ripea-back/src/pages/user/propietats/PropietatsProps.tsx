@@ -18,6 +18,7 @@ import {
 import * as builder from "../../../util/springFilterUtils.ts";
 import {DetailCard} from "../../../components/CardData.tsx";
 import {usePropietatsDialog} from "./PropietatsDialog.tsx";
+import { CampNoEditable } from './CampNoEditable';
 import {DraggableGridRowHandler, DraggableItem} from "../../../components/DraggableContext.tsx";
 import {DndContext} from "@dnd-kit/core";
 import {dndScreenReaderInstructions} from "../../../util/dndAccessibility.tsx";
@@ -72,7 +73,7 @@ export const TextHighlight: React.FC<{ text: string; match?: string; ignoreCase?
 const PropsListItem: React.FC<{ item: any; highlight?: string, handleSaveClick: (value: any) => void }> = (props) => {
     const { item, highlight, handleSaveClick } = props;
     const { t } = useTranslation();
-    const disabled = item.jbossProperty;
+    const readOnly = item.jbossProperty;
     const password = item.type.id === 'PASSWORD' ? true : undefined;
     const decimalScale = item.type.id === 'INT' ? 0 : undefined;
 
@@ -83,6 +84,20 @@ const PropsListItem: React.FC<{ item: any; highlight?: string, handleSaveClick: 
         setChangedValue(value);
     };
     const {handleOpen, dialog} = usePropietatsDialog();
+    const camp = (
+        <FormField
+            field={field}
+            name={'item.key'}
+            value={changedValue}
+            inline
+            // password={password}
+            decimalScale={decimalScale}
+            readOnly={readOnly}
+            onChange={handleFieldOnChange}
+            componentProps={{ type: password ?'password' :field.type, placeholder: item.key, helperText: item.key }}
+        />
+    );
+
     return (
         <DraggableItem id={item.id} data={item} style={{ width: '100%' }}>
         <Grid container spacing={2} sx={{ width: '100%' }}>
@@ -90,21 +105,11 @@ const PropsListItem: React.FC<{ item: any; highlight?: string, handleSaveClick: 
                 <TextHighlight text={item.description} match={highlight} ignoreCase />
             </Grid>
             <Grid size={6}>
-                <FormField
-                    field={field}
-                    name={'item.key'}
-                    value={changedValue}
-                    inline
-                    // password={password}
-                    decimalScale={decimalScale}
-                    disabled={disabled}
-                    onChange={handleFieldOnChange}
-                    componentProps={{ type: password ?'password' :field.type, placeholder: item.key, helperText: item.key }}
-                />
+                {readOnly ? <CampNoEditable motiu={t('page.propietats.noEditable')}>{camp}</CampNoEditable> : camp}
             </Grid>
             <Grid size={1.5}>
                 <Box sx={{ display: 'flex', justifyContent: 'end' }}>
-                     {(!disabled) && (<>
+                     {(!readOnly) && (<>
                         <IconButton
                             size="small"
                             onClick={() => handleSaveClick(changedValue)}
@@ -216,8 +221,13 @@ export const PropietatsProps: React.FC<{ quickFilter?: string; entitatCodi?: str
     return (
         group != null &&
         configs != null && (<>
-            <Box sx={{ px: 3 }}>
-                <DetailCard title={group.description}>
+            <Box sx={{ height: '100%' }}>
+                <DetailCard
+                    key={group.id}
+                    title={group.description}
+                    gridProps={{ sx: { height: '100%' } }}
+                    cardProps={{ height: '100%', display: 'flex', flexDirection: 'column' }}
+                    contentProps={{ flex: 1, minHeight: 0, overflow: 'auto' }}>
                     <Grid size={12}><DndContext onDragEnd={handleDragEnd} accessibility={{screenReaderInstructions: dndScreenReaderInstructions}}>
                     <List component={Paper}>
                         {configs.length ? (

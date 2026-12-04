@@ -3,13 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { useDebounce } from 'reactlib';
 import { PropietatsGroups } from './PropietatsGroups.tsx';
 import { PropietatsProps } from './PropietatsProps.tsx';
-import { TextField, InputAdornment, Icon, IconButton, Grid, Button } from '@mui/material';
+import { TextField, InputAdornment, Icon, IconButton, Box, Button } from '@mui/material';
 import { GridPage, useBaseAppContext, useResourceApiService } from 'reactlib';
 import { ScreenFrame } from '../../../components/ScreenFrame.tsx';
 import { icons } from '../../../util/icons.ts';
 import { useParams } from 'react-router-dom';
 import Load from '../../../components/Load.tsx';
 import { setTitlePage } from '../../../TitleHeaderConfigurator.tsx';
+import { MAIN_GAP, SCREEN_GRID_MIN_HEIGHT } from '../../../util/layout.ts';
 
 const PropietatsQuickFilter: React.FC<{ onChange: (quickFilter: string | undefined) => void }> = (props) => {
     const { onChange } = props;
@@ -44,6 +45,19 @@ const PropietatsQuickFilter: React.FC<{ onChange: (quickFilter: string | undefin
                 },
             }}
         />
+    );
+};
+
+// Arbre i detall ocupen l'alçada que sobra a la pantalla i cada un fa el seu scroll per dins
+const PropietatsColumnes: React.FC<{ arbre: React.ReactNode; detall: React.ReactNode }> = (props) => {
+    const { arbre, detall } = props;
+    return (
+        <Box sx={{ display: 'flex', gap: MAIN_GAP + 'px', flex: '1 1 0', minHeight: SCREEN_GRID_MIN_HEIGHT + 'px' }}>
+            <Box sx={{ flex: '0 0 25%', overflow: 'auto', border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
+                {arbre}
+            </Box>
+            <Box sx={{ flex: '1 1 0', minWidth: 0 }}>{detall}</Box>
+        </Box>
     );
 };
 
@@ -82,14 +96,10 @@ export const Propietats: React.FC = () => {
                     </>
                 }
             >
-                <Grid container spacing={2}>
-                    <Grid size={3}>
-                        <PropietatsGroups quickFilter={quickFilter} onChange={setSelectedGroup} />
-                    </Grid>
-                    <Grid size={9}>
-                        <PropietatsProps group={selectedGroup} quickFilter={quickFilter} />
-                    </Grid>
-                </Grid>
+                <PropietatsColumnes
+                    arbre={<PropietatsGroups quickFilter={quickFilter} onChange={setSelectedGroup} />}
+                    detall={<PropietatsProps group={selectedGroup} quickFilter={quickFilter} />}
+                />
             </ScreenFrame>
         </GridPage>
     );
@@ -129,14 +139,12 @@ export const PropietatsByEntitat: React.FC = () => {
                 actions={<PropietatsQuickFilter onChange={setQuickFilter} />}
             >
                 <Load value={entity}>
-                    <Grid container spacing={2}>
-                        <Grid size={3}>
-                            <PropietatsGroups quickFilter={quickFilter} onChange={setSelectedGroup} />
-                        </Grid>
-                        <Grid size={9}>
+                    <PropietatsColumnes
+                        arbre={<PropietatsGroups quickFilter={quickFilter} onChange={setSelectedGroup} />}
+                        detall={
                             <PropietatsProps entitatCodi={entity?.codi} group={selectedGroup} quickFilter={quickFilter} />
-                        </Grid>
-                    </Grid>
+                        }
+                    />
                 </Load>
             </ScreenFrame>
         </GridPage>

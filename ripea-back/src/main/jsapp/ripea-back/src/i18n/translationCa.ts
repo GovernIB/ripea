@@ -2415,6 +2415,7 @@ const translationCa = {
         propietats: {
             title: "Propietat",
             empty: "No s'han trobat propietats",
+            noEditable: 'No editable: el valor es defineix als fitxers de propietats del servidor',
             action: {
                 sync: {
                     label: "Sincronitza amb JBoss",
