@@ -37,8 +37,12 @@ const changeFavicon = (entitatFaviconUrl?: string) => {
     });
 };
 
+// Les imatges de l'entitat arriben en base64 i sense el tipus. El navegador dedueix el de les binàries
+// encara que digui PNG, però un SVG només el pinta si s'indica. És l'únic format admès que és text XML.
+const isSvgBase64 = (img: string): boolean => /^(\xEF\xBB\xBF)?\s*</.test(atob(img.slice(0, 64)));
+
 export const getImgFromBytes = (img: string): string | undefined => {
-    return img ? `data:image/png;base64,${img}` : undefined;
+    return img ? `data:${isSvgBase64(img) ? 'image/svg+xml' : 'image/png'};base64,${img}` : undefined;
 };
 
 export const App: React.FC = () => {

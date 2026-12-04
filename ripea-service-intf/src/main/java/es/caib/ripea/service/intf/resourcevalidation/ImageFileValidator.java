@@ -16,11 +16,12 @@ public class ImageFileValidator implements ConstraintValidator<ValidImageFile, F
         "image/png",
         "image/gif",
         "image/bmp",
-        "image/webp"
+        "image/webp",
+        "image/svg+xml"
     );
 
     private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList(
-        "jpg", "jpeg", "png", "gif", "bmp", "webp"
+        "jpg", "jpeg", "png", "gif", "bmp", "webp", "svg"
     );
 
     @Override
