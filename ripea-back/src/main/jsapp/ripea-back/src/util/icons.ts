@@ -55,6 +55,7 @@ export const icons = {
     esborraTot: 'delete_sweep',
     desa: 'save',
     desfes: 'undo',
+    bloquejat: 'lock',
     cancela: 'close',
     accepta: 'check',
     activa: 'check',
