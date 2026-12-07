@@ -11,6 +11,7 @@ import {formatDate} from "../../../util/dateUtils.ts";
 import {Link} from "@mui/material";
 import {Link as RouterLink} from "react-router-dom";
 import { useCloseDialogButtons } from "@src/util/buttonsOverride.tsx";
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
 
 const sortModel:any = [{ field: 'createdDate', sort: 'desc' }];
 const perspectives = ["AVISOS", "ESTAT"];
@@ -60,7 +61,7 @@ const ExpedientDialog = (props:any) => {
             field: 'agafatPer',
             flex: 0.75,
             // hidden: !user?.conf?.expedientListAgafatPer,
-            // valueFormatter: (value: any) => value?.description,
+            renderCell: (params: any) => <UsuariCell value={params?.row?.agafatPer} />,
         },
     ], [t]);
 

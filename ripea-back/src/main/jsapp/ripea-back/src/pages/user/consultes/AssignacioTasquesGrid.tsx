@@ -10,6 +10,7 @@ import ContingutLink from '../../../components/ContingutLink.tsx';
 import * as builder from '../../../util/springFilterUtils.ts';
 import StyledMuiFilter from '../../../components/StyledMuiFilter.tsx';
 import useTascaDetail from '../../tasca/details/TascaDetail.tsx';
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
 
 const AssignacioTasquesFilterForm = () => {
     const { data } = useFormContext();
@@ -90,11 +91,13 @@ const columns = [
     },
     {
         field: 'responsablesStr',
+        renderCell: (params: any) => <UsuariCell value={params?.row?.responsables} />,
         flex: 1,
         sortable: false, // camp @Transient: es resol via perspectiva RESPONSABLES_RESUM/afterConversion, en BD no hi ha columna
     },
     {
         field: 'createdByFullName',
+        renderCell: (params: any) => <UsuariCell codi={params?.row?.createdBy} text={params?.row?.createdByFullName} />,
         flex: 0.75,
         sortable: false, // camp @Transient: es resol el nom via perspectiva AUDITORIA, en BD només hi ha createdBy
     },

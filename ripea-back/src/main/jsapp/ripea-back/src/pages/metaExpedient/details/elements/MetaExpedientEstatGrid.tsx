@@ -8,6 +8,7 @@ import { useBaseAppContext, useResourceApiService } from 'reactlib';
 import { useMemo } from 'react';
 import useMetaExpEstatDetail from './details/MetaExpEstatDetail.tsx';
 import { icons } from '@src/util/icons.ts';
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
 
 const useActions = (refresh?: () => void) => {
     const { artifactAction: apiAction } = useResourceApiService('metaExpedientEstatResource');
@@ -54,6 +55,7 @@ const columns: any = [
     },
     {
         field: 'responsable',
+        renderCell: (params: any) => <UsuariCell value={params?.row?.responsable} />,
         flex: 1,
     },
     {

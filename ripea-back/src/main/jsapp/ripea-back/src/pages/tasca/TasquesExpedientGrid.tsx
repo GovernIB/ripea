@@ -17,6 +17,7 @@ import {useState} from "react";
 import {TascaCalendar} from "@src/pages/tasca/TascaCalendar.tsx";
 import {TascaKanban} from "@src/pages/tasca/TascaKanban.tsx";
 import useCreate from "@src/pages/tasca/actions/Create.tsx";
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
 
 export const TasquesGridForm = () => {
     const { data } = useFormContext();
@@ -66,11 +67,13 @@ const columns = [
     },
     {
         field: 'responsablesStr',
+        renderCell: (params: any) => <UsuariCell value={params?.row?.responsables} />,
         flex: 0.5,
         sortable: false,
     },
     {
         field: 'responsableActual',
+        renderCell: (params: any) => <UsuariCell value={params?.row?.responsableActual} />,
         flex: 0.5,
         sortable: false,
     },

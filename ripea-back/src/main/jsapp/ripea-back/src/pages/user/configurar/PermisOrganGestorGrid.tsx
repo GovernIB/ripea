@@ -17,6 +17,7 @@ import {
     usePermisOrganGestorModify
 } from "../actions/ModifyPermis.tsx";
 import Load from "../../../components/Load.tsx";
+import {PermisSidCell} from '@src/components/PersonaCell.tsx';
 
 const sortModel: any = [{field: 'sid', sort: 'asc'}]
 const columns = [
@@ -27,7 +28,7 @@ const columns = [
     {
         field: 'sid',
         flex: 1,
-        renderCell: (params:any) => (params?.row?.nomComplet),
+        renderCell: (params:any) => <PermisSidCell {...params?.row} />,
     },
     {
         field: 'create',

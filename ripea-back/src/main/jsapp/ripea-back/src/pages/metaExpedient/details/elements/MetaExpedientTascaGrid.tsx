@@ -10,6 +10,7 @@ import { StyledBadge } from '../../../../components/StyledBadge.tsx';
 import { useMemo } from 'react';
 import useMetaExpTascaDetail from './details/MetaExpTascaDetail.tsx';
 import { icons } from '@src/util/icons.ts';
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
 
 const useActions = (refresh?: () => void) => {
     const { t } = useTranslation();
@@ -93,6 +94,7 @@ const columns = [
     },
     {
         field: 'responsable',
+        renderCell: (params: any) => <UsuariCell value={params?.row?.responsable} />,
         flex: 1,
     },
     {

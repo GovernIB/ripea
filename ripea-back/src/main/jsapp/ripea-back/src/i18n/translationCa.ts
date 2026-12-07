@@ -1,5 +1,13 @@
 const translationCa = {
     common: {
+        persona: {
+            usuari: "Usuari",
+            personaFisica: "Persona física",
+            personaJuridica: "Persona jurídica",
+            administracio: "Administració",
+            representant: "Representant",
+            rol: "Rol",
+        },
         close: "Tanca",
         cancel: "Cancel·la",
         create: "Crea",

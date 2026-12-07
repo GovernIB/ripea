@@ -6,10 +6,11 @@ import {useEffect, useMemo, useState} from "react";
 import GridFormField from "../../components/GridFormField.tsx";
 import {Typography, Grid} from "@mui/material";
 import { useCloseDialogButtons } from "@src/util/buttonsOverride.tsx";
+import {InteressatCell} from '@src/components/PersonaCell.tsx';
 
 const sortModelInteressat: any = [{ field: 'nomComplet', sort: 'asc' }];
 const columnsInteressat = [
-    { field: 'nomComplet', flex: 0.5 },
+    { field: 'nomComplet', flex: 0.5, renderCell: (params: any) => <InteressatCell interessat={params?.row} senseDocument /> },
     { field: 'documentNum', flex: 1 },
 ];
 

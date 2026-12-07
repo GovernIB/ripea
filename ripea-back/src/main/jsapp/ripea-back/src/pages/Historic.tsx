@@ -9,6 +9,7 @@ import * as builder from "../util/springFilterUtils.ts";
 import {DetailCard, DetailCardContent} from "../components/CardData.tsx";
 import Load from "../components/Load.tsx";
 import { useCloseDialogButtons } from "@src/util/buttonsOverride.tsx";
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
 
 const columnsAccions = [
     {
@@ -18,6 +19,7 @@ const columnsAccions = [
     },
     {
         field: 'createdByFullName',
+        renderCell: (params: any) => <UsuariCell codi={params?.row?.createdBy} text={params?.row?.createdByFullName} />,
         flex: 0.5,
     },
     {
@@ -131,6 +133,7 @@ const columnsMoviment = [
     },
     {
         field: 'remitent',
+        renderCell: (params: any) => <UsuariCell value={params?.row?.remitent} />,
         flex: 0.5,
     },
     {

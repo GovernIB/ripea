@@ -15,6 +15,7 @@ import TabComponent from '../../../components/TabComponent.tsx';
 import { MetaExpedientForm } from '../../metaExpedient/MetaExpedientGrid.tsx';
 import { CanviEstatRevisioForm } from '../../metaExpedient/actions/CanviEstatRevisio.tsx';
 import { StyledLabel } from '../../../components/StyledLabel.tsx';
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
 
 // Form
 const RevisioMetaExpedientForm = (props: any) => {
@@ -157,6 +158,7 @@ const columns = [
     },
     {
         field: 'lastModifiedByFullName',
+        renderCell: (params: any) => <UsuariCell codi={params?.row?.lastModifiedBy} text={params?.row?.lastModifiedByFullName} />,
         flex: 1,
     },
     {

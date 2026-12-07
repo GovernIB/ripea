@@ -10,6 +10,7 @@ import { GridSortDirection } from '@mui/x-data-grid-pro';
 import { useActions } from '../../contingut/details/ContingutActions.tsx';
 import { useMassiveActions } from '../../contingut/details/ContingutMassiveActions.tsx';
 import { useGridApiRef as useMuiDatagridApiRef } from '@mui/x-data-grid-pro';
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
 
 const namedQueries: string[] = ['MASSIU_PORTAFIRMES'];
 // La perspectiva RESUM omple createdByFullName amb "Nom (codi)"; sense ella
@@ -36,6 +37,7 @@ const columns = [
     },
     {
         field: 'createdByFullName',
+        renderCell: (params: any) => <UsuariCell codi={params?.row?.createdBy} text={params?.row?.createdByFullName} />,
         flex: 0.6,
         sortProcessor: (_field: string, sort: GridSortDirection) => [{ field: 'createdBy', sort }],
     },

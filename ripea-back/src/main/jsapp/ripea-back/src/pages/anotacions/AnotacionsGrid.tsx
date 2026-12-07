@@ -13,6 +13,7 @@ import GridFormField from "../../components/GridFormField.tsx";
 import {GridSortDirection} from "@mui/x-data-grid-pro";
 import useAnotacioDetail from "./details/AnotacioDetail.tsx";
 import {useUserSession} from "../../components/Session.tsx";
+import {InteressatsCell} from '@src/components/PersonaCell.tsx';
 
 const sortModel:any = [{field: 'registreInfo.data', sort: 'desc'}];
 const perspectives = ['REGISTRE', 'ESTAT_VIEW', 'ANNEXOS_ERROR'];
@@ -80,13 +81,8 @@ const AnotacionsGrid = () => {
             field: 'registreInfo.interessats',
             headerName: t('page.registre.grid.interessats'),
             sortable: false,
-            flex: 0.5,
-            valueFormatter: (value: any) => value.map((i:any)=>i?.description).join(", \n"),
-            renderCell: (params: any)=> (
-                <Box sx={{ whiteSpace: 'pre-line' }} title={params?.formattedValue}>
-                    {params?.formattedValue}
-                </Box>
-            ),
+            flex: 1,
+            renderCell: (params: any) => <InteressatsCell interessats={params?.row?.registreInfo?.interessatsInfo}/>,
         },
         {
             field: 'grup',

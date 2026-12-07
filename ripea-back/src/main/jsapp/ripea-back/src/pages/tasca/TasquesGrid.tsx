@@ -23,6 +23,7 @@ import {GridSortDirection} from "@mui/x-data-grid-pro";
 import {TascaCalendar} from "@src/pages/tasca/TascaCalendar.tsx";
 import {TascaKanban} from "@src/pages/tasca/TascaKanban.tsx";
 import {useSession} from "@src/components/SessionStorageContext.tsx";
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
 
 
 /**
@@ -172,6 +173,7 @@ const TasquesGrid = () => {
         },
         {
             field: 'responsablesActualStr',
+            renderCell: (params: any) => <UsuariCell value={params?.row?.responsableActual} />,
             headerName: t('page.tasca.detall.responsableActual'),
             flex: 0.5,
             sortable: false,

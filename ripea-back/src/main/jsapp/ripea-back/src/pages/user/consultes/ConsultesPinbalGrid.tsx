@@ -15,6 +15,7 @@ import { useActions } from '../../contingut/details/ContingutActions.tsx';
 import useVisualitzar from '../../contingut/actions/Visualitzar.tsx';
 import Load from '../../../components/Load.tsx';
 import { GridSortDirection } from '@mui/x-data-grid-pro';
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
 
 // Action
 const useConsultaPinbalActions = (refresh?: () => void) => {
@@ -167,6 +168,7 @@ const columns = [
     },
     {
         field: 'createdByFullName',
+        renderCell: (params: any) => <UsuariCell codi={params?.row?.createdBy} text={params?.row?.createdByFullName} />,
         flex: 0.5,
         sortProcessor: (_field: string, sort: GridSortDirection) => [{ field: 'createdBy', sort }],
     },

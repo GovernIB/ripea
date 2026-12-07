@@ -8,11 +8,22 @@ import StyledMuiGrid from "../../../components/StyledMuiGrid.tsx";
 import Load from "../../../components/Load.tsx";
 import GridDialogBody, {gridDialogProps} from "../../../components/GridDialogBody.tsx";
 import { useCloseDialogButtons } from "@src/util/buttonsOverride.tsx";
+import {InteressatsCell} from '@src/components/PersonaCell.tsx';
+
+// La perspectiva DETAIL porta les dades de l'interessat i del seu representant per separat
+const interessatAmbRepresentant = (row: any) => {
+    const {interessatInfo, representantInfo} = row ?? {};
+    return [
+        interessatInfo && {...interessatInfo, representant: representantInfo && {id: representantInfo.id}},
+        representantInfo && {...representantInfo, esRepresentant: true},
+    ].filter(Boolean);
+};
 
 const columns = [
     {
         field: 'interessat',
         flex: 1,
+        renderCell: (params: any) => <InteressatsCell interessats={interessatAmbRepresentant(params?.row)} />,
     },
     {
         field: 'enviamentDatatEstat',

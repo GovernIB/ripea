@@ -21,6 +21,7 @@ import MetaExpedient, {formatMultiplicitat, MultiplicitatStyled} from "./details
 import useVisualitzar from "./actions/Visualitzar.tsx";
 import CercaDocumentsExpedient from "./actions/CercaDocumentsExpedient.tsx";
 import {useGridApiRef as useMuiDatagridApiRef} from "@mui/x-data-grid-pro";
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
 
 enum View {
     estat = 'TREETABLE_PER_ESTAT',
@@ -154,6 +155,7 @@ const columns = [
     },
     {
         field: 'createdByFullName',
+        renderCell: (params: any) => <UsuariCell codi={params?.row?.createdBy} text={params?.row?.createdByFullName} />,
         flex: 0.65,
     },
 ];

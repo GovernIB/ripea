@@ -10,6 +10,7 @@ import { EnviarPortafirmesFilter } from './EnviarPortafirmesGrid.tsx';
 import { GridSortDirection } from '@mui/x-data-grid-pro';
 import useFirmaNavegador, { useFirmaNavegadorMassive } from '../../contingut/actions/FirmaNavegador.tsx';
 import { useExecucioMassivaContingut } from '../actions/ExecucioMassivaGrid.tsx';
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
 
 const namedQueries: string[] = ['MASSIU_PASARELA'];
 const perspectives: any = ['EN_PROCES_FIRMA_WEB', 'RESUM'];
@@ -34,6 +35,7 @@ const columns = [
     },
     {
         field: 'createdByFullName',
+        renderCell: (params: any) => <UsuariCell codi={params?.row?.createdBy} text={params?.row?.createdByFullName} />,
         flex: 0.6,
         sortProcessor: (_field: string, sort: GridSortDirection) => [{ field: 'createdBy', sort }],
     },

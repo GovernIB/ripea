@@ -12,6 +12,7 @@ import GridFormField, { GridButtonField } from '../../../components/GridFormFiel
 import StyledMuiFilter from '../../../components/StyledMuiFilter.tsx';
 import ContingutLink from '../../../components/ContingutLink.tsx';
 import { useActions } from '../../remesa/details/RemesaActions.tsx';
+import {InteressatCell} from '@src/components/PersonaCell.tsx';
 
 // Filter
 const RemesesNotibFilterForm = () => {
@@ -144,28 +145,7 @@ const columns: any[] = [
         // no hi ha cap columna equivalent en BD per la qual ordenar.
         sortable: false,
         flex: 1,
-        valueFormatter: (interessat: any) => {
-            let resum = '';
-            if (interessat) {
-                switch (interessat.tipus) {
-                    case 'InteressatPersonaFisicaEntity':
-                        resum += interessat?.nom == null ? '' : interessat?.nom + ' ';
-                        resum += interessat?.llinatge1 == null ? '' : interessat?.llinatge1 + ' ';
-                        resum += interessat?.llinatge2 == null ? '' : interessat?.llinatge2 + ' ';
-                        resum += '(' + interessat?.documentNum + ')' + '\n';
-                        break;
-                    case 'InteressatPersonaJuridicaEntity':
-                        resum += interessat?.raoSocial + ' ';
-                        resum += '(' + interessat?.documentNum + ')' + '\n';
-                        break;
-                    case 'InteressatAdministracioEntity':
-                        resum += interessat?.nomComplet + ' ';
-                        resum += '(' + interessat?.documentNum + ')' + '\n';
-                        break;
-                }
-            }
-            return resum;
-        },
+        renderCell: (params: any) => <InteressatCell interessat={params?.row?.destinatari} />,
     },
 ];
 

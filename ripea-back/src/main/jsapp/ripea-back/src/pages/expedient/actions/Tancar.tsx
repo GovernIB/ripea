@@ -16,6 +16,7 @@ import * as builder from "@src/util/springFilterUtils.ts";
 import ContingutIcon from "@src/pages/contingut/details/ContingutIcon.tsx";
 import {useUserSession} from "@src/components/Session.tsx";
 import {type ProcesSegonPla, ProcesSegonPlaAlert, useProcesSegonPlaDialog} from "@src/components/ProcesSegonPla.tsx";
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
 
 const columns: any[] = [
     // {
@@ -34,9 +35,12 @@ const columns: any[] = [
     },
     {
         field: 'createdByFullName',
+        renderCell: (params: any) => <UsuariCell codi={params?.row?.createdBy} text={params?.row?.createdByFullName} />,
         flex: 0.5,
     },
 ]
+// RESUM omple el nom de l'usuari creador
+const documentPerspectives = ['RESUM'];
 type TancarFormProps = {
     // Avisa el diàleg que l'expedient té un procés en segon pla en curs (no es pot tancar)
     setBloquejat?: (bloquejat: boolean) => void,
@@ -126,6 +130,7 @@ const TancarForm = (props: TancarFormProps) => {
                         persistentStateActive={false}
                         columns={columns}
                         filter={filter}
+                        perspectives={documentPerspectives}
                         selectionActive
                         rowSelectionModel={selectedModel}
                         // isRowSelectable={(params) => !selectedModel.includes(params.row?.id) && params.row?.tipus=="DOCUMENT"}

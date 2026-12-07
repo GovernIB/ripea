@@ -3,10 +3,11 @@ import { useEffect, useMemo, useState } from "react";
 import { useFormContext } from "reactlib";
 import StyledMuiGrid from "../../../../components/StyledMuiGrid";
 import { useTranslation } from "react-i18next";
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
 
 const columns = [
   { field: 'codi', flex: 0.6 },
-  { field: 'nom', flex: 0.6 },
+  { field: 'nom', flex: 0.6, renderCell: (params: any) => <UsuariCell codi={params?.row?.codi} text={params?.row?.nom} /> },
 ];
 
 const sortModel: any = [{ field: 'nom', sort: 'asc' }];
