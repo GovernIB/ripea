@@ -407,13 +407,23 @@ public class AplicacioServiceImpl implements AplicacioService {
 		logger.debug("Actualitzant configuració de usuari actual");
 		UsuariEntity usuari = usuariRepository.getOne(dto.getCodi());
 
+		// Només el perfil JSP fa servir aquest mètode i no gestiona l'interruptor global de correus (es gestiona
+		// des del perfil REACT): es conserva el valor desat. Abans s'hi desava false i desar el perfil JSP
+		// desactivava tots els correus de l'usuari sense que ho pogués veure.
+		boolean rebreEmailsGlobal = usuari.isRebreEmailsGlobal();
+		// Amb el global desactivat el formulari deshabilita la resta d'interruptors de correu i no els envia:
+		// es conserven els valors desats.
+		boolean rebreEmailsAgrupats = rebreEmailsGlobal ? dto.isRebreEmailsAgrupats() : usuari.isRebreEmailsAgrupats();
+		boolean rebreAvisosNovesAnotacions = rebreEmailsGlobal ? dto.isRebreAvisosNovesAnotacions() : usuari.isRebreAvisosNovesAnotacions();
+		boolean rebreEmailsCanviEstatRevisio = rebreEmailsGlobal ? dto.isRebreEmailsCanviEstatRevisio() : usuari.isRebreEmailsCanviEstatRevisio();
+
 		usuari.update(
 				dto.getEmailAlternatiu(),
 				dto.getIdioma(),
-                dto.isRebreEmailsGlobal(),
-				dto.isRebreEmailsAgrupats(),
-				dto.isRebreAvisosNovesAnotacions(),
-				dto.isRebreEmailsCanviEstatRevisio(),
+				rebreEmailsGlobal,
+				rebreEmailsAgrupats,
+				rebreAvisosNovesAnotacions,
+				rebreEmailsCanviEstatRevisio,
 				dto.getNumElementsPagina(),
 				dto.isExpedientListDataDarrerEnviament(),
 				dto.isExpedientListAgafatPer(),

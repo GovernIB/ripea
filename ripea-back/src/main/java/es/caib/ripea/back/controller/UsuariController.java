@@ -61,7 +61,6 @@ public class UsuariController  extends BaseAdminController {
         usuariCommand.setRols(filteredRoles.toArray(new String[0]));
 		model.addAttribute(usuariCommand);
 		emplenaModel(request, model, usuariCommand);
-        model.addAttribute("editEmailsCanviEstatRevisio", RolHelper.hasRolAdministrador(request) || RolHelper.hasRolRevisor(request));
 		return "usuariForm";
 	}
 
@@ -89,6 +88,11 @@ public class UsuariController  extends BaseAdminController {
 		}
 
 		UsuariDto us = aplicacioService.getUsuariActual();
+
+		// Si l'interruptor no es mostra, el formulari no l'envia: es conserva el valor desat
+		if (!isEditEmailsCanviEstatRevisio(request)) {
+			command.setRebreEmailsCanviEstatRevisio(us.isRebreEmailsCanviEstatRevisio());
+		}
 
 		if (!Objects.equals(us.getProcedimentId(), command.getProcedimentId())) {
 			RequestSessionHelper.esborrarObjecteSessio(
@@ -165,7 +169,15 @@ public class UsuariController  extends BaseAdminController {
 				new Object[] { command.getNom() });
 	}
 
+	private boolean isEditEmailsCanviEstatRevisio(HttpServletRequest request) {
+		return RolHelper.hasRolAdministrador(request) || RolHelper.hasRolRevisor(request);
+	}
+
 	private void emplenaModel(HttpServletRequest request, Model model, UsuariCommand usuari) {
+		model.addAttribute("editEmailsCanviEstatRevisio", isEditEmailsCanviEstatRevisio(request));
+		// L'interruptor global de correus es gestiona des del perfil REACT: amb el global desactivat,
+		// el formulari JSP mostra la resta d'interruptors deshabilitats
+		model.addAttribute("rebreEmailsGlobal", aplicacioService.getUsuariActual().isRebreEmailsGlobal());
 		model.addAttribute(
 				"idiomaEnumOptions",
 				EnumHelper.getOptionsForEnum(IdiomaEnumDto.class, "usuari.form.camp.idioma.enum."));

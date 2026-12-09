@@ -947,6 +947,8 @@ public class PermisosHelper {
 				PermisDto permis = new PermisDto();
 				permis.setId(aclEntryEntity.getSid().getId());
 				permis.setPrincipalNom(aclEntryEntity.getSid().getSid());
+				// El SID pot ser un usuari o un rol: qui ho faci servir ha de poder distingir-ho
+				permis.setPrincipalTipus(aclEntryEntity.getSid().isPrincipal() ? PrincipalTipusEnumDto.USUARI : PrincipalTipusEnumDto.ROL);
 				permisos.add(permis);
 			}
 		}

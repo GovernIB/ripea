@@ -63,6 +63,7 @@ import es.caib.ripea.service.intf.dto.ExpedientErrorTancamentDto;
 import es.caib.ripea.service.intf.dto.FitxerDto;
 import es.caib.ripea.service.intf.dto.GenericDto;
 import es.caib.ripea.service.intf.dto.PermisDto;
+import es.caib.ripea.service.intf.dto.PrincipalTipusEnumDto;
 import es.caib.ripea.service.intf.dto.TascaEstatEnumDto;
 import es.caib.ripea.service.intf.dto.UsuariAnotacioDto;
 import es.caib.ripea.service.intf.dto.VersioDocumentEnum;
@@ -72,6 +73,8 @@ import es.caib.ripea.service.permission.ExtendedPermission;
 
 @Component
 public class EmailHelper {
+
+	private static final String ROL_TOTHOM = "tothom";
 
 	@Autowired private CacheHelper cacheHelper;
 	@Autowired private PluginHelper pluginHelper;
@@ -498,15 +501,63 @@ public class EmailHelper {
 				usuarisAmbPermis.addAll(usuarisPermisGrup);
 			}
 
-			for (PermisDto permisDto : usuarisAmbPermis) {
-				UsuariAnotacioDto aux = new UsuariAnotacioDto(permisDto.getPrincipalNom(), UsuariAnotacioDto.TipoUsuario.ADM_ORG_COMUN, null, metaExpedient.getId());
-				if (!usuariJaDinsLlista(resultat, permisDto.getPrincipalNom())) {
+			for (String usuariCodi : codisUsuarisAmbPermis(usuarisAmbPermis)) {
+				UsuariAnotacioDto aux = new UsuariAnotacioDto(usuariCodi, UsuariAnotacioDto.TipoUsuario.ADM_ORG_COMUN, null, metaExpedient.getId());
+				if (!usuariJaDinsLlista(resultat, usuariCodi)) {
 					resultat.add(aux);
 				}
 			}
 		}
 
 		return resultat;
+	}
+
+	/**
+	 * Codis dels usuaris que tenen algun dels permisos indicats. Els permisos atorgats a un rol s'expandeixen
+	 * amb els usuaris del rol (plugin de dades d'usuari): el SID d'un rol no és cap codi d'usuari i, sense
+	 * expandir-lo, aquests usuaris no rebrien l'avís.
+	 *
+	 * El rol tothom no s'expandeix: un permís a tothom no identifica cap persona destinatària i suposaria
+	 * avisar tots els usuaris de l'aplicació.
+	 */
+	Set<String> codisUsuarisAmbPermis(Collection<PermisDto> permisos) {
+		Set<String> codis = new LinkedHashSet<>();
+		Set<String> rols = new LinkedHashSet<>();
+		for (PermisDto permis : permisos) {
+			if (permis.getPrincipalNom() == null) {
+				continue;
+			}
+			if (PrincipalTipusEnumDto.ROL.equals(permis.getPrincipalTipus())) {
+				rols.add(permis.getPrincipalNom());
+			} else {
+				codis.add(permis.getPrincipalNom());
+			}
+		}
+		for (String rol : rols) {
+			if (ROL_TOTHOM.equalsIgnoreCase(rol)) {
+				if (cacheHelper.mostrarLogsEmail()) {
+					logger.info("Email nova anotació. No s'expandeix el permís atorgat al rol " + rol);
+				}
+				continue;
+			}
+			try {
+				List<DadesUsuari> usuarisRol = pluginHelper.dadesUsuariFindAmbGrup(rol);
+				if (usuarisRol != null) {
+					for (DadesUsuari dadesUsuari : usuarisRol) {
+						if (dadesUsuari != null && dadesUsuari.getCodi() != null) {
+							codis.add(dadesUsuari.getCodi());
+						}
+					}
+				}
+				if (cacheHelper.mostrarLogsEmail()) {
+					logger.info("Email nova anotació. Permís atorgat al rol " + rol + ": " + Utils.getSize(usuarisRol) + " usuaris");
+				}
+			} catch (Exception ex) {
+				// Un error en consultar un rol no ha d'impedir avisar la resta de destinataris
+				logger.error("No s'han pogut obtenir els usuaris del rol " + rol + " per avisar d'una nova anotació", ex);
+			}
+		}
+		return codis;
 	}
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)

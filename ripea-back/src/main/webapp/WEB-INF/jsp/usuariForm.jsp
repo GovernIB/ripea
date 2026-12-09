@@ -89,11 +89,26 @@
 			<h3 class="panel-title">Enviament de correus</h3>
 		</div>
 		<div class="panel-body">
-			<rip:inputIosCheckbox name="rebreEmailsAgrupats" labelSize="10" textKey="usuari.form.camp.rebre.emails.agrupats" icon="fa-envelope-o"/>
+			<c:set var="reactActiu" value="${sessionScope['SessionHelper.isReactActiu']!=null && sessionScope['SessionHelper.isReactActiu']}"/>
+			<c:if test="${not rebreEmailsGlobal}">
+				<div class="alert alert-warning" role="alert">
+					<span class="fa fa-exclamation-triangle" aria-hidden="true"></span>
+					<spring:message code="usuari.form.emails.global.desactivat"/>
+				</div>
+			</c:if>
+			<c:if test="${reactActiu}">
+				<div class="alert alert-info" role="note">
+					<span class="fa fa-info-circle" aria-hidden="true"></span>
+					<spring:message code="usuari.form.emails.info.nova.interficie"/>
+					<a href="<c:url value="/reactapp/"/>" target="_top"><spring:message code="usuari.form.emails.info.nova.interficie.enllac"/></a>
+				</div>
+			</c:if>
+			<c:set var="emailsDisabled" value="${not rebreEmailsGlobal}"/>
+			<rip:inputIosCheckbox name="rebreEmailsAgrupats" labelSize="10" textKey="usuari.form.camp.rebre.emails.agrupats" icon="fa-envelope-o" disabled="${emailsDisabled}"/>
             <c:if test="${editEmailsCanviEstatRevisio}">
-                <rip:inputIosCheckbox name="rebreEmailsCanviEstatRevisio" labelSize="10" textKey="usuari.form.camp.rebre.emails.canvi.estat.revisio" icon="fa-envelope-o"/>
+                <rip:inputIosCheckbox name="rebreEmailsCanviEstatRevisio" labelSize="10" textKey="usuari.form.camp.rebre.emails.canvi.estat.revisio" icon="fa-envelope-o" disabled="${emailsDisabled}"/>
             </c:if>
-			<rip:inputIosCheckbox name="rebreAvisosNovesAnotacions" labelSize="10" textKey="usuari.form.camp.rebre.avisos.noves.anotacions" icon="fa-bell-o"/>
+			<rip:inputIosCheckbox name="rebreAvisosNovesAnotacions" labelSize="10" textKey="usuari.form.camp.rebre.avisos.noves.anotacions" icon="fa-bell-o" disabled="${emailsDisabled}"/>
 		</div>
 	</div>
 	<div class="panel panel-default">
