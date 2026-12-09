@@ -92,6 +92,7 @@ const expedientColumns = [
     {
         field: 'createdDate',
         flex: 0.8,
+        valueFormatter: (value: any) => formatDate(value),
     },
     {
         field: 'arxiuIntentData',
@@ -195,6 +196,7 @@ const documentColumns = [
     {
         field: 'createdDate',
         flex: 0.8,
+        valueFormatter: (value: any) => formatDate(value),
     },
     {
         field: 'arxiuIntentData',
@@ -302,6 +304,7 @@ const interessatColumns = [
     {
         field: 'createdDate',
         flex: 0.8,
+        valueFormatter: (value: any) => formatDate(value),
     },
     {
         field: 'arxiuIntentData',

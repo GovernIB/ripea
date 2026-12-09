@@ -76,10 +76,16 @@ const translationEs = {
         },
     },
     calendar: {
-        today: "Hoy",
-        week: "Semana",
-        month: "Mes",
-        year: "Año",
+        prevHint: "Periodo anterior",
+        nextHint: "Periodo siguiente",
+        todayHint: "Hoy",
+        viewHint: "Vista: $0",
+        viewChangeHint: "Cambiar la vista",
+        closeHint: "Cerrar",
+        eventsHint: "Eventos",
+        timedText: "Con hora",
+        navLinkHint: "Ir a $0",
+        moreLinkHint: "+$0 más: mostrar los eventos",
     },
     buttons: {
         answerRequired: {

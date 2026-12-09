@@ -11,6 +11,7 @@ import Load from "../../../components/Load.tsx";
 import GridDialogBody, {gridDialogProps} from "../../../components/GridDialogBody.tsx";
 import {useExpedientsCarpetes} from "../../contingut/DocumentsGrid.tsx";
 import {UsuariCell} from '@src/components/PersonaCell.tsx';
+import { formatDate } from '../../../util/dateUtils.ts';
 
 const sortModel:any = [{field: 'id', sort: 'desc'}]
 const perspectives = ["PATH", "RESUM"]
@@ -26,6 +27,7 @@ const columns = [
     {
         field: 'createdDate',
         flex: 0.5,
+        valueFormatter: (value: any) => formatDate(value),
     },
     {
         field: 'createdBy',

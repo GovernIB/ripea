@@ -74,10 +74,16 @@ const translationEn = {
         },
     },
     calendar: {
-        today: "Today",
-        week: "Week",
-        month: "Month",
-        year: "Year",
+        prevHint: "Previous period",
+        nextHint: "Next period",
+        todayHint: "Today",
+        viewHint: "$0 view",
+        viewChangeHint: "Change view",
+        closeHint: "Close",
+        eventsHint: "Events",
+        timedText: "Timed",
+        navLinkHint: "Go to $0",
+        moreLinkHint: "+$0 more: show events",
     },
     buttons: {
         answerRequired: {

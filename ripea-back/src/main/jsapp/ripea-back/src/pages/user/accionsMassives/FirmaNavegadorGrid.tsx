@@ -11,6 +11,7 @@ import { GridSortDirection } from '@mui/x-data-grid-pro';
 import useFirmaNavegador, { useFirmaNavegadorMassive } from '../../contingut/actions/FirmaNavegador.tsx';
 import { useExecucioMassivaContingut } from '../actions/ExecucioMassivaGrid.tsx';
 import {UsuariCell} from '@src/components/PersonaCell.tsx';
+import { formatDate } from '../../../util/dateUtils.ts';
 
 const namedQueries: string[] = ['MASSIU_PASARELA'];
 const perspectives: any = ['EN_PROCES_FIRMA_WEB', 'RESUM'];
@@ -32,6 +33,7 @@ const columns = [
     {
         field: 'createdDate',
         flex: 0.4,
+        valueFormatter: (value: any) => formatDate(value),
     },
     {
         field: 'createdByFullName',

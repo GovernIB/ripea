@@ -11,6 +11,7 @@ import { useActions } from '../../contingut/details/ContingutActions.tsx';
 import { useMassiveActions } from '../../contingut/details/ContingutMassiveActions.tsx';
 import { useGridApiRef as useMuiDatagridApiRef } from '@mui/x-data-grid-pro';
 import {UsuariCell} from '@src/components/PersonaCell.tsx';
+import { formatDate } from '../../../util/dateUtils.ts';
 
 const namedQueries: string[] = ['MASSIU_PORTAFIRMES'];
 // La perspectiva RESUM omple createdByFullName amb "Nom (codi)"; sense ella
@@ -34,6 +35,7 @@ const columns = [
     {
         field: 'createdDate',
         flex: 0.4,
+        valueFormatter: (value: any) => formatDate(value),
     },
     {
         field: 'createdByFullName',

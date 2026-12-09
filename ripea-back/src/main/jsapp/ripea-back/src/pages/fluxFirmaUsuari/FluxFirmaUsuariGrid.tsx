@@ -10,6 +10,7 @@ import Iframe from '@src/components/Iframe.tsx';
 import Load from '@src/components/Load.tsx';
 import { useFluxFinalitzatSession } from '@src/components/SseClient.tsx';
 import { useCloseDialogButtons } from "@src/util/buttonsOverride.tsx";
+import { formatDate } from '../../util/dateUtils.ts';
 
 const RESOURCE_NAME = 'fluxFirmaUsuariResource';
 
@@ -57,6 +58,7 @@ const columns = [
     {
         field: 'createdDate',
         flex: 0.5,
+        valueFormatter: (value: any) => formatDate(value),
     },
 ];
 

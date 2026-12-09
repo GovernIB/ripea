@@ -16,6 +16,7 @@ import { useUserSession } from '../../../components/Session.tsx';
 import useCambiarEstat, { useCambiarEstatMassive } from '../../expedient/actions/CambiarEstat.tsx';
 import { useExecucioMassivaContingut } from '../actions/ExecucioMassivaGrid.tsx';
 import {UsuariCell} from '@src/components/PersonaCell.tsx';
+import { formatDate } from '../../../util/dateUtils.ts';
 
 const CanviEstatFilterFrom = (props: any) => {
     const { findExpedientByName = false } = props;
@@ -141,6 +142,7 @@ const columns = [
     {
         field: 'createdDate',
         flex: 0.5,
+        valueFormatter: (value: any) => formatDate(value),
     },
     {
         field: 'createdByFullName',

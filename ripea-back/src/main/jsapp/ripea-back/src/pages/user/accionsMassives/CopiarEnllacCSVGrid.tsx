@@ -10,6 +10,7 @@ import { EnviarPortafirmesFilter } from './EnviarPortafirmesGrid.tsx';
 import { useActions } from '../../contingut/details/ContingutActions.tsx';
 import { useMassiveActions } from '../../contingut/details/ContingutMassiveActions.tsx';
 import {UsuariCell} from '@src/components/PersonaCell.tsx';
+import { formatDate } from '../../../util/dateUtils.ts';
 
 const namedQueriesCsv: string[] = ['MASSIU_ENLLAC_CSV'];
 const perspectives: string[] = ['RESUM'];
@@ -31,6 +32,7 @@ const columns = [
     {
         field: 'createdDate',
         flex: 0.4,
+        valueFormatter: (value: any) => formatDate(value),
     },
     {
         field: 'createdByFullName',

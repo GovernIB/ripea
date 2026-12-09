@@ -101,11 +101,12 @@ const KanbanSubcolumn = ({ id, title, tasks, children }: any) => {
     const { setNodeRef, isOver } = useDroppable({ id });
 
     return (
-        <Grid size={12}>
+        // Cada estat fa l'alçada del seu contingut (flexShrink 0: mai s'encongeix); si el conjunt
+        // d'estats no hi cap a la columna, qui fa scroll és la columna (veure KanbanColumn).
+        <Box sx={{ flexShrink: 0 }}>
             <Box
                 ref={setNodeRef}
                 sx={{
-                    flex: 1,
                     minWidth: 0,
                     p: 1.5,
                     bgcolor: isOver ? 'action.hover' : 'background.paper',
@@ -120,7 +121,7 @@ const KanbanSubcolumn = ({ id, title, tasks, children }: any) => {
                 </Typography>
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>{children}</Box>
             </Box>
-        </Grid>
+        </Box>
     );
 };
 
@@ -138,9 +139,13 @@ const KanbanColumn = ({ icon, title, subcolumns, onCreate, onClick, onContextMen
                 bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'background.default' : 'grey.100'),
                 borderRadius: 3,
                 height: '100%',
+                boxSizing: 'border-box',
+                minHeight: 0,
+                display: 'flex',
+                flexDirection: 'column',
             }}
         >
-            <Typography variant="h6" sx={{ mb: 2, px: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Typography variant="h6" sx={{ mb: 2, px: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flex: '0 0 auto' }}>
                 {title}
                 {onCreate && (
                     <IconButton title={t('common.create')} onClick={onCreate}>
@@ -148,7 +153,8 @@ const KanbanColumn = ({ icon, title, subcolumns, onCreate, onClick, onContextMen
                     </IconButton>
                 )}
             </Typography>
-            <Grid container spacing={1} sx={{ display: 'flex', alignItems: 'flex-start' }}>
+            {/* Scroll propi de la columna: el títol de la columna queda fix a dalt. */}
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, flex: 1, minHeight: 0, overflowY: 'auto' }}>
                 {subcolumns.map((sub: any) => (
                     <KanbanSubcolumn key={sub.id} id={sub.id} title={sub.title} tasks={sub.tasks}>
                         {sub.tasks.map((task: any) => (
@@ -163,7 +169,7 @@ const KanbanColumn = ({ icon, title, subcolumns, onCreate, onClick, onContextMen
                         ))}
                     </KanbanSubcolumn>
                 ))}
-            </Grid>
+            </Box>
         </Box>
     );
 };
@@ -271,11 +277,14 @@ const KanbanBoard = ({ columns: columnDefs, elements, onCreate, handleDragEnd: o
     };
 
     return (
-        <Box>
+        // Ocupa l'alçada que deixa el marc (flex dins de la pantalla); el scroll és per dins de
+        // cada estat. Si el pare no té alçada limitada es comporta com abans (creix amb el contingut).
+        <Box sx={{ flex: '1 1 0', minHeight: { xs: 0, md: 320 }, display: 'flex', flexDirection: 'column' }}>
             <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd} collisionDetection={pointerWithin}>
-                <Grid container spacing={1}>
+                {/* En pantalles estretes les columnes s'apilen i el scroll és el del tauler. */}
+                <Grid container spacing={1} sx={{ flex: '1 1 0', minHeight: 0, overflowY: 'auto' }}>
                     {columns.map((col, i) => (
-                        <Grid size={{ xs: 12, md: 12 / columns.length }} key={col.id}>
+                        <Grid size={{ xs: 12, md: 12 / columns.length }} key={col.id} sx={{ minHeight: 0, height: { md: '100%' } }}>
                             <KanbanColumn
                                 icon={col.icon}
                                 title={col.title}
