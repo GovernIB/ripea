@@ -10,9 +10,11 @@ import {iniciaDescargaBlob} from "../details/CommonActions.tsx";
 import Load from "../../../components/Load.tsx";
 import GridDialogBody, {gridDialogProps} from "../../../components/GridDialogBody.tsx";
 import {useExpedientsCarpetes} from "../../contingut/DocumentsGrid.tsx";
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
+import { formatDate } from '../../../util/dateUtils.ts';
 
 const sortModel:any = [{field: 'id', sort: 'desc'}]
-const perspectives = ["PATH"]
+const perspectives = ["PATH", "RESUM"]
 const columns = [
     {
         field: 'descripcio',
@@ -25,9 +27,11 @@ const columns = [
     {
         field: 'createdDate',
         flex: 0.5,
+        valueFormatter: (value: any) => formatDate(value),
     },
     {
         field: 'createdBy',
+        renderCell: (params: any) => <UsuariCell codi={params?.row?.createdBy} text={params?.row?.createdByFullName} />,
         flex: 0.5,
     },
 ];

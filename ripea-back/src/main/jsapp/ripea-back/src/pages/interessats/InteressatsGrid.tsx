@@ -12,6 +12,7 @@ import {MenuActionButton} from "../../components/MenuButton.tsx";
 import {useUserSession} from "../../components/Session.tsx";
 import useInteressatDetail from "./details/InteressatDetail.tsx";
 import {useGrupGridDialog} from "./GrupGrid.tsx";
+import {InteressatCell, RepresentantCell} from '@src/components/PersonaCell.tsx';
 
 const perspectives = ['REPRESENTANT', 'GRUPS']
 const sortModel:any = [{field: 'id', sort: 'asc'}]
@@ -34,42 +35,55 @@ const InteressatsGrid: React.FC<DetailGridProps> = (props: DetailGridProps) => {
         builder.eq('esRepresentant', false)
     ),[entity])
 	
-    const columns = useMemo(() => [
-        {
-            field: 'tipus',
-            flex: 0.5,
-        },
-        {
-            field: 'documentNum',
-            flex: 0.5,
-        },
-        {
-            field: 'nomComplet',// organNom
-            flex: 1.0,
-            valueFormatter: (value: any, row:any) => value ?? row?.organNom,
-            renderCell: (params:any) => <>
-                {params?.formattedValue}
-                {!params?.row?.isGroup && !params?.row?.arxiuPropagat &&
-                    <Icon title={t('page.contingut.alert.guardarPendent')} color={'error'}>warning</Icon>}
-            </>
-        },
-        {
-            field: 'representant',
-            flex: 1.0,
-            renderCell: (params:any) => <>
-                {params?.formattedValue}
-                {params?.row?.representant && !params?.row?.representantInfo?.arxiuPropagat &&
-                    <Icon title={t('page.contingut.alert.guardarPendent')} color={'error'}>warning</Icon>}
-            </>,
-        },
-        {
-            field: 'grups',
-            headerName: t('page.interessat.grup.title'),
-            flex: 1,
-            renderCell: (params:any) => params?.row?.grups
-                ?.map?.((g:any) => <Chip label={g?.description} size={"small"}/>),
-        },
-    ], [t]);
+    const columns = useMemo(
+        () => [
+            {
+                field: 'tipus',
+                flex: 0.5,
+            },
+            {
+                field: 'documentNum',
+                flex: 0.5,
+            },
+            {
+                field: 'nomComplet', // organNom
+                flex: 1.0,
+                valueFormatter: (value: any, row: any) => value ?? row?.organNom,
+                renderCell: (params: any) =>
+                    params?.row?.isGroup ? (
+                        params?.formattedValue
+                    ) : (
+                        <InteressatCell interessat={{ ...params?.row, nomComplet: params?.formattedValue }} senseDocument>
+                            {!params?.row?.arxiuPropagat && (
+                                <Icon title={t('page.contingut.alert.guardarPendent')} color={'error'}>
+                                    warning
+                                </Icon>
+                            )}
+                        </InteressatCell>
+                    ),
+            },
+            {
+                field: 'representant',
+                flex: 1.0,
+                renderCell: (params: any) => (
+                    <RepresentantCell reference={params?.row?.representant} info={params?.row?.representantInfo}>
+                        {!params?.row?.representantInfo?.arxiuPropagat && (
+                            <Icon title={t('page.contingut.alert.guardarPendent')} color={'error'}>
+                                warning
+                            </Icon>
+                        )}
+                    </RepresentantCell>
+                ),
+            },
+            {
+                field: 'grups',
+                headerName: t('page.interessat.grup.title'),
+                flex: 1,
+                renderCell: (params: any) => params?.row?.grups?.map?.((g: any) => <Chip label={g?.description} size={'small'} />),
+            },
+        ],
+        [t]
+    );
 
     const apiRef = useMuiDataGridApiRef()
 

@@ -15,6 +15,7 @@ import * as builder from '../../../util/springFilterUtils.ts';
 import { iniciaDescargaBlob } from '../../expedient/details/CommonActions.tsx';
 import { useCloseDialogButtons, useConfirmDialogButtons } from '../../../util/buttonsOverride.tsx';
 import { ExecucioMassivaContingutEstat, ExecucioMassivaEstat } from './ExecucioMassivaEstat.tsx';
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
 
 const RESOURCE_NAME = 'execucioMassivaResource';
 const RESOURCE_NAME_CONTINGUT = 'execucioMassivaContingutResource';
@@ -337,7 +338,7 @@ const ExecucioMassivaGrid = () => {
             },
             { field: 'dataInici', flex: 0.8, minWidth: 150, valueFormatter: (value: any) => formatDate(value) },
             { field: 'dataFi', flex: 0.8, minWidth: 150, valueFormatter: (value: any) => formatDate(value) },
-            { field: 'createdByFullName', flex: 1, minWidth: 180 },
+            { field: 'createdByFullName', flex: 1, minWidth: 180, renderCell: (params: any) => <UsuariCell codi={params?.row?.createdBy} text={params?.row?.createdByFullName} /> },
             { field: 'documentNom', flex: 0.8, minWidth: 140 },
         ],
         [t]

@@ -13,6 +13,7 @@ import {useUserSession} from "@src/components/Session.tsx";
 import {useIframeDialog} from "@src/components/Iframe.tsx";
 import {icons} from "@src/util/icons.ts";
 import {FORM_FIELD_TYPE_TOGGLE_BUTTONS} from "@src/components/FormFieldToggleButtons.tsx";
+import {InteressatCell, RepresentantCell} from '@src/components/PersonaCell.tsx';
 
 // Id reservat a la fila del justificant de registre dins la graella d'annexos: el back distingeix el
 // justificant dels annexos reals per aquest 0 (veure AcceptarAnotacioActionExecutor.exec).
@@ -266,10 +267,12 @@ const columnsInteressats = [
         field: 'nomComplet',
         flex: 0.75,
         valueFormatter: (value:any, row:any) => value || row?.raoSocial,
+        renderCell: (params:any) => <InteressatCell interessat={{...params?.row, nomComplet: params?.formattedValue}} senseDocument/>,
     },
     {
         field: 'representant',
         flex: 1,
+        renderCell: (params:any) => <RepresentantCell reference={params?.row?.representant}/>,
     },
 ]
 

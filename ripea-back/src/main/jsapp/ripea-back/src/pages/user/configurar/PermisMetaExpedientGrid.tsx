@@ -17,6 +17,7 @@ import {
     usePermisMetaExpedientOrganCreate, usePermisMetaExpedientOrganModify
 } from "../actions/ModifyPermis.tsx";
 import Load from "../../../components/Load.tsx";
+import {PermisSidCell} from '@src/components/PersonaCell.tsx';
 
 // MetaExpedientOrgan
 const PermisMetaExpedientOrganGrid = (props:any) => {
@@ -38,7 +39,7 @@ const PermisMetaExpedientOrganGrid = (props:any) => {
             field: 'sid',
             headerName: t('page.permision.grid.sid'),
             flex: 1,
-            renderCell: (params:any) => (params?.row?.nomComplet),
+            renderCell: (params:any) => <PermisSidCell {...params?.row} />,
         },
         {
             field: 'create',
@@ -183,7 +184,7 @@ const columnsNode = [
     {
         field: 'sid',
         flex: 1,
-        renderCell: (params:any) => (params?.row?.nomComplet),    },
+        renderCell: (params:any) => <PermisSidCell {...params?.row} />,    },
     {
         field: 'create',
         flex: 0.5,

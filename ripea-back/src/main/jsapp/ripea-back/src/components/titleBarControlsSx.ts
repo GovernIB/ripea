@@ -1,5 +1,5 @@
 import { alpha, darken, lighten, type Theme } from '@mui/material/styles';
-import { accentColor } from '../theme';
+import { accentColor, accentFillColor } from '../theme';
 
 /**
  * Vora dels controls de la barra de títol: el color d'accent amb transparència, perquè es vegin
@@ -55,6 +55,18 @@ export const titleBarControlsSx = {
             backgroundColor: (theme: Theme) => theme.palette.background.paper,
             color: disabledColor,
             borderColor,
+        },
+    },
+    // Vista activa del selector de vistes (ViewSelector, classe `view-selector`): invertida respecte
+    // dels altres botons perquè es vegi quina està triada. Als temes clars, color de farciment amb
+    // text de contrast; als foscos, fons blanc i icona negra (el fons del paper s'hi confondria).
+    // Acotat al selector de vistes
+    '& .view-selector .MuiButton-root[aria-pressed="true"]': {
+        backgroundColor: (theme: Theme) => (theme.palette.mode === 'dark' ? '#fff' : accentFillColor(theme)),
+        color: (theme: Theme) => (theme.palette.mode === 'dark' ? '#000' : theme.palette.getContrastText(accentFillColor(theme))),
+        borderColor: (theme: Theme) => (theme.palette.mode === 'dark' ? '#fff' : accentColor(theme)),
+        '&:hover': {
+            backgroundColor: (theme: Theme) => (theme.palette.mode === 'dark' ? '#fff' : accentFillColor(theme)),
         },
     },
     // Comptador del selector d'accions massives desactivat (0 files): el xip no s'aclareix sencer,

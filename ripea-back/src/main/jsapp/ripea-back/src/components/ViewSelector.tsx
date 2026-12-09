@@ -30,6 +30,7 @@ export const ViewSelector = (props: ViewSelectorProps) => {
 
     return <Grid
         role="group"
+        className="view-selector"
         aria-label={groupLabel}
         sx={{
             display: 'flex',
@@ -45,7 +46,9 @@ export const ViewSelector = (props: ViewSelectorProps) => {
             // La vista activa (i el botó amb el ratolí o el focus a sobre) per damunt del veí,
             // perquè el solapament no li tapi la vora.
             '& .MuiButton-root:hover, & .MuiButton-root:focus-visible': { zIndex: 2 },
-            '& .MuiButton-contained': { zIndex: 1 },
+            // El contained no porta vora: se li dona la de l'outlined perquè els botons mesurin igual.
+            // (El color de la vista activa sobre la barra de títol és a titleBarControlsSx.)
+            '& .MuiButton-contained': { zIndex: 1, border: '1px solid' },
         }}
     >
         {options.map((option) => <ToolbarButton

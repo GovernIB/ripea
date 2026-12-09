@@ -327,6 +327,11 @@ public class ExpedientPeticioResourceServiceImpl extends BaseMutableResourceServ
 	                            })
 	                            .collect(Collectors.toList())
 	            );
+	            resource.getRegistreInfo().setInteressatsInfo(
+	                    entity.getRegistre().getInteressats().stream()
+	                            .map(this::toInteressatResum)
+	                            .collect(Collectors.toList())
+	            );
         	}
 
             //Només s'indica si hi ha justificant per incorporar. Les metadades es carreguen a la perspectiva
@@ -334,6 +339,23 @@ public class ExpedientPeticioResourceServiceImpl extends BaseMutableResourceServ
             resource.setTeJustificant(teJustificant(resource.getRegistreInfo().getJustificantArxiuUuid()));
             //Només una anotació acceptada (amb expedient) pot tenir pendent tornar a incorporar el justificant.
             resource.setTeJustificantAmbError(entity.getExpedient() != null && entity.getRegistre().getJustificantError() != null);
+        }
+
+        //Els representants no formen part dels interessats del registre: van dins de cada representat
+        private RegistreResource.InteressatResum toInteressatResum(RegistreInteressatResourceEntity interessat) {
+        	if (interessat == null) {
+        		return null;
+        	}
+        	RegistreInteressatResource interessatResource = objectMappingHelper.newInstanceMap(
+        			Hibernate.unproxy(interessat),
+        			RegistreInteressatResource.class);
+        	return new RegistreResource.InteressatResum(
+        			interessatResource.getId(),
+        			interessatResource.getTipus(),
+        			interessatResource.getDocumentNumero(),
+        			interessatResource.getNomComplet(),
+        			interessatResource.getRepresentant(),
+        			toInteressatResum(interessat.getRepresentant()));
         }
     }
 

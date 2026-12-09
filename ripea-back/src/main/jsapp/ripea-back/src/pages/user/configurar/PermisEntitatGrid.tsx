@@ -11,6 +11,7 @@ import {usePermisEntitatCreate, usePermisEntitatModify, usePermisActions} from "
 import {useNavigate, useParams} from "react-router-dom";
 import {useEntitatSession} from "../../../components/Session.tsx";
 import {useMemo} from "react";
+import {PermisSidCell} from '@src/components/PersonaCell.tsx';
 
 const sortModel: any = [{field: 'sic', sort: 'asc'}]
 const columns = [
@@ -21,7 +22,7 @@ const columns = [
     {
         field: 'sid',
         flex: 1,
-        renderCell: (params:any) => (params?.row?.nomComplet),
+        renderCell: (params:any) => <PermisSidCell {...params?.row} />,
     },
     {
         field: 'admin',

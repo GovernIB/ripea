@@ -33,6 +33,7 @@ import { AvisosProvider } from "./AvisosProvider.tsx";
 import {alpha, Box, useTheme} from "@mui/material";
 import {EstilMenuProp} from "@src/components/ThemeUserProvider.tsx";
 import {FOOTER_HEIGHT, MAIN_GAP, MAIN_PADDING} from "../util/layout.ts";
+import {getPickersLocaleText} from "../util/dateUtils.ts";
 
 export type MenuEntryWithResource = MenuEntry & {
     resourceName?: string;
@@ -157,6 +158,8 @@ const CustomLocalizationProvider = ({ children }: React.PropsWithChildren) => {
         switch (languageTwoChars) {
             case 'ca':
             case 'es':
+            // TODO: si s'ofereix l'anglès, fer servir 'en-gb' (i importar 'dayjs/locale/en-gb'):
+            // amb 'en' la setmana comença en diumenge i les dates són MM/DD/AAAA.
             case 'en':
                 return languageTwoChars;
             default:
@@ -164,7 +167,10 @@ const CustomLocalizationProvider = ({ children }: React.PropsWithChildren) => {
         }
     }, [currentLanguage]);
     const adapter = AdapterDayjs;
-    return <LocalizationProvider dateAdapter={adapter} adapterLocale={adapterLocale}>
+    return <LocalizationProvider
+        dateAdapter={adapter}
+        adapterLocale={adapterLocale}
+        localeText={getPickersLocaleText(adapterLocale)}>
         {children}
     </LocalizationProvider>;
 }

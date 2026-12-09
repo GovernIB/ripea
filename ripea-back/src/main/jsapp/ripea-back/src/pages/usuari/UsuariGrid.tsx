@@ -6,6 +6,7 @@ import { icons } from '../../util/icons.ts';
 import StyledMuiGrid from '../../components/StyledMuiGrid.tsx';
 import { formatDate } from '../../util/dateUtils.ts';
 import { useUsuariActions } from './UsuariActions.tsx';
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
 
 /** Columna "Actiu": per als usuaris donats de baixa, el tooltip mostra qui, quan i per què. */
 const ActiuCell = ({ row }: { row: any }) => {
@@ -44,7 +45,7 @@ const RolCell = ({ value }: { value?: string }) => {
 
 const columns = [
     { field: 'codi', flex: 0.6 },
-    { field: 'nom', flex: 1.2 },
+    { field: 'nom', flex: 1.2, renderCell: (params: any) => <UsuariCell codi={params?.row?.codi} text={params?.row?.nom} /> },
     { field: 'nif', flex: 0.5 },
     { field: 'email', flex: 1 },
     { field: 'idioma', flex: 0.4 },

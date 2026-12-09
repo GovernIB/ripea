@@ -14,6 +14,8 @@ import { useSession } from '../../../components/SessionStorageContext.tsx';
 import { useUserSession } from '../../../components/Session.tsx';
 import { GridSortDirection } from '@mui/x-data-grid-pro';
 import { useExecucioMassivaContingut } from '../actions/ExecucioMassivaGrid.tsx';
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
+import { formatDate } from '../../../util/dateUtils.ts';
 
 const EnviarPortafirmesFilterForm = () => {
     const { data } = useFormContext();
@@ -118,9 +120,11 @@ const columns = [
     {
         field: 'createdDate',
         flex: 0.4,
+        valueFormatter: (value: any) => formatDate(value),
     },
     {
         field: 'createdByFullName',
+        renderCell: (params: any) => <UsuariCell codi={params?.row?.createdBy} text={params?.row?.createdByFullName} />,
         flex: 0.6,
         sortProcessor: (_field: string, sort: GridSortDirection) => [{ field: 'createdBy', sort }],
     },

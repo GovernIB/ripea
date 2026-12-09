@@ -16,6 +16,7 @@ import useAnnexFirma from "./AnnexFirma.tsx";
 import { icons as iconsAppMenu } from '@src/util/icons';
 import {icons} from "@src/util/icons.ts";
 import { useCloseDialogButtons } from "@src/util/buttonsOverride.tsx";
+import {InteressatCell} from '@src/components/PersonaCell.tsx';
 
 const Resum = (props:any) => {
     const { entity, setNumInteressats, setNumAnnexos } = props;
@@ -134,11 +135,7 @@ const interessatsColumns = [
     {
         field: 'nom',
         flex: 1,
-        valueFormatter: (value:any, row:any) => {
-            return row?.tipus == 'PERSONA_FISICA'
-                ? value + " " + row?.llinatge1 + " " + row?.llinatge2
-                : row?.raoSocial;
-        },
+        renderCell: (params:any) => <InteressatCell interessat={params?.row} senseDocument/>,
     },
 ];
 

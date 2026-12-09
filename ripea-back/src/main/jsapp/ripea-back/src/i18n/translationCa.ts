@@ -1,5 +1,13 @@
 const translationCa = {
     common: {
+        persona: {
+            usuari: "Usuari",
+            personaFisica: "Persona física",
+            personaJuridica: "Persona jurídica",
+            administracio: "Administració",
+            representant: "Representant",
+            rol: "Rol",
+        },
         close: "Tanca",
         cancel: "Cancel·la",
         create: "Crea",
@@ -68,10 +76,16 @@ const translationCa = {
         },
     },
     calendar: {
-        today: "Avui",
-        week: "Setmana",
-        month: "Mes",
-        year: "Any",
+        prevHint: "Període anterior",
+        nextHint: "Període següent",
+        todayHint: "Avui",
+        viewHint: "Vista: $0",
+        viewChangeHint: "Canvia la vista",
+        closeHint: "Tanca",
+        eventsHint: "Esdeveniments",
+        timedText: "Amb hora",
+        navLinkHint: "Vés a $0",
+        moreLinkHint: "+$0 més: mostra els esdeveniments",
     },
     buttons: {
         answerRequired: {

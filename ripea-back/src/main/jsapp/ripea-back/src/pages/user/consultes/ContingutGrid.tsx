@@ -18,6 +18,7 @@ import { useSession } from '../../../components/SessionStorageContext.tsx';
 import Box from '@mui/material/Box';
 import { useConfirmDialogButtons } from '@src/util/buttonsOverride.tsx';
 import { useCloseDialogButtons } from "@src/util/buttonsOverride.tsx";
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
 
 const useActions = (refresh?: () => void) => {
     const { t } = useTranslation();
@@ -365,6 +366,7 @@ const columns = [
     },
     {
         field: 'createdByFullName',
+        renderCell: (params: any) => <UsuariCell codi={params?.row?.createdBy} text={params?.row?.createdByFullName} />,
         flex: 0.8,
         sortable: false, // camp @Transient: es resol el nom via perspectiva AUDITORIA, en BD només hi ha createdBy
     },

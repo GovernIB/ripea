@@ -21,6 +21,7 @@ import {
     useMassiveActions as useInteressatMassiveActions,
 } from '../../interessats/details/InteressatActions.tsx';
 import { useExecucioMassivaContingut } from '../actions/ExecucioMassivaGrid.tsx';
+import {InteressatCell} from '@src/components/PersonaCell.tsx';
 
 const sortModel: any = [{ field: 'createdDate', sort: 'desc' }];
 const CustodiarPendentsFilterFrom = (props: any) => {
@@ -91,6 +92,7 @@ const expedientColumns = [
     {
         field: 'createdDate',
         flex: 0.8,
+        valueFormatter: (value: any) => formatDate(value),
     },
     {
         field: 'arxiuIntentData',
@@ -194,6 +196,7 @@ const documentColumns = [
     {
         field: 'createdDate',
         flex: 0.8,
+        valueFormatter: (value: any) => formatDate(value),
     },
     {
         field: 'arxiuIntentData',
@@ -286,6 +289,8 @@ const interessatColumns = [
     {
         field: 'nom',
         flex: 1.5,
+        // nomComplet: "nom" és buit a les persones jurídiques
+        renderCell: (params: any) => <InteressatCell interessat={params?.row} />,
     },
     {
         field: 'expedient',
@@ -299,6 +304,7 @@ const interessatColumns = [
     {
         field: 'createdDate',
         flex: 0.8,
+        valueFormatter: (value: any) => formatDate(value),
     },
     {
         field: 'arxiuIntentData',

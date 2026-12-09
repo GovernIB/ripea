@@ -12,6 +12,7 @@ import {
     MENU_ITEM_PADDING_LEFT,
     MENU_WIDTH_COLLAPSED,
 } from './util/layout';
+import { formatDayOfWeek } from './util/dateUtils';
 import { AlertMessage, TextFieldInputLabel } from './components/AccessibilitatTema';
 
 // Estenem les interfícies de MUI per admetre el color atenuat de la identitat
@@ -492,6 +493,9 @@ const baseComponentStyles: ThemeOptions['components'] = {
                 '& .MuiInputAdornment-root .MuiIconButton-root': { padding: '2px' },
             },
         },
+    },
+    MuiDateCalendar: {
+        defaultProps: { dayOfWeekFormatter: formatDayOfWeek },
     },
     MuiFormLabel: {
         styleOverrides: {

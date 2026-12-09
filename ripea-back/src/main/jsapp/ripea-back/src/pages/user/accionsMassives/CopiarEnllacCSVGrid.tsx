@@ -9,6 +9,8 @@ import ContingutLink from '../../../components/ContingutLink.tsx';
 import { EnviarPortafirmesFilter } from './EnviarPortafirmesGrid.tsx';
 import { useActions } from '../../contingut/details/ContingutActions.tsx';
 import { useMassiveActions } from '../../contingut/details/ContingutMassiveActions.tsx';
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
+import { formatDate } from '../../../util/dateUtils.ts';
 
 const namedQueriesCsv: string[] = ['MASSIU_ENLLAC_CSV'];
 const perspectives: string[] = ['RESUM'];
@@ -30,9 +32,11 @@ const columns = [
     {
         field: 'createdDate',
         flex: 0.4,
+        valueFormatter: (value: any) => formatDate(value),
     },
     {
         field: 'createdByFullName',
+        renderCell: (params: any) => <UsuariCell codi={params?.row?.createdBy} text={params?.row?.createdByFullName} />,
         flex: 0.6,
         sortProcessor: (_field: string, sort: GridSortDirection) => [{ field: 'createdBy', sort }],
     },

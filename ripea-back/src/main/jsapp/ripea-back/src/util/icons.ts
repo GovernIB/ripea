@@ -133,6 +133,13 @@ export const icons = {
     taula: 'table',
     llistaPunts: 'format_list_bulleted',
 
+    // --- Persones (usuaris i interessats a les graelles) -------------------------------------
+    usuariAplicacio: 'account_circle',
+    personaFisica: 'person',
+    personaJuridica: 'business',
+    administracio: 'account_balance',
+    representant: 'supervisor_account',
+
     // --- Filtre i cerca ----------------------------------------------------------------------
     cerca: 'search',
     filtre: 'filter_alt',
