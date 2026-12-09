@@ -232,6 +232,7 @@ const translationCa = {
             TANCAMENT_TANCAR_EXPEDIENT: "Tancant l'expedient",
             TANCAMENT_AVIS_NOTIFICACIO_NO_ACTUALITZADA: "No s'ha pogut actualitzar l'estat de la notificació {{notificacio}} del document «{{document}}»",
             TANCAMENT_AVIS_ANNEX_FIRMA_SERVIDOR: "El document «{{document}}» té errors de l'anotació: se'n guardarà una còpia sense les firmes originals, firmada en servidor",
+            TANCAMENT_AVIS_COMPROVAR_FIRMES_ERROR: "No s'han pogut comprovar les firmes del document «{{document}}»: es firmarà en servidor sense eliminar-ne cap",
             TANCAMENT_INFO_ANNEX_MOGUT: "L'annex «{{document}}» s'ha mogut a l'arxiu",
         },
         resultat: {
@@ -247,6 +248,19 @@ const translationCa = {
             FIRMAR_SERVIDOR: "Firmant en servidor",
             DESAR_ARXIU: "Desant a l'arxiu",
             TANCAR_ARXIU: "Tancant l'expedient a l'arxiu",
+            MARCAR_DEFINITIU: "Marcant com a definitiu el document «{{document}}»",
+        },
+        // Origen d'un error que ve d'un servei remot (pas.sistemaExtern, codis d'IntegracioCodiEnum)
+        errorSistemaExtern: "error del servei extern {{sistema}}",
+        sistemaExtern: {
+            FIRMA_SERVIDOR: "Firma en servidor",
+            VALIDATE_SIGNATURE: "Validació de firmes",
+            ARXIU: "Arxiu digital",
+            GES_DOC: "Gestor documental",
+            NOTIB: "Notificacions (NOTIB)",
+            DISTRIBUCIO: "Distribució",
+            CONVERSIO: "Conversió de documents",
+            PORTAFIRMES: "Portafirmes",
         },
     },
     navigate: {

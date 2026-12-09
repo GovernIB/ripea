@@ -259,8 +259,12 @@ public class ExpedientHelper2 {
 				ArxiuEstatEnumDto.ESBORRANY);
 		
 		for (DocumentEntity pendent : esborranysArxiu) {
+			// Si falla, la fase queda al registre i indica quin document ha fallat
+			ProcesSegonPlaContext.fase(
+					TancamentExpedientPassos.FASE_MARCAR_DEFINITIU,
+					ProcesSegonPlaContext.params("document", pendent.getNom()));
 			documentHelper.actualitzarEstatADefinititu(pendent.getId());
-		} 
+		}
 	}
 	
 	@Transactional(propagation = Propagation.REQUIRES_NEW)

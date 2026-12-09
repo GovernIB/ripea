@@ -47,6 +47,8 @@ export type ProcesSegonPlaPas = {
     fase?: string | null;
     faseParams?: Record<string, string>;
     detall?: string | null;
+    /** Codi del sistema extern (IntegracioCodiEnum) que ha provocat l'error del pas, si n'hi ha cap. */
+    sistemaExtern?: string | null;
     resultat?: string | null;
     resultatParams?: Record<string, string>;
 };
@@ -152,10 +154,25 @@ const ProcesSegonPlaPasItem = ({pas}: { pas: ProcesSegonPlaPas }) => {
     const text = pas.resultat
         ? `${t(`procesSegonPla.pas.${pas.codi}`, pas.params ?? {})}: ${t(`procesSegonPla.resultat.${pas.resultat}`, pas.resultatParams ?? {})}`
         : t(`procesSegonPla.pas.${pas.codi}`, pas.params ?? {});
-    // Mentre és en curs es mostra què s'està fent; un cop acabat, el detall (normalment el missatge d'error)
-    const secundari = pas.estat === 'EN_CURS' && pas.fase
-        ? t(`procesSegonPla.fase.${pas.fase}`, pas.faseParams ?? {})
-        : pas.detall;
+    const fase = pas.fase ? t(`procesSegonPla.fase.${pas.fase}`, pas.faseParams ?? {}) : null;
+    // Mentre és en curs es mostra què s'està fent; un cop acabat, el detall (normalment el missatge d'error). Si ha
+    // fallat, també on (la fase) i, si l'error ve d'un servei remot, quin, per distingir-lo d'un error de RIPEA.
+    let secundari: string | null | undefined;
+    if (pas.estat === 'EN_CURS') {
+        secundari = fase ?? pas.detall;
+    } else if (pas.estat === 'ERROR') {
+        const origen = pas.sistemaExtern
+            ? t('procesSegonPla.errorSistemaExtern', {
+                sistema: t(`procesSegonPla.sistemaExtern.${pas.sistemaExtern}`, {defaultValue: pas.sistemaExtern}),
+            })
+            : null;
+        const capcalera = [fase, origen].filter(Boolean).join(' · ');
+        secundari = capcalera
+            ? (pas.detall ? `${capcalera}:\n${pas.detall}` : capcalera)
+            : pas.detall;
+    } else {
+        secundari = pas.detall;
+    }
     return <ListItem disableGutters alignItems="flex-start">
         <ListItemIcon sx={{minWidth: 36, mt: 0.5}}>
             <PasIcon estat={pas.estat}/>

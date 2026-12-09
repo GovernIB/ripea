@@ -26,6 +26,7 @@ import es.caib.ripea.service.intf.dto.ProcesSegonPlaEstatEnumDto;
 import es.caib.ripea.service.intf.dto.ProcesSegonPlaPasDto;
 import es.caib.ripea.service.intf.dto.ProcesSegonPlaPasEstatEnumDto;
 import es.caib.ripea.service.intf.dto.ProcesSegonPlaTipusEnumDto;
+import es.caib.ripea.service.intf.exception.SistemaExternException;
 import es.caib.ripea.service.intf.exception.ValidationException;
 
 /**
@@ -96,6 +97,70 @@ class ProcesSegonPlaHelperTest {
 		assertThat(proces.getPassos().get(2).getDetall()).isEqualTo("ha fallat");
 		// En acabar, l'element ja no està bloquejat
 		assertThat(helper.getEnCurs(ElementTipusEnumDto.EXPEDIENT, EXPEDIENT_ID)).isNull();
+	}
+
+	@Test
+	void pasAmbErrorConservaLaFaseIElSistemaExtern() throws Exception {
+		CountDownLatch fi = new CountDownLatch(1);
+		ProcesSegonPlaDto inicial = helper.iniciar(
+				ProcesSegonPlaTipusEnumDto.TANCAMENT_EXPEDIENT,
+				ElementTipusEnumDto.EXPEDIENT,
+				EXPEDIENT_ID,
+				() -> {
+					try {
+						// Error d'un sistema extern que arriba com a causa d'una altra excepció
+						try {
+							ProcesSegonPlaContext.pas("PAS_REMOT", null, () -> {
+								ProcesSegonPlaContext.fase("FIRMAR_SERVIDOR", null);
+								throw new IllegalStateException(
+										"embolcall",
+										new SistemaExternException("FIRMA_SERVIDOR", "Could not send Message."));
+							});
+						} catch (IllegalStateException ignorada) {
+							// el procés continua
+						}
+						// Error d'un sistema extern que s'anota abans de transformar-lo en una excepció sense causa
+						try {
+							ProcesSegonPlaContext.pas("PAS_TRANSFORMAT", null, () -> {
+								try {
+									throw new SistemaExternException("ARXIU", "error arxiu");
+								} catch (SistemaExternException ex) {
+									ProcesSegonPlaContext.errorSistemaExtern(ex);
+									throw new IllegalStateException("sense causa");
+								}
+							});
+						} catch (IllegalStateException ignorada) {
+							// el procés continua
+						}
+						// Error de RIPEA: sense sistema extern
+						try {
+							ProcesSegonPlaContext.pas("PAS_LOCAL", null, () -> {
+								ProcesSegonPlaContext.fase("ELIMINAR_FIRMES", null);
+								throw new IllegalStateException("error local");
+							});
+						} catch (IllegalStateException ignorada) {
+							// el procés continua
+						}
+					} finally {
+						fi.countDown();
+					}
+				});
+		assertThat(fi.await(TIMEOUT_S, TimeUnit.SECONDS)).isTrue();
+		ProcesSegonPlaDto proces = esperarFinal(inicial.getOperacioId());
+
+		ProcesSegonPlaPasDto remot = proces.getPassos().get(0);
+		assertThat(remot.getEstat()).isEqualTo(ProcesSegonPlaPasEstatEnumDto.ERROR);
+		assertThat(remot.getFase()).isEqualTo("FIRMAR_SERVIDOR");
+		assertThat(remot.getSistemaExtern()).isEqualTo("FIRMA_SERVIDOR");
+		assertThat(remot.getDetall()).isEqualTo("Could not send Message.");
+
+		ProcesSegonPlaPasDto transformat = proces.getPassos().get(1);
+		assertThat(transformat.getSistemaExtern()).isEqualTo("ARXIU");
+		assertThat(transformat.getDetall()).isEqualTo("sense causa");
+
+		ProcesSegonPlaPasDto local = proces.getPassos().get(2);
+		assertThat(local.getFase()).isEqualTo("ELIMINAR_FIRMES");
+		assertThat(local.getSistemaExtern()).isNull();
 	}
 
 	@Test

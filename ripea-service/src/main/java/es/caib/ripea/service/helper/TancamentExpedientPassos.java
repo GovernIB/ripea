@@ -29,6 +29,8 @@ public final class TancamentExpedientPassos {
 	public static final String AVIS_NOTIFICACIO_NO_ACTUALITZADA = "TANCAMENT_AVIS_NOTIFICACIO_NO_ACTUALITZADA";
 	/** Paràmetre: document. */
 	public static final String AVIS_ANNEX_FIRMA_SERVIDOR = "TANCAMENT_AVIS_ANNEX_FIRMA_SERVIDOR";
+	/** Paràmetre: document. Detall: missatge del validador. */
+	public static final String AVIS_COMPROVAR_FIRMES_ERROR = "TANCAMENT_AVIS_COMPROVAR_FIRMES_ERROR";
 
 	// Línies informatives (OK)
 	/** Paràmetre: document. */
@@ -50,5 +52,7 @@ public final class TancamentExpedientPassos {
 	public static final String FASE_FIRMAR_SERVIDOR = "FIRMAR_SERVIDOR";
 	public static final String FASE_DESAR_ARXIU = "DESAR_ARXIU";
 	public static final String FASE_TANCAR_ARXIU = "TANCAR_ARXIU";
+	/** Paràmetre: document. */
+	public static final String FASE_MARCAR_DEFINITIU = "MARCAR_DEFINITIU";
 
 }

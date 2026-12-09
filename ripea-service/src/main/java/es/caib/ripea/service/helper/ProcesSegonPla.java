@@ -78,9 +78,34 @@ class ProcesSegonPla {
 		pas.setEstat(estatPas);
 		pas.setDetall(detall);
 		pas.setDataFi(new Date());
-		// La fase només té sentit mentre el pas és en curs
-		pas.setFase(null);
-		pas.getFaseParams().clear();
+		// La fase només té sentit mentre el pas és en curs, excepte si ha fallat: llavors indica on ha fallat
+		if (estatPas != ProcesSegonPlaPasEstatEnumDto.ERROR) {
+			pas.setFase(null);
+			pas.getFaseParams().clear();
+		}
+	}
+
+	/**
+	 * Anota el sistema extern (codi d'IntegracioCodiEnum) que ha provocat l'error del pas indicat, o del darrer pas
+	 * en curs si index és null. No sobreescriu el que ja s'hagués anotat (el primer és el més precís).
+	 */
+	synchronized void sistemaExtern(Integer index, String codi) {
+		if (codi == null) {
+			return;
+		}
+		ProcesSegonPlaPasDto pas = null;
+		if (index != null) {
+			pas = estat.getPassos().get(index);
+		} else {
+			for (int i = estat.getPassos().size() - 1; i >= 0 && pas == null; i--) {
+				if (estat.getPassos().get(i).getEstat() == ProcesSegonPlaPasEstatEnumDto.EN_CURS) {
+					pas = estat.getPassos().get(i);
+				}
+			}
+		}
+		if (pas != null && pas.getSistemaExtern() == null) {
+			pas.setSistemaExtern(codi);
+		}
 	}
 
 	/** Informa què s'està fent dins el darrer pas que encara és en curs. Si no n'hi ha cap, no fa res. */

@@ -67,6 +67,15 @@ public class DocumentFirmaServidorFirma extends DocumentFirmaHelper{
 					if (firmes!=null && firmes.isSigned() && firmes.isError()) {
 						logger.info("Firmes erronies detectades per el document "+documentId);
 						eliminaFirmes = true;
+					} else if (firmes!=null && !firmes.isSigned() && firmes.isError()) {
+						//No s'han pogut comprovar les firmes (p.ex. el validador no respon): es continua com si el document
+						//no en tingués, sense eliminar-ne cap. Si després falla la firma en servidor, l'usuari ha de saber
+						//que la causa pot ser aquesta.
+						logger.warn("No s'han pogut comprovar les firmes del document " + documentId + ": " + firmes.getErrorMsg());
+						ProcesSegonPlaContext.avis(
+								TancamentExpedientPassos.AVIS_COMPROVAR_FIRMES_ERROR,
+								ProcesSegonPlaContext.params("document", document.getNom()),
+								firmes.getErrorMsg());
 					}
 				}
 				
@@ -161,6 +170,8 @@ public class DocumentFirmaServidorFirma extends DocumentFirmaHelper{
 
 			} catch (Exception e) {
 				e.printStackTrace();
+				//La FirmaServidorException només porta el missatge arrel: el sistema extern s'anota ara al registre de progrés
+				ProcesSegonPlaContext.errorSistemaExtern(e);
 				throw new FirmaServidorException(document.getNom(), Utils.getRootMsg(e));
 			}
 			

@@ -4,8 +4,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
+
 import es.caib.ripea.service.intf.dto.ProcesSegonPlaPasEstatEnumDto;
 import es.caib.ripea.service.intf.exception.FirmaServidorException;
+import es.caib.ripea.service.intf.exception.SistemaExternException;
 import es.caib.ripea.service.intf.utils.Utils;
 
 /**
@@ -70,8 +73,23 @@ public final class ProcesSegonPlaContext {
 			proces.finalitzarPas(index, ProcesSegonPlaPasEstatEnumDto.OK, null);
 			return resultat;
 		} catch (RuntimeException | Error ex) {
+			proces.sistemaExtern(index, codiSistemaExtern(ex));
 			proces.finalitzarPas(index, ProcesSegonPlaPasEstatEnumDto.ERROR, missatgeError(ex));
 			throw ex;
+		}
+	}
+
+	/**
+	 * Si l'excepció ve d'un sistema extern (hi ha una SistemaExternException a la cadena de causes), anota al pas en
+	 * curs quin és, perquè l'usuari pugui distingir un error del servei remot d'un error de RIPEA.
+	 *
+	 * Només cal cridar-lo on l'excepció es transforma en una altra que perd la causa (p.ex. FirmaServidorException
+	 * amb el missatge arrel): si la causa es conserva, ja ho fa pas() en acabar el pas amb error.
+	 */
+	public static void errorSistemaExtern(Throwable ex) {
+		ProcesSegonPla proces = ACTUAL.get();
+		if (proces != null) {
+			proces.sistemaExtern(null, codiSistemaExtern(ex));
 		}
 	}
 
@@ -125,6 +143,15 @@ public final class ProcesSegonPlaContext {
 			return ((FirmaServidorException) ex).getErrorMsg();
 		}
 		return Utils.getRootMsg(ex);
+	}
+
+	/** Codi del sistema extern de la primera SistemaExternException de la cadena de causes, o null si no n'hi ha. */
+	static String codiSistemaExtern(Throwable ex) {
+		int index = ExceptionUtils.indexOfType(ex, SistemaExternException.class);
+		if (index < 0) {
+			return null;
+		}
+		return ((SistemaExternException) ExceptionUtils.getThrowableList(ex).get(index)).getSistemaExternCodi();
 	}
 
 }

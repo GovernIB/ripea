@@ -230,6 +230,7 @@ const translationEn = {
             TANCAMENT_TANCAR_EXPEDIENT: "Closing the file",
             TANCAMENT_AVIS_NOTIFICACIO_NO_ACTUALITZADA: "The status of notification {{notificacio}} of document “{{document}}” could not be updated",
             TANCAMENT_AVIS_ANNEX_FIRMA_SERVIDOR: "Document “{{document}}” has registry errors: a copy without the original signatures, signed on the server, will be stored",
+            TANCAMENT_AVIS_COMPROVAR_FIRMES_ERROR: "The signatures of document “{{document}}” could not be checked: it will be signed on the server without removing any",
             TANCAMENT_INFO_ANNEX_MOGUT: "Annex “{{document}}” has been moved to the archive",
         },
         resultat: {
@@ -245,6 +246,19 @@ const translationEn = {
             FIRMAR_SERVIDOR: "Signing on the server",
             DESAR_ARXIU: "Saving to the archive",
             TANCAR_ARXIU: "Closing the file in the archive",
+            MARCAR_DEFINITIU: "Marking document “{{document}}” as final",
+        },
+        // Origen d'un error que ve d'un servei remot (pas.sistemaExtern, codis d'IntegracioCodiEnum)
+        errorSistemaExtern: "error from external service {{sistema}}",
+        sistemaExtern: {
+            FIRMA_SERVIDOR: "Server signature",
+            VALIDATE_SIGNATURE: "Signature validation",
+            ARXIU: "Digital archive",
+            GES_DOC: "Document manager",
+            NOTIB: "Notifications (NOTIB)",
+            DISTRIBUCIO: "Distribution",
+            CONVERSIO: "Document conversion",
+            PORTAFIRMES: "Portafirmes",
         },
     },
     navigate: {

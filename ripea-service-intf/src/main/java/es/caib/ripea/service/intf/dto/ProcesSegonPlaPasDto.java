@@ -30,6 +30,8 @@ public class ProcesSegonPlaPasDto implements Serializable {
 	private String fase;
 	private Map<String, String> faseParams = new LinkedHashMap<>();
 	private String detall;
+	// Codi del sistema extern (IntegracioCodiEnum) que ha provocat l'error del pas, si n'hi ha cap
+	private String sistemaExtern;
 	// Resultat del pas (procesSegonPla.resultat.<resultat>), que es mostra a continuació del text
 	private String resultat;
 	private Map<String, String> resultatParams = new LinkedHashMap<>();
@@ -45,6 +47,7 @@ public class ProcesSegonPlaPasDto implements Serializable {
 		copia.setFase(fase);
 		copia.setFaseParams(faseParams != null ? new LinkedHashMap<>(faseParams) : new LinkedHashMap<>());
 		copia.setDetall(detall);
+		copia.setSistemaExtern(sistemaExtern);
 		copia.setResultat(resultat);
 		copia.setResultatParams(resultatParams != null ? new LinkedHashMap<>(resultatParams) : new LinkedHashMap<>());
 		copia.setDataInici(dataInici);

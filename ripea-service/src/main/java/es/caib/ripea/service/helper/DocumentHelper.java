@@ -1098,6 +1098,9 @@ public class DocumentHelper {
 			documentEntity.setArxiuUuidFirma(null);
 		} catch (Exception e) {
 			logger.error("Error al actualitzar estat de document a definititu, document id=" + documentId, e);
+			// L'excepció que es llança no porta la causa: el sistema extern (validació de firma, arxiu...) s'anota ara
+			// al registre de progrés del tancament (fora d'un procés en segon pla no fa res)
+			ProcesSegonPlaContext.errorSistemaExtern(e);
 			throw new RuntimeException("Error al actualitzar estat de document a definititu (document id=" + documentId + "): " + e.getMessage());
 		}
 	}
