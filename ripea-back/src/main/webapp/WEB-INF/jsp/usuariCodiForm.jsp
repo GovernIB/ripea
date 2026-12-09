@@ -11,7 +11,7 @@
 	<script src="<c:url value="/js/webutil.common.js"/>"></script>
 	<script type="application/javascript">
 
-		var usuariActualCodi = '${usuariCodiCommand.usuariActualCodi}';
+		var usuariActualCodi = '${usuariCodiCommand.usuariActualCodi}'.toLowerCase();
 	
 		$(document).ready(function() {
 			$('#enviarFormCodis').click(function () {
@@ -20,17 +20,25 @@
 		});
 
 		function addContentToProgress(lineRow) {
-			var documentHeight = 200;
 			if (lineRow) {
 				$('#change-process').append(lineRow);
-				documentHeight = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight)+10;
 			} else {
 				$('#change-process').empty();
-				documentHeight = document.forms[0].scrollHeight+10;
 			}
-			
-			window.frameElement.parentNode.style.height=documentHeight+"px";
-			window.frameElement.style.height=documentHeight+"px";
+			ajustarAlcada();
+		}
+
+		// Ajusta l'alçada del modal al contingut del formulari. Es torna a cridar quan arriba el resultat de cada línia
+		// (es pinta després, per AJAX, i pot ocupar més d'una línia). minim: alçada mínima, per al diàleg de confirmació
+		// de fusió, que s'obre dins aquest iframe. Limitada a la finestra: si el contingut no hi cap, l'iframe fa scroll.
+		function ajustarAlcada(minim) {
+			// offsetTop inclou el padding superior del body de l'iframe
+			var formulari = document.forms[0];
+			var alcada = Math.max(formulari.offsetTop + formulari.scrollHeight + 10, minim || 0);
+			var maxim = Math.max(window.top.innerHeight - 220, 200);
+			alcada = Math.min(alcada, maxim);
+			window.frameElement.parentNode.style.height = alcada + "px";
+			window.frameElement.style.height = alcada + "px";
 		}
 		
 		function processCodis() {
@@ -43,6 +51,8 @@
 
 			// Processar línia a línia
 			const processNextLine = (index) => {
+				// La línia anterior ja té el resultat: s'ajusta l'alçada al text definitiu
+				ajustarAlcada();
 				if (index >= lines.length) {
 					toggleButtons(true); // Habilitar els botons un cop acabat el processament
 					return; // Finalitzar si totes les línies ja s'han processat
@@ -52,7 +62,7 @@
 				const lineRow = $('<div class="col-xs-12 row mb-2"></div>');
 				const parseResult = /(.+)=(.+)/.exec(line);
 
-				if (!parseResult) {
+				if (!parseResult || !parseResult[1].trim() || !parseResult[2].trim()) {
 					// Format incorrecte
 					lineRow.html(
 							'<div class="col-xs-6 processing-line">' +
@@ -68,7 +78,23 @@
 					return;
 				}
 
-				const [_, codiAntic, codiNou] = parseResult;
+				// Mateixa normalització que el servidor i el login: sense espais als extrems i en minúscules
+				const codiAntic = parseResult[1].trim().toLowerCase();
+				const codiNou = parseResult[2].trim().toLowerCase();
+				if (codiAntic === codiNou) {
+					// Mateix codi: no hi ha res a canviar
+					lineRow.html(
+							'<div class="col-xs-6 processing-line">' +
+							'<span><spring:message code="usuari.codi.processant"/> <strong>' + codiAntic + ' -> ' + codiNou + '</strong></span> ' +
+							'</div>' +
+							'<div class="col-xs-6 result">' +
+							'<i class="fa fa-minus text-muted"></i> ' +
+							'<span class="result-info text-muted"><spring:message code="usuari.codi.igual"/></span>' +
+							'</div>' );
+					addContentToProgress(lineRow);
+					processNextLine(index + 1);
+					return;
+				}
 				lineRow.html(
 						'<div class="col-xs-6 processing-line">' +
 						'<span><spring:message code="usuari.codi.processant"/> <strong>' + codiAntic + ' -> ' + codiNou + '</strong></span> ' +
@@ -155,6 +181,10 @@
 			);
 
 			$('body').append(modal);
+			// El diàleg s'obre dins l'iframe del modal: s'amplia l'iframe perquè hi càpiga sencer
+			modal.on('shown.bs.modal', function () {
+				ajustarAlcada(modal.find('.modal-dialog')[0].getBoundingClientRect().bottom + 30);
+			});
 			modal.modal('show');
 
 			modal.find('.confirm-continue').click(function () {

@@ -1035,6 +1035,50 @@ public interface ExpedientRepository extends JpaRepository<ExpedientEntity, Long
      @Query(value = "UPDATE IPA_EXPEDIENT_SEGUIDOR SET SEGUIDOR_CODI = :codiNou WHERE SEGUIDOR_CODI = :codiAntic", nativeQuery = true)
 	 public int updateExpSeguidorCodi(@Param("codiAntic") String codiAntic, @Param("codiNou") String codiNou);
 
+	 /*
+	  * Canvi de codi d'usuari quan el codi nou ja existeix (fusió). S'executen ABANS dels UPDATE corresponents:
+	  * esborren les files de l'usuari antic que l'UPDATE convertiria en duplicats de les del nou (i trencarien
+	  * la PK), o que deixarien el mateix usuari en dos papers incompatibles d'una tasca.
+	  */
+
+	 /** Fusió: seguiments de l'antic en expedients que el nou ja segueix (IPA_EXPEDIENT_SEGUIDOR_PK). */
+	 @Modifying
+	 @Query(value = "DELETE FROM IPA_EXPEDIENT_SEGUIDOR s WHERE s.SEGUIDOR_CODI = :codiAntic"
+	 		+ " AND EXISTS (SELECT 1 FROM IPA_EXPEDIENT_SEGUIDOR n WHERE n.EXPEDIENT_ID = s.EXPEDIENT_ID AND n.SEGUIDOR_CODI = :codiNou)", nativeQuery = true)
+	 public int deleteExpSeguidorDuplicatFusio(@Param("codiAntic") String codiAntic, @Param("codiNou") String codiNou);
+
+	 /** Fusió: l'antic com a responsable de tasques on el nou ja ho és (IPA_EXPEDIENT_TASCA_RESP_PK). */
+	 @Modifying
+	 @Query(value = "DELETE FROM IPA_EXPEDIENT_TASCA_RESP r WHERE r.RESPONSABLE_CODI = :codiAntic"
+	 		+ " AND EXISTS (SELECT 1 FROM IPA_EXPEDIENT_TASCA_RESP n WHERE n.TASCA_ID = r.TASCA_ID AND n.RESPONSABLE_CODI = :codiNou)", nativeQuery = true)
+	 public int deleteExpTascaResponsableDuplicatFusio(@Param("codiAntic") String codiAntic, @Param("codiNou") String codiNou);
+
+	 /** Fusió: l'antic com a observador de tasques on el nou ja ho és (IPA_EXPEDIENT_TASCA_OBSE_PK). */
+	 @Modifying
+	 @Query(value = "DELETE FROM IPA_EXPEDIENT_TASCA_OBSE o WHERE o.OBSERVADOR_CODI = :codiAntic"
+	 		+ " AND EXISTS (SELECT 1 FROM IPA_EXPEDIENT_TASCA_OBSE n WHERE n.TASCA_ID = o.TASCA_ID AND n.OBSERVADOR_CODI = :codiNou)", nativeQuery = true)
+	 public int deleteExpTascaObservadorDuplicatFusio(@Param("codiAntic") String codiAntic, @Param("codiNou") String codiNou);
+
+	 /**
+	  * Fusió: si en una tasca un dels dos codis és responsable i l'altre observador, després del canvi la persona
+	  * seria totes dues coses. Es conserva com a responsable i es treu dels observadors.
+	  */
+	 @Modifying
+	 @Query(value = "DELETE FROM IPA_EXPEDIENT_TASCA_OBSE o WHERE"
+	 		+ " (o.OBSERVADOR_CODI = :codiAntic AND EXISTS (SELECT 1 FROM IPA_EXPEDIENT_TASCA_RESP r WHERE r.TASCA_ID = o.TASCA_ID AND r.RESPONSABLE_CODI = :codiNou))"
+	 		+ " OR (o.OBSERVADOR_CODI = :codiNou AND EXISTS (SELECT 1 FROM IPA_EXPEDIENT_TASCA_RESP r WHERE r.TASCA_ID = o.TASCA_ID AND r.RESPONSABLE_CODI = :codiAntic))", nativeQuery = true)
+	 public int deleteExpTascaObservadorResponsableFusio(@Param("codiAntic") String codiAntic, @Param("codiNou") String codiNou);
+
+	 /**
+	  * Fusió: si un dels dos codis havia delegat una tasca a l'altre, després del canvi la persona en seria
+	  * responsable i delegada alhora. Es treu la delegació (com fa «retomar»).
+	  */
+	 @Modifying
+	 @Query(value = "UPDATE IPA_EXPEDIENT_TASCA SET DELEGAT = NULL WHERE"
+	 		+ " (RESPONSABLE_ACTUAL_CODI = :codiAntic AND DELEGAT = :codiNou)"
+	 		+ " OR (RESPONSABLE_ACTUAL_CODI = :codiNou AND DELEGAT = :codiAntic)", nativeQuery = true)
+	 public int updateExpTascaTreureDelegacioFusio(@Param("codiAntic") String codiAntic, @Param("codiNou") String codiNou);
+
 	 @Modifying
      @Query(value = "UPDATE IPA_EXPEDIENT_PETICIO SET USUARI_ACTUALITZACIO = :codiNou WHERE USUARI_ACTUALITZACIO = :codiAntic", nativeQuery = true)
 	 public int updateExpPeticio(@Param("codiAntic") String codiAntic, @Param("codiNou") String codiNou);

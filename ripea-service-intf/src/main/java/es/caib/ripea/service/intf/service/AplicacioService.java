@@ -300,6 +300,14 @@ public interface AplicacioService {
 	@PreAuthorize("isAuthenticated()")
 	public boolean mostrarLogsCercadorAnotacio();
 
+	/**
+	 * Canvia el codi d'un usuari (crea l'usuari nou o el fusiona amb l'existent) i reassigna les seves dades.
+	 * Els codis es normalitzen (sense espais als extrems i en minúscules). Si després de normalitzar són iguals,
+	 * no fa res i retorna 0.
+	 *
+	 * @throws es.caib.ripea.service.intf.exception.ValidationException si algun codi és buit, si el codi antic
+	 *         és el de l'usuari autenticat o si l'usuari antic no existeix.
+	 */
 	@PreAuthorize("hasRole('IPA_SUPER')")
 	public Long updateUsuariCodi(String codiAntic, String codiNou);
 

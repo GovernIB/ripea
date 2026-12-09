@@ -18,4 +18,13 @@ public interface ExcepcioLogResourceRepository extends BaseRepository<ExcepcioLo
 	@Modifying
 	@Query("delete from ExcepcioLogResourceEntity el where el.data < :data")
 	int deleteByDataBefore(@Param("data") Date data);
+
+	/** Canvi de codi d'usuari. */
+	@Modifying
+	@Query(value = "UPDATE IPA_EXCEPCIO_LOG " +
+			"SET CREATEDBY_CODI = CASE WHEN CREATEDBY_CODI = :codiAntic THEN :codiNou ELSE CREATEDBY_CODI END, " +
+			"    LASTMODIFIEDBY_CODI = CASE WHEN LASTMODIFIEDBY_CODI = :codiAntic THEN :codiNou ELSE LASTMODIFIEDBY_CODI END " +
+			"WHERE CREATEDBY_CODI = :codiAntic OR LASTMODIFIEDBY_CODI = :codiAntic",
+			nativeQuery = true)
+	int updateUsuariAuditoria(@Param("codiAntic") String codiAntic, @Param("codiNou") String codiNou);
 }

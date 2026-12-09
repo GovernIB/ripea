@@ -7,6 +7,8 @@ import javax.annotation.security.PermitAll;
 import javax.annotation.security.RolesAllowed;
 import javax.ejb.Stateless;
 
+import org.jboss.ejb3.annotation.TransactionTimeout;
+
 import es.caib.ripea.ejb.base.AbstractServiceEjb;
 import es.caib.ripea.service.intf.dto.DiagnosticFiltreDto;
 import es.caib.ripea.service.intf.dto.EntitatDto;
@@ -337,8 +339,10 @@ public class AplicacioServiceEjb extends AbstractServiceEjb<AplicacioService> im
 		return delegateService.integracioDiagnostic(codi, filtre);
 	}
 
+	/** Timeout propi (en segons) per a la transacció del canvi de codi, com el jboss.xml de la versió 0.9. */
 	@Override
 	@RolesAllowed({ "IPA_SUPER" })
+	@TransactionTimeout(value = 1200)
 	public Long updateUsuariCodi(String codiAntic, String codiNou) {
 		return delegateService.updateUsuariCodi(codiAntic, codiNou);
 	}

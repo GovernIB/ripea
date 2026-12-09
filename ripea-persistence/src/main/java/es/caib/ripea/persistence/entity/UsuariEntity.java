@@ -182,6 +182,7 @@ public class UsuariEntity implements Serializable {
 		this.rebreEmailsAgrupats = rebreEmailsAgrupats;
 		this.rebreAvisosNovesAnotacions = rebreAvisosNovesAnotacions;
 		this.rebreEmailsCanviEstatRevisio = rebreEmailsCanviEstatRevisio;
+		this.numElementsPagina = numElementsPagina;
 		this.expedientListDataDarrerEnviament = expedientListDataDarrerEnviament;
 		this.expedientListAgafatPer = expedientListAgafatPer;
 		this.expedientListInteressats = expedientListInteressats;
@@ -289,6 +290,33 @@ public class UsuariEntity implements Serializable {
 
 	public void updateEntitatActual(EntitatEntity entitatActual) {
 		this.entitatActual = entitatActual;
+	}
+
+	/**
+	 * Eina de canvi de codi d'usuari: copia d'un altre usuari les preferències que no recull el mètode
+	 * update(emailAlternatiu, idioma, ...) o que aquest no deixa tal com són (la interfície). S'ha de cridar després
+	 * d'update(). En afegir una preferència nova a aquesta entitat, cal copiar-la aquí.
+	 */
+	public void copiarPreferencies(UsuariEntity origen) {
+		this.informacioExpedientExpandit = origen.informacioExpedientExpandit;
+		this.rebreEmailsAccioMassiva = origen.rebreEmailsAccioMassiva;
+		this.rebreEmailsMencioComentari = origen.rebreEmailsMencioComentari;
+		this.temaAplicacio = origen.temaAplicacio;
+		this.estilMenu = origen.estilMenu;
+		this.entitatActual = origen.entitatActual;
+		// update() converteix un valor nul en REACT (és el que vol el formulari de perfil), però per a la còpia el nul
+		// vol dir «la interfície per defecte de l'aplicació» (es.caib.ripea.interface.default) i s'ha de conservar
+		this.interficieUsuari = origen.interficieUsuari;
+	}
+
+	/**
+	 * Eina de canvi de codi d'usuari: copia d'un altre usuari si està actiu i les dades de la darrera baixa.
+	 */
+	public void copiarEstatAlta(UsuariEntity origen) {
+		this.actiu = origen.actiu;
+		this.baixaData = origen.baixaData;
+		this.baixaUsuari = origen.baixaUsuari;
+		this.baixaMotiu = origen.baixaMotiu;
 	}
 
 	/**

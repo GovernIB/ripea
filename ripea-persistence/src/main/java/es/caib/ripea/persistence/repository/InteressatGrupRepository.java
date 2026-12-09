@@ -21,4 +21,12 @@ public interface InteressatGrupRepository  extends JpaRepository<InteressatGrupE
 	@Modifying
 	@Query(value = "DELETE FROM IPA_INTERESSAT_GRUP_REL WHERE INTERESSAT_ID = :interessatId", nativeQuery = true)
 	void deleteRelacionsInteressatGrup(@Param("interessatId") Long interessatId);
+
+	@Modifying
+ 	@Query(value = "UPDATE IPA_INTERESSAT_GRUP " +
+ 			"SET CREATEDBY_CODI = CASE WHEN CREATEDBY_CODI = :codiAntic THEN :codiNou ELSE CREATEDBY_CODI END, " +
+ 			"    LASTMODIFIEDBY_CODI = CASE WHEN LASTMODIFIEDBY_CODI = :codiAntic THEN :codiNou ELSE LASTMODIFIEDBY_CODI END " +
+ 			"WHERE CREATEDBY_CODI = :codiAntic OR LASTMODIFIEDBY_CODI = :codiAntic",
+ 			nativeQuery = true)
+	public int updateUsuariAuditoria(@Param("codiAntic") String codiAntic, @Param("codiNou") String codiNou);
 }

@@ -23,6 +23,7 @@ import es.caib.ripea.back.command.UsuariCodiCommand;
 import es.caib.ripea.back.command.UsuariCommand;
 import es.caib.ripea.back.helper.EntitatHelper;
 import es.caib.ripea.back.helper.EnumHelper;
+import es.caib.ripea.back.helper.ExceptionHelper;
 import es.caib.ripea.back.helper.RequestSessionHelper;
 import es.caib.ripea.back.helper.RolHelper;
 import es.caib.ripea.back.helper.SessioHelper;
@@ -31,6 +32,7 @@ import es.caib.ripea.service.intf.dto.IdNomDto;
 import es.caib.ripea.service.intf.dto.IdiomaEnumDto;
 import es.caib.ripea.service.intf.dto.MetaExpedientDto;
 import es.caib.ripea.service.intf.dto.UsuariDto;
+import es.caib.ripea.service.intf.exception.ValidationException;
 import es.caib.ripea.service.intf.service.AplicacioService;
 import es.caib.ripea.service.intf.service.EntitatService;
 import es.caib.ripea.service.intf.service.OrganGestorService;
@@ -280,6 +282,9 @@ public class UsuariController  extends BaseAdminController {
  			HttpServletResponse response,
  			@PathVariable("codiAntic") String codiAntic,
  			@PathVariable("codiNou") String codiNou) {
+		// Mateixa normalització que el servei (updateUsuariCodi) i el login
+		codiAntic = Utils.normalitzarCodiUsuari(codiAntic);
+		codiNou = Utils.normalitzarCodiUsuari(codiNou);
 		UsuariDto usuariAntic = null;
 		UsuariDto usuariNou = null;
 		try {
@@ -311,9 +316,13 @@ public class UsuariController  extends BaseAdminController {
 					.duracio(System.currentTimeMillis() - t0)
 					.build();
 		} catch (Exception e) {
+			// Les validacions del servei arriben embolcallades per l'EJB: es mostra només el seu missatge
+			Exception validacio = ExceptionHelper.findExceptionInstance(e, ValidationException.class, 3);
 			return UsuariChangeResponse.builder()
 					.estat(ResultatEstatEnum.ERROR)
-					.errorMessage(getMessage(request, "usuari.controller.codi.modificat.error", null) + ": " + e.getMessage())
+					.errorMessage(validacio != null
+							? validacio.getMessage()
+							: getMessage(request, "usuari.controller.codi.modificat.error", null) + ": " + e.getMessage())
 					.duracio(System.currentTimeMillis() - t0)
 					.build();
 		}

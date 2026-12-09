@@ -26,4 +26,13 @@ public interface IntegracioResourceRepository extends BaseRepository<IntegracioR
 	@Modifying
 	@Query("delete from IntegracioResourceEntity ia where ia.data < :data")
 	int deleteByDataBefore(@Param("data") Date data);
+
+	/** Canvi de codi d'usuari. Les columnes d'auditoria no tenen índex: l'UPDATE recorre tota la taula. */
+	@Modifying
+	@Query(value = "UPDATE IPA_INTEGRACIO_ACCIO " +
+			"SET CREATEDBY_CODI = CASE WHEN CREATEDBY_CODI = :codiAntic THEN :codiNou ELSE CREATEDBY_CODI END, " +
+			"    LASTMODIFIEDBY_CODI = CASE WHEN LASTMODIFIEDBY_CODI = :codiAntic THEN :codiNou ELSE LASTMODIFIEDBY_CODI END " +
+			"WHERE CREATEDBY_CODI = :codiAntic OR LASTMODIFIEDBY_CODI = :codiAntic",
+			nativeQuery = true)
+	int updateUsuariAuditoria(@Param("codiAntic") String codiAntic, @Param("codiNou") String codiNou);
 }

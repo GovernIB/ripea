@@ -130,4 +130,9 @@ public interface ExecucioMassivaRepository extends JpaRepository<ExecucioMassiva
  			"WHERE CREATEDBY_CODI = :codiAntic OR LASTMODIFIEDBY_CODI = :codiAntic",
  			nativeQuery = true)
 	public int updateUsuariAuditoria(@Param("codiAntic") String codiAntic, @Param("codiNou") String codiNou);
+
+	/** Canvi de codi d'usuari: usuari que va cancel·lar l'execució massiva (sense FK a IPA_USUARI). */
+	@Modifying
+	@Query(value = "UPDATE IPA_EXECUCIO_MASSIVA SET CANCELACIO_USUARI = :codiNou WHERE CANCELACIO_USUARI = :codiAntic", nativeQuery = true)
+	public int updateCancelacioUsuari(@Param("codiAntic") String codiAntic, @Param("codiNou") String codiNou);
 }

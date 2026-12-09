@@ -57,6 +57,15 @@ public class Utils {
 	public static String trim(String value) { 
 		return StringUtils.trimToNull(value);
 	}
+
+	/**
+	 * Codi d'usuari tal com el desa el login (AplicacioServiceImpl.processarAutenticacioUsuari): sense espais
+	 * als extrems i en minúscules. Retorna null si és null o queda buit.
+	 */
+	public static String normalitzarCodiUsuari(String codi) {
+		String codiNet = trim(codi);
+		return codiNet != null ? codiNet.toLowerCase() : null;
+	}
 	
 	public static String surroundWithParenthesis(String value) {
 		String newValue = "";

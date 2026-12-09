@@ -25,9 +25,12 @@ import es.caib.ripea.persistence.entity.MetaExpedientEntity;
 import es.caib.ripea.persistence.entity.OrganGestorEntity;
 import es.caib.ripea.persistence.entity.UsuariEntity;
 import es.caib.ripea.persistence.entity.config.ConfigEntity;
+import es.caib.ripea.persistence.entity.resourcerepository.ExcepcioLogResourceRepository;
+import es.caib.ripea.persistence.entity.resourcerepository.IntegracioResourceRepository;
 import es.caib.ripea.persistence.repository.AclSidRepository;
 import es.caib.ripea.persistence.repository.AlertaRepository;
 import es.caib.ripea.persistence.repository.AvisRepository;
+import es.caib.ripea.persistence.repository.CarpetaRepository;
 import es.caib.ripea.persistence.repository.ConsultaPinbalRepository;
 import es.caib.ripea.persistence.repository.ContingutLogRepository;
 import es.caib.ripea.persistence.repository.ContingutMovimentRepository;
@@ -49,10 +52,13 @@ import es.caib.ripea.persistence.repository.ExpedientPeticioRepository;
 import es.caib.ripea.persistence.repository.ExpedientRepository;
 import es.caib.ripea.persistence.repository.ExpedientTascaComentariRepository;
 import es.caib.ripea.persistence.repository.ExpedientTascaRepository;
+import es.caib.ripea.persistence.repository.ExplotacioDimensioRepository;
 import es.caib.ripea.persistence.repository.FluxFirmaUsuariRepository;
 import es.caib.ripea.persistence.repository.GrupRepository;
+import es.caib.ripea.persistence.repository.InteressatGrupRepository;
 import es.caib.ripea.persistence.repository.InteressatRepository;
 import es.caib.ripea.persistence.repository.MetaDadaRepository;
+import es.caib.ripea.persistence.repository.MetaDocumentFluxPortafibRepository;
 import es.caib.ripea.persistence.repository.MetaExpedientCarpetaRepository;
 import es.caib.ripea.persistence.repository.MetaExpedientComentariRepository;
 import es.caib.ripea.persistence.repository.MetaExpedientOrganGestorRepository;
@@ -69,6 +75,7 @@ import es.caib.ripea.persistence.repository.RegistreAnnexRepository;
 import es.caib.ripea.persistence.repository.RegistreInteressatRepository;
 import es.caib.ripea.persistence.repository.RegistreRepository;
 import es.caib.ripea.persistence.repository.TipusDocumentalRepository;
+import es.caib.ripea.persistence.repository.URLInstruccioRepository;
 import es.caib.ripea.persistence.repository.UsuariRepository;
 import es.caib.ripea.persistence.repository.ViaFirmaUsuariRepository;
 import es.caib.ripea.persistence.repository.config.ConfigRepository;
@@ -83,6 +90,7 @@ import es.caib.ripea.service.helper.ConversioTipusHelper;
 import es.caib.ripea.service.helper.ExcepcioLogHelper;
 import es.caib.ripea.service.helper.IntegracioHelper;
 import es.caib.ripea.service.helper.MetaExpedientHelper;
+import es.caib.ripea.service.helper.MessageHelper;
 import es.caib.ripea.service.helper.PaginacioHelper;
 import es.caib.ripea.service.helper.PluginHelper;
 import es.caib.ripea.service.helper.RegistreJustificantHelper;
@@ -108,6 +116,7 @@ import es.caib.ripea.service.intf.exception.NotFoundException;
 import es.caib.ripea.service.intf.exception.SistemaExternException;
 import es.caib.ripea.service.intf.exception.ValidationException;
 import es.caib.ripea.service.intf.service.AplicacioService;
+import es.caib.ripea.service.intf.utils.Utils;
 import es.caib.ripea.service.permission.ExtendedPermission;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer.Sample;
@@ -123,6 +132,7 @@ public class AplicacioServiceImpl implements AplicacioService {
 	@Autowired private IntegracioHelper integracioHelper;
 	@Autowired private ExcepcioLogHelper excepcioLogHelper;
 	@Autowired private UsuariHelper usuariHelper;
+	@Autowired private MessageHelper messageHelper;
 	@Autowired private GrupRepository grupRepository;
 	@Autowired private ConfigHelper configHelper;
 	@Autowired private PaginacioHelper paginacioHelper;
@@ -174,6 +184,13 @@ public class AplicacioServiceImpl implements AplicacioService {
     @Autowired private RegistreInteressatRepository registreInteressatRepository;
     @Autowired private TipusDocumentalRepository tipusDocumentalRepository;
     @Autowired private ViaFirmaUsuariRepository viaFirmaUsuariRepository;
+    @Autowired private CarpetaRepository carpetaRepository; //IPA_CARPETA i IPA_CARPETA_USUARI_REL
+    @Autowired private URLInstruccioRepository urlInstruccioRepository;
+    @Autowired private InteressatGrupRepository interessatGrupRepository;
+    @Autowired private MetaDocumentFluxPortafibRepository metaDocumentFluxPortafibRepository;
+    @Autowired private ExplotacioDimensioRepository explotacioDimensioRepository;
+    @Autowired private ExcepcioLogResourceRepository excepcioLogResourceRepository;
+    @Autowired private IntegracioResourceRepository integracioResourceRepository;
     @Autowired private DocumentPortafirmesRepository documentPortafirmesRepository;
     @Autowired private DocumentFirmaPortafirmesHelper firmaPortafirmesHelper;
     @Autowired private AclSidRepository aclSidRepository;
@@ -750,27 +767,44 @@ public class AplicacioServiceImpl implements AplicacioService {
 
 	 @Override
 	 @Transactional
-	 public Long updateUsuariCodi(String codiAntic, String codiNou) {
+	 public Long updateUsuariCodi(String codiAnticEntrada, String codiNouEntrada) {
 		 Long registresModificats = 0l;
-		 UsuariEntity usuariAntic = usuariRepository.findByCodi(codiAntic);
-		 if (usuariAntic != null) {
-			 createOrUpdateUsuari(codiNou, usuariAntic);
-			 //Actualitzam la informació de auditoria de les taules:
-			 registresModificats += updateUsuariAuditoria(codiAntic, codiNou);
-			 // Actualitazam els permisos assignats per ACL
-			 registresModificats += updateUsuariPermisos(codiAntic, codiNou);
-			 //Actualitzam les referencis a l'usuari a taules:
-			 registresModificats += updateUsuariReferencies(codiAntic, codiNou);
-			 //Eliminam l'usuari antic
-			 usuariRepository.delete(usuariAntic);
-			 //Netejam caches per que es tornin a consultar les dades la proxima vegada.
-			 cacheHelper.evictEntitatsAccessiblesUsuari(codiAntic);
-			 cacheHelper.evictEntitatsAccessiblesUsuari(codiNou);
-			 cacheHelper.evictAllReadAclById();
-			 cacheHelper.evictFindRolsAmbCodi(codiAntic);
-			 cacheHelper.evictFindRolsAmbCodi(codiNou);
-			 aclCache.clearCache();
+		 // Els codis es desen com els desa el login (en minúscules): un codi nou en majúscules crearia un usuari
+		 // que no coincidiria mai amb el de l'inici de sessió.
+		 String codiAntic = Utils.normalitzarCodiUsuari(codiAnticEntrada);
+		 String codiNou = Utils.normalitzarCodiUsuari(codiNouEntrada);
+		 if (codiAntic == null || codiNou == null) {
+			 throw new ValidationException(messageHelper.getMessage("usuari.codi.format.error"));
 		 }
+		 if (codiAntic.equals(codiNou)) {
+			 // Mateix codi: no hi ha res a canviar. Si es continués, s'acabaria esborrant l'usuari.
+			 logger.info("Canvi de codi d'usuari sense efecte: el codi antic i el nou són el mateix (" + codiAntic + ")");
+			 return registresModificats;
+		 }
+		 String codiUsuariActual = Utils.normalitzarCodiUsuari(SecurityContextHolder.getContext().getAuthentication().getName());
+		 if (codiAntic.equals(codiUsuariActual)) {
+			 throw new ValidationException(messageHelper.getMessage("usuari.antic.es.actual"));
+		 }
+		 UsuariEntity usuariAntic = usuariRepository.findByCodi(codiAntic);
+		 if (usuariAntic == null) {
+			 throw new ValidationException(messageHelper.getMessage("usuari.antic.not.found"));
+		 }
+		 createOrUpdateUsuari(codiNou, usuariAntic);
+		 //Actualitzam la informació de auditoria de les taules:
+		 registresModificats += updateUsuariAuditoria(codiAntic, codiNou);
+		 // Actualitazam els permisos assignats per ACL
+		 registresModificats += updateUsuariPermisos(codiAntic, codiNou);
+		 //Actualitzam les referencis a l'usuari a taules:
+		 registresModificats += updateUsuariReferencies(codiAntic, codiNou);
+		 //Eliminam l'usuari antic
+		 usuariRepository.delete(usuariAntic);
+		 //Netejam caches per que es tornin a consultar les dades la proxima vegada.
+		 cacheHelper.evictEntitatsAccessiblesUsuari(codiAntic);
+		 cacheHelper.evictEntitatsAccessiblesUsuari(codiNou);
+		 cacheHelper.evictAllReadAclById();
+		 cacheHelper.evictFindRolsAmbCodi(codiAntic);
+		 cacheHelper.evictFindRolsAmbCodi(codiNou);
+		 aclCache.clearCache();
 		return registresModificats;
 	 }
 
@@ -790,6 +824,7 @@ public class AplicacioServiceImpl implements AplicacioService {
 		 registresModificats += dominiRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_DOMINI **
 		 registresModificats += emailPendentEnviarRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_EMAIL_PENDENT_ENVIAR **
 		 registresModificats += entitatRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_ENTITAT **
+		 registresModificats += excepcioLogResourceRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_EXCEPCIO_LOG
 		 registresModificats += execucioMassivaRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_EXECUCIO_MASSIVA **
 		 registresModificats += expedientComentariRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_EXP_COMMENT **
 		 registresModificats += expedientEstatRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_EXPEDIENT_ESTAT **
@@ -800,9 +835,12 @@ public class AplicacioServiceImpl implements AplicacioService {
 		 registresModificats += fluxFirmaUsuariRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_FLUX_FIRMA_USUARI **
 		 registresModificats += grupRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_GRUP **
 		 registresModificats += entitatRepository.updateUsuariAuditoriaHistoric(codiAntic, codiNou);//IPA_HISTORIC **
+		 registresModificats += integracioResourceRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_INTEGRACIO_ACCIO
 		 registresModificats += interessatRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_INTERESSAT **
+		 registresModificats += interessatGrupRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_INTERESSAT_GRUP
 		 registresModificats += execucioMassivaContingutRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_MASSIVA_CONTINGUT **
 		 registresModificats += metaDadaRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_METADADA **
+		 registresModificats += metaDocumentFluxPortafibRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_METADOCUMENTFLUX
 		 registresModificats += metaExpedientComentariRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_METAEXP_COMMENT **
 		 registresModificats += metaExpedientCarpetaRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_METAEXPEDIENT_CARPETA **
 		 registresModificats += metaExpedientOrganGestorRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_METAEXP_ORGAN **
@@ -810,6 +848,7 @@ public class AplicacioServiceImpl implements AplicacioService {
 		 registresModificats += metaExpedientTascaRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_METAEXP_TASCA **
 		 registresModificats += metaExpedientTascaValidacioRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_METAEXP_TASCA_VALIDACIO **
 		 registresModificats += metaNodeRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_METANODE **
+		 registresModificats += metaNodeRepository.updateUsuariAuditoriaMetaDada(codiAntic, codiNou);//IPA_METANODE_METADADA **
 		 registresModificats += organGestorRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_ORGAN_GESTOR **
 		 registresModificats += pinbalServeiRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_PINBAL_SERVEI
 		 registresModificats += portafirmesBlockRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_PORTAFIRMES_BLOCK **
@@ -818,11 +857,18 @@ public class AplicacioServiceImpl implements AplicacioService {
 		 registresModificats += registreAnnexRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_REGISTRE_ANNEX **
 		 registresModificats += registreInteressatRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_REGISTRE_INTERESSAT **
 		 registresModificats += tipusDocumentalRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_TIPUS_DOCUMENTAL **
+		 registresModificats += urlInstruccioRepository.updateUsuariAuditoria(codiAntic, codiNou);//IPA_URL_INSTRUCCIO **
 		 return registresModificats;
 	 }
 
 	 private Long updateUsuariPermisos(String codiAntic, String codiNou) {
 		 Long registresModificats = 0l;
+		 // Fusió (el codi nou ja té SID): es mouen els permisos i els objectes de l'antic al SID del nou i
+		 // s'esborra el SID antic. Si el nou no té SID, aquestes consultes no fan res i el SID es reanomena.
+		 registresModificats += aclSidRepository.esborrarEntradesDuplicadesFusio(codiAntic, codiNou);
+		 registresModificats += aclSidRepository.moureEntradesFusio(codiAntic, codiNou);
+		 registresModificats += aclSidRepository.mourePropietariFusio(codiAntic, codiNou);
+		 registresModificats += aclSidRepository.esborrarSidAnticFusio(codiAntic, codiNou);
 		 registresModificats += aclSidRepository.updateUsuariPermis(codiAntic, codiNou);
 	 	return registresModificats;
 	 }
@@ -830,17 +876,30 @@ public class AplicacioServiceImpl implements AplicacioService {
 	 private Long updateUsuariReferencies(String codiAntic, String codiNou) {
 		 Long registresModificats = 0l;
 		 registresModificats += expedientRepository.updateAgaftPer(codiAntic, codiNou);
+		 // Fusió: cada esborrat va just abans de l'UPDATE que, sense ell, crearia duplicats o un mateix usuari en
+		 // dos papers d'una tasca. Si el codi nou no existia, no esborren res.
+		 registresModificats += expedientRepository.updateExpTascaTreureDelegacioFusio(codiAntic, codiNou);
 		 registresModificats += expedientRepository.updateExpTasca(codiAntic, codiNou);
+		 registresModificats += expedientRepository.deleteExpTascaObservadorResponsableFusio(codiAntic, codiNou);
+		 registresModificats += expedientRepository.deleteExpTascaResponsableDuplicatFusio(codiAntic, codiNou);
 		 registresModificats += expedientRepository.updateExpTascaResponsable(codiAntic, codiNou);
+		 registresModificats += expedientRepository.deleteExpTascaObservadorDuplicatFusio(codiAntic, codiNou);
 		 registresModificats += expedientRepository.updateExpTascaObservador(codiAntic, codiNou);
 		 registresModificats += expedientEstatRepository.updateExpEstatResponsable(codiAntic, codiNou);
 		 registresModificats += contingutMovimentRepository.updateRemitentCodi(codiAntic, codiNou);
+		 registresModificats += expedientRepository.deleteExpSeguidorDuplicatFusio(codiAntic, codiNou);
 		 registresModificats += expedientRepository.updateExpSeguidorCodi(codiAntic, codiNou);
 		 registresModificats += expedientRepository.updateExpPeticio(codiAntic, codiNou);
 		 registresModificats += fluxFirmaUsuariRepository.updateUsuariCodi(codiAntic, codiNou);
 		 registresModificats += historicUsuariRepository.updateUsuariCodi(codiAntic, codiNou);
 		 registresModificats += viaFirmaUsuariRepository.updateUsuariViaFirma(codiAntic, codiNou);
 		 registresModificats += metaExpedientTascaRepository.updateUsuariResponsable(codiAntic, codiNou);
+		 registresModificats += carpetaRepository.updateResponsableRestriccio(codiAntic, codiNou);//IPA_CARPETA (FK)
+		 registresModificats += carpetaRepository.deleteUsuariRestriccioDuplicatFusio(codiAntic, codiNou);
+		 registresModificats += carpetaRepository.updateUsuariRestriccio(codiAntic, codiNou);//IPA_CARPETA_USUARI_REL (FK)
+		 registresModificats += execucioMassivaRepository.updateCancelacioUsuari(codiAntic, codiNou);//IPA_EXECUCIO_MASSIVA
+		 registresModificats += usuariRepository.updateBaixaUsuari(codiAntic, codiNou);//IPA_USUARI
+		 registresModificats += explotacioDimensioRepository.updateUsuariCodi(codiAntic, codiNou);//IPA_EXPLOT_DIM
 		 return registresModificats;
 	 }
 
@@ -855,9 +914,17 @@ public class AplicacioServiceImpl implements AplicacioService {
 					 usuariAntic.getNif(),
 					 usuariAntic.getEmail(),
 					 usuariAntic.getIdioma()).build();
-			 usuariRepository.saveAndFlush(usuariNou);
+			 // L'estat d'alta i l'activitat només es copien si l'usuari nou no existia: si ja existeix,
+			 // és el que s'està fent servir i es conserva el seu.
+			 usuariNou.copiarEstatAlta(usuariAntic);
+			 // El codi és assignat i la versió és primitiva: Spring Data no el considera nou i fa merge(),
+			 // que retorna una altra instància. Cal continuar amb la retornada (la gestionada), o els canvis
+			 // següents no es desarien.
+			 usuariNou = usuariRepository.saveAndFlush(usuariNou);
+			 usuariRepository.copiarDarreraActivitat(usuariAntic.getCodi(), codiNou);
 			 creat = true;
 		 }
+		 // Les preferències de l'antic prevalen sempre, també en una fusió (decisió funcional del 07/12/2026)
 		 usuariNou.update(
 				 usuariAntic.getEmailAlternatiu(),
 				 usuariAntic.getIdioma(),
@@ -877,6 +944,8 @@ public class AplicacioServiceImpl implements AplicacioService {
 				 usuariAntic.getEntitatPerDefecte(),
 				 usuariAntic.getVistaMoureActual(),
 				 usuariAntic.getInterficieUsuari());
+
+		 usuariNou.copiarPreferencies(usuariAntic);
 
 		 usuariNou.setInicialitzat(usuariAntic.isInicialitzat());
 		 usuariNou.setRolActual(usuariAntic.getRolActual());
