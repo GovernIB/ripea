@@ -77,9 +77,7 @@ if (fluxIframe) {
 						<span>' + fluxSuccesDesc + '</span> \
 					</div>';
 		if ((fluxCreatedNom != null && fluxCreatedNom != '')) {
-			var $comentari = $modalFlux.find('.comentari');
-			$comentari = $modalFlux.find('.comentari');
-			$comentari.text('');
+			$modalFlux.find('.fluxComentari').remove();
 			//if flux success text exists
 			$(selectorfluxos).closest('.form-group').prev('p').remove();
 			$(selectorfluxos).closest('form').find('.success-label').removeClass('hidden');

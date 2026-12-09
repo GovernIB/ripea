@@ -759,8 +759,10 @@ a.btn.input-group-addon.portafirmesResponsables_btn2 {
 			<label class="control-label success-label hidden col-xs-4"></label>
 			<rip:inputSelect name="portafirmesEnviarFluxId" textKey="metadocument.form.camp.portafirmes.flux" emptyOption="true" botons="true" icon="fa fa-external-link" iconAddicional="fa fa-eye-slash"/>
 			<c:if test="${!nouFluxDeFirma}">
-				<label class="control-label col-xs-4"></label>
-				<p class="comentari col-xs-8"><spring:message code="metadocument.form.camp.portafirmes.flux.comment" /></p>
+				<div class="clearfix fluxComentari">
+					<label class="control-label col-xs-4"></label>
+					<p class="comentari col-xs-8"><spring:message code="metadocument.form.camp.portafirmes.flux.comment" /></p>
+				</div>
 			</c:if>
 			<%--
 			<div class="form-group">
