@@ -19,7 +19,6 @@
 	<script src="<c:url value="/webjars/jquery/1.12.4/dist/jquery.min.js"/>"></script>
 <script>
 let fluxIframe = window.frameElement;
-debugger;
 if (fluxIframe) {
 	const idTransaccioFlux = "${fluxId}";
 	const fluxErrorDesc = "${fn:escapeXml(FluxError)}";
@@ -40,9 +39,13 @@ if (fluxIframe) {
     if (idTransaccioFlux != null && idTransaccioFlux != '') {
     	
         $(selectorfluxos).append(new Option(fluxCreatedNom, idTransaccioFlux));
-        let valoresActuales = $(selectorfluxos).val() || [];
-        valoresActuales.push(idTransaccioFlux);
-        $(selectorfluxos).val(valoresActuales).trigger('change');
+        if (fromMetaDocument) {
+            let valoresActuales = $(selectorfluxos).val() || [];
+            valoresActuales.push(idTransaccioFlux);
+            $(selectorfluxos).val(valoresActuales).trigger('change');
+        } else {
+            $(selectorfluxos).val(idTransaccioFlux).trigger('change');
+        }
         
         //Afegir la fila a la taula de fluxos seleccionats
         if (fromMetaDocument) {
