@@ -121,8 +121,10 @@ import es.caib.ripea.service.intf.dto.ExecucioMassivaTipusDto;
 import es.caib.ripea.service.intf.dto.FitxerDto;
 import es.caib.ripea.service.intf.dto.InteressatDocumentTipusEnumDto;
 import es.caib.ripea.service.intf.dto.InteressatTipusEnum;
+import es.caib.ripea.service.intf.dto.InteressatTipusEnumDto;
 import es.caib.ripea.service.intf.dto.MetaDocumentFirmaFluxTipusEnumDto;
 import es.caib.ripea.service.intf.dto.PinbalFormulariDto;
+import es.caib.ripea.service.intf.dto.PinbalServeiDocPermesEnumDto;
 import es.caib.ripea.service.intf.dto.PortafirmesFluxRespostaDto;
 import es.caib.ripea.service.intf.dto.PortafirmesIniciFluxRespostaDto;
 import es.caib.ripea.service.intf.dto.Resum;
@@ -151,6 +153,7 @@ import es.caib.ripea.service.intf.model.NodeResource.MassiveAction;
 import es.caib.ripea.service.intf.model.UsuariResource;
 import es.caib.ripea.service.intf.resourceservice.DocumentResourceService;
 import es.caib.ripea.service.intf.service.AplicacioService;
+import es.caib.ripea.service.intf.utils.PinbalTitularUtils;
 import es.caib.ripea.service.intf.utils.RegistreJustificantUtils;
 import es.caib.ripea.service.intf.utils.TempsTraca;
 import es.caib.ripea.service.intf.utils.Utils;
@@ -1460,6 +1463,12 @@ public class DocumentResourceServiceImpl extends BaseMutableResourceService<Docu
                                 if (metaDocumentResourceEntity.getPinbalServei() != null && metaDocumentResourceEntity.getPinbalServei().getCodi() != null) {
                                     target.setCodiServeiPinbal(metaDocumentResourceEntity.getPinbalServei().getCodi());
                                     target.setFinalitat(metaDocumentResourceEntity.getPinbalFinalitat());
+                                    if (previous == null || previous.getTitular() == null) {
+                                        seleccionarTitularUnic(
+                                                previous != null ? previous.getExpedient() : null,
+                                                metaDocumentResourceEntity.getPinbalServei().getPinbalServeiDocsPermesos(),
+                                                target);
+                                    }
                                 } else {
                                     target.setTipusDocument(null);
                                 }
@@ -1468,6 +1477,46 @@ public class DocumentResourceServiceImpl extends BaseMutableResourceService<Docu
                     target.setCodiServeiPinbal(null);
                     target.setFinalitat(null);
                 }
+			}
+		}
+
+		/**
+		 * Si l'expedient només té un interessat (sense comptar els representants) que pugui ser el titular de la
+		 * consulta al servei, es selecciona per defecte, igual que fa el formulari de notificar. Es fa en triar el
+		 * tipus de document perquè els titulars possibles depenen dels tipus de document que admet el servei (el
+		 * mateix criteri que el filtre del desplegable, InteressatResource.NAMED_QUERY_PINBAL_TITULAR).
+		 * S'ha d'emprar el setter perquè la lògica onChange només detecta com a canvis les cridades als setters.
+		 */
+		private void seleccionarTitularUnic(
+				ResourceReference<ExpedientResource, Long> expedient,
+				List<PinbalServeiDocPermesEnumDto> docsPermesos,
+				NewDocPinbalForm target) {
+			if (expedient == null || expedient.getId() == null) {
+				return;
+			}
+			List<InteressatResourceEntity> titulars = interessatResourceRepository.findByExpedientId(expedient.getId()).stream()
+					.filter(interessat -> !interessat.isEsRepresentant())
+					.filter(interessat -> PinbalTitularUtils.isTitularPermes(
+							toInteressatTipusDto(interessat.getTipus()),
+							interessat.getDocumentTipus(),
+							docsPermesos))
+					.collect(Collectors.toList());
+			if (titulars.size() == 1) {
+				InteressatResourceEntity titular = titulars.get(0);
+				target.setTitular(ResourceReference.<InteressatResource, Long>toResourceReference(
+						titular.getId(),
+						titular.getCodiNom()));
+			}
+		}
+
+		private InteressatTipusEnumDto toInteressatTipusDto(InteressatTipusEnum tipus) {
+			if (tipus == null) {
+				return null;
+			}
+			switch (tipus) {
+				case InteressatPersonaFisicaEntity: return InteressatTipusEnumDto.PERSONA_FISICA;
+				case InteressatPersonaJuridicaEntity: return InteressatTipusEnumDto.PERSONA_JURIDICA;
+				default: return InteressatTipusEnumDto.ADMINISTRACIO;
 			}
 		}
 
