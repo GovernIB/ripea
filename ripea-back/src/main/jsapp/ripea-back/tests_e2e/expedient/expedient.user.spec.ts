@@ -5,6 +5,7 @@ import {
     logDebug,
     logInfo,
     humanDelay,
+    guardaAmbDelay,
     getGrid,
     getRows,
     expectSuccessAlert,
@@ -61,9 +62,12 @@ const filtrarPerTitol = async (page: Page, titol: string) => {
     await expect(page.locator('[role="dialog"]')).toHaveCount(0, { timeout: 10_000 });
     // Acotat al filtre: evita coincidir amb el camp "nom" d'un diàleg de l'expedient.
     await page.locator('.styledFilter input[name="nom"]').fill(titol);
-    await humanDelay(page);
     const resp = waitApiGet(page, esGetLlistat);
-    await page.locator('.styledFilter').getByRole('button', { name: 'Filtra', exact: true }).click();
+    // El camp de text (FormFieldText de lib/) passa el valor al formulari amb un debounce
+    // de 300 ms, i aquest valor no es reflecteix al DOM: no es pot esperar per condició.
+    // Si es clica Filtra abans, el filtre surt sense el títol i no es llança cap GET.
+    // guardaAmbDelay espera SYSTEM_DELAY (500 ms) abans de clicar, amb marge.
+    await guardaAmbDelay(page, page.locator('.styledFilter').getByRole('button', { name: 'Filtra', exact: true }));
     await resp;
     logDebug('[Filtre] Filtre aplicat. Num files resultants: ' + await getRows(page).count());
 };
@@ -326,7 +330,13 @@ test.describe('Gestió d\'Expedients — usuari base', () => {
 
         await test.step('verificar que l\'expedient s\'ha eliminat', async () => {
             logInfo('  -> verificar que l\'expedient s\'ha eliminat');
-            await filtrarPerTitol(page, NOM_MODIFICAT);
+            // No es pot tornar a cridar filtrarPerTitol: el filtre ja té aquest títol i clicar
+            // Filtra sense cap canvi no llança cap GET. Es recarrega la pàgina (el filtre es
+            // conserva a la sessió) i s'espera el GET del llistat filtrat pel títol.
+            const resp = waitApiGet(page, url => esGetLlistat(url) && decodeURIComponent(url).includes(NOM_MODIFICAT));
+            await page.reload();
+            await resp;
+            await esperarGridCarregat(page);
             await expect(getRows(page).filter({ hasText: NOM_MODIFICAT })).toHaveCount(0);
         });
 
