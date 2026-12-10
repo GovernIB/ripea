@@ -50,6 +50,8 @@ const translationEn = {
             caducada: "Your session has expired",
             iniciar: "Sign in again",
         },
+        avisExpedientsRestants_1: "and 1 more file.",
+        avisExpedientsRestants_n: "and {{num}} more files.",
     },
     calendar: {
         today: "Today",

@@ -150,6 +150,7 @@ import es.caib.ripea.service.intf.model.NodeResource.MassiveAction;
 import es.caib.ripea.service.intf.model.UsuariResource;
 import es.caib.ripea.service.intf.resourceservice.ExpedientResourceService;
 import es.caib.ripea.service.intf.service.AplicacioService;
+import es.caib.ripea.service.intf.utils.TempsTraca;
 import es.caib.ripea.service.intf.utils.Utils;
 import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.resourcehelper.ExpedientPermisosFiltreHelper;
@@ -287,16 +288,16 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
         String[] namedFilters) {
 
 		Specification<P> processedSpecification = getSpringFilterSpecification(
-				buildSpringFilterForQuickFilter(
+				TempsTraca.mesura("buildSpringFilterForQuickFilter", () -> buildSpringFilterForQuickFilter(
 						getResourceClass(),
 						null,
-						quickFilter));
-		
+						quickFilter)));
+
 		processedSpecification = appendSpecificationWithAnd(processedSpecification, getSpringFilterSpecification(filter));
-		processedSpecification = appendSpecificationWithAnd(processedSpecification, 
+		processedSpecification = appendSpecificationWithAnd(processedSpecification,
 				getSpringFilterSpecification(
-						additionalSpringFilter(filter, namedFilters)));
-		
+						TempsTraca.mesura("additionalSpringFilter", () -> additionalSpringFilter(filter, namedFilters))));
+
 		if (namedFilters != null) {
 			for (String namedFilter: namedFilters) {
 				Specification<P> namedSpecification = null;
@@ -361,9 +362,10 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
             String entitatActualCodi = configHelper.getEntitatActualCodi();
             String organActualCodi	 = configHelper.getOrganActualCodi();
             String rolActual		 = configHelper.getRolActual();
-        	
+            TempsTraca.anota("rol " + rolActual);
+            TempsTraca.anota("organ " + organActualCodi);
+
             Filter filtreFrontAndEntitat = FilterBuilder.and(
-                    (currentSpringFilter != null && !currentSpringFilter.isEmpty())?Filter.parse(currentSpringFilter):null,
                     FilterBuilder.equal(ContingutResource.Fields.entitat + "." + EntitatResource.Fields.codi,
                     		entitatActualCodi != null?entitatActualCodi:"................................................................................")
             );
@@ -377,9 +379,8 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
         	//de qualsevol entitat (no treballa amb entitat actual) sense que hi intervinguin els seus permisos ACL.
         	//Per a qualsevol altre rol la named query s'ignora i s'aplica el filtre habitual.
         	if (mapaNamedQueries.containsKey(UsuariResource.SIMULADOR_PERMISOS_NAMED_QUERY) && BaseConfig.ROLE_SUPER.equals(rolActual)) {
-        		return FilterBuilder.and(
-        				(currentSpringFilter != null && !currentSpringFilter.isEmpty())?Filter.parse(currentSpringFilter):null,
-        				FilterBuilder.equal(ContingutResource.Fields.esborrat, "0")).generate();
+        		//El filtre del client (currentSpringFilter) ja l'aplica la classe base (fase 5).
+        		return FilterBuilder.equal(ContingutResource.Fields.esborrat, "0").generate();
         	}
 
         	EntitatEntity entitatEntity = entityComprovarHelper.comprovarEntitat(entitatActualCodi, false, false, false, true, false);
@@ -607,14 +608,16 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
     private class AmbDocumentsPinbalPerspectiveApplicator implements PerspectiveApplicator<ExpedientResourceEntity, ExpedientResource> {
         @Override
         public void applySingle(String code, ExpedientResourceEntity entity, ExpedientResource resource) throws PerspectiveApplicationException {
-            List<MetaDocumentEntity> metaDocuments = metaDocumentHelper.findMetaDocumentsPinbalDisponiblesPerCreacio(entity.getId());
+            List<MetaDocumentEntity> metaDocuments = TempsTraca.mesura("metaDocumentHelper.findMetaDocumentsPinbalDisponiblesPerCreacio", () -> metaDocumentHelper.findMetaDocumentsPinbalDisponiblesPerCreacio(entity.getId()));
             resource.setAmbDocumentsPinbal(metaDocuments!=null && !metaDocuments.isEmpty());
         }
     }
 
     private void aplicarDocumentsFaltants(ExpedientEntity expedientEntity, ExpedientResource resource) {
-        resource.setMetaDocumentsFaltants(EntityComprovarHelper.getNomsDocumentsFaltants(resource.getErrors()));
-        resource.setPotTancarAmbDocumentsFaltants(entityComprovarHelper.comprovarSiEsPotTancarAmbDocumentsFaltants(expedientEntity, resource.getErrors()));
+        try (TempsTraca.Tram tram = TempsTraca.inicia("aplicarDocumentsFaltants")) {
+        resource.setMetaDocumentsFaltants(TempsTraca.mesura("EntityComprovarHelper.getNomsDocumentsFaltants", () -> EntityComprovarHelper.getNomsDocumentsFaltants(resource.getErrors())));
+        resource.setPotTancarAmbDocumentsFaltants(TempsTraca.mesura("entityComprovarHelper.comprovarSiEsPotTancarAmbDocumentsFaltants", () -> entityComprovarHelper.comprovarSiEsPotTancarAmbDocumentsFaltants(expedientEntity, resource.getErrors())));
+        }
     }
 
     /**
@@ -751,7 +754,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 	        resource.setUsuariActualWrite(entityComprovarHelper.comprovarPermisExpedient(entity.getId(), ExtendedPermission.WRITE, "WRITE", false));
 
 	        //Calcular esValid, s'utilitza posteriorment
-	        resource.setErrors(cacheHelper.findErrorsValidacioPerNode(entity.getId()));
+	        resource.setErrors(TempsTraca.mesura("cacheHelper.findErrorsValidacioPerNode", () -> cacheHelper.findErrorsValidacioPerNode(entity.getId())));
 	        resource.setValid(resource.getErrors().isEmpty());
 	        aplicarDocumentsFaltants(expedientEntity, resource);
 
@@ -793,10 +796,10 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
     private class PermisContingutPerspectiveApplicator implements PerspectiveApplicator<ExpedientResourceEntity, ExpedientResource> {
         @Override
         public void applySingle(String code, ExpedientResourceEntity entity, ExpedientResource resource) throws PerspectiveApplicationException {
-    		UsuariEntity usuariEntity = usuariRepository.findById(SecurityContextHolder.getContext().getAuthentication().getName()).orElse(null);
+    		UsuariEntity usuariEntity = TempsTraca.mesura("usuariRepository.findById", () -> usuariRepository.findById(SecurityContextHolder.getContext().getAuthentication().getName()).orElse(null));
     		if (usuariEntity!=null && entity.getId()!=null && ExpedientEstatEnumDto.OBERT.equals(entity.getEstat())) {
     			try {
-    				ContingutEntity contingutEntity = contingutHelper.comprovarContingutDinsExpedientModificable(
+    				ContingutEntity contingutEntity = TempsTraca.mesura("contingutHelper.comprovarContingutDinsExpedientModificable", () -> contingutHelper.comprovarContingutDinsExpedientModificable(
     						entity.getEntitat().getId(),
     						entity.getId(),
     						false, //comprovarPermisRead
@@ -805,8 +808,8 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
     						false, //comprovarPermisDelete
     						false, //checkPerMassiuAdmin
     						true, //comprovarAgafatPerUsuariActual
-    						configHelper.getRolActual());    				
-    				boolean isExpedientPendentExecucioMassiva = expedientHelper.isExpedientPendentExecucioMassivaMourerTot(contingutEntity.getId());
+    						configHelper.getRolActual()));
+    				boolean isExpedientPendentExecucioMassiva = TempsTraca.mesura("expedientHelper.isExpedientPendentExecucioMassivaMourerTot", () -> expedientHelper.isExpedientPendentExecucioMassivaMourerTot(contingutEntity.getId()));
     				resource.setPotModificarContingut(contingutEntity!=null && !isExpedientPendentExecucioMassiva);
     			}catch (Exception ex) {
     				resource.setPotModificarContingut(false);
@@ -825,17 +828,17 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
     private class CountPerspectiveApplicator implements PerspectiveApplicator<ExpedientResourceEntity, ExpedientResource> {
         @Override
         public void applySingle(String code, ExpedientResourceEntity entity, ExpedientResource resource) throws PerspectiveApplicationException {
-            resource.setNumInteressats((int) entity.getInteressats().stream().filter(interessatResourceEntity -> !interessatResourceEntity.isEsRepresentant()).count());
-            resource.setNumTasques(entity.getTasques().size());
-            resource.setNumAnotacions(entity.getPeticions().size());
-            resource.setNumPublicacions(entity.getPublicacions().size());
-            resource.setNumRemeses(entity.getNotificacions().size());
-            resource.setNumMetaDades(entity.getMetaExpedient().getMetaDades()!=null?entity.getMetaExpedient().getMetaDades().size():0);
-            resource.setNumDades(dadaRepository.countByNodeId(entity.getId()));
-            resource.setNumContingut(documentResourceRepository.countAllByExpedientIdAndEsborrat(entity.getId(), 0));
-            resource.setNumMoviments(contingutMovimentRepository.countByContingutId(entity.getId()));
-            resource.setNumComentaris(entity.getComentaris().size());
-            resource.setNumSeguidors(entity.getSeguidors().size());
+            resource.setNumInteressats(TempsTraca.mesura("entity.getInteressats (lazy)", () -> (int) entity.getInteressats().stream().filter(interessatResourceEntity -> !interessatResourceEntity.isEsRepresentant()).count()));
+            resource.setNumTasques(TempsTraca.mesura("entity.getTasques (lazy)", () -> entity.getTasques().size()));
+            resource.setNumAnotacions(TempsTraca.mesura("entity.getPeticions (lazy)", () -> entity.getPeticions().size()));
+            resource.setNumPublicacions(TempsTraca.mesura("entity.getPublicacions (lazy)", () -> entity.getPublicacions().size()));
+            resource.setNumRemeses(TempsTraca.mesura("entity.getNotificacions (lazy)", () -> entity.getNotificacions().size()));
+            resource.setNumMetaDades(TempsTraca.mesura("entity.getMetaExpedient().getMetaDades (lazy)", () -> entity.getMetaExpedient().getMetaDades()!=null?entity.getMetaExpedient().getMetaDades().size():0));
+            resource.setNumDades(TempsTraca.mesura("dadaRepository.countByNodeId", () -> dadaRepository.countByNodeId(entity.getId())));
+            resource.setNumContingut(TempsTraca.mesura("documentResourceRepository.countAllByExpedientIdAndEsborrat", () -> documentResourceRepository.countAllByExpedientIdAndEsborrat(entity.getId(), 0)));
+            resource.setNumMoviments(TempsTraca.mesura("contingutMovimentRepository.countByContingutId", () -> contingutMovimentRepository.countByContingutId(entity.getId())));
+            resource.setNumComentaris(TempsTraca.mesura("entity.getComentaris (lazy)", () -> entity.getComentaris().size()));
+            resource.setNumSeguidors(TempsTraca.mesura("entity.getSeguidors (lazy)", () -> entity.getSeguidors().size()));
         }
     }
 
@@ -878,18 +881,18 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
         }
         @Override
         public void applySingle(String code, ExpedientResourceEntity entity, ExpedientResource resource) throws PerspectiveApplicationException {
-            List<InteressatResource> interessats = entity.getInteressats().stream()
+            List<InteressatResource> interessats = TempsTraca.mesura("entity.getInteressats (lazy) + mapeig", () -> entity.getInteressats().stream()
                     .map(interessatResourceEntity -> objectMappingHelper.newInstanceMap(interessatResourceEntity, InteressatResource.class))
-                    .collect(Collectors.toList());
+                    .collect(Collectors.toList()));
             resource.setInteressats(interessats);
         }
     }
-    
+
     private class MetaExpedientPerspectiveApplicator implements PerspectiveApplicator<ExpedientResourceEntity, ExpedientResource> {
         @Override
         public void applySingle(String code, ExpedientResourceEntity entity, ExpedientResource resource) throws PerspectiveApplicationException {
-        	resource.setMetaExpedientInfo(objectMappingHelper.newInstanceMap(Hibernate.unproxy(entity.getMetaExpedient()), MetaExpedientResource.class));
-        	resource.setHideTasca(!expedientHelper.expedientOProcedimentTeTasques(entity.getId(), entity.getMetaExpedient().getId()));
+        	resource.setMetaExpedientInfo(TempsTraca.mesura("mapeig metaExpedient (unproxy + newInstanceMap)", () -> objectMappingHelper.newInstanceMap(Hibernate.unproxy(entity.getMetaExpedient()), MetaExpedientResource.class)));
+        	resource.setHideTasca(!TempsTraca.mesura("expedientHelper.expedientOProcedimentTeTasques", () -> expedientHelper.expedientOProcedimentTeTasques(entity.getId(), entity.getMetaExpedient().getId())));
         }
     }
 
@@ -932,24 +935,24 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
         }
         @Override
         public void applySingle(String code, ExpedientResourceEntity entity, ExpedientResource resource) throws PerspectiveApplicationException {
-            List<ResourceReference<ExpedientResource, Long>> relacionatsAmb = entity.getRelacionatsAmb().stream()
+            List<ResourceReference<ExpedientResource, Long>> relacionatsAmb = TempsTraca.mesura("entity.getRelacionatsAmb (lazy) + mapeig", () -> entity.getRelacionatsAmb().stream()
                     .filter(expedientResourceEntity -> expedientResourceEntity.getEsborrat()==0)
                     .map(expedientResourceEntity -> objectMappingHelper.newInstanceMap(expedientResourceEntity, ExpedientResource.class))
                     .map(expedientResource -> ResourceReference.<ExpedientResource, Long>toResourceReference(
                             expedientResource.getId(),
                             "["+ expedientResource.getSequencia() +"/"+ expedientResource.getAny() +"] "+ expedientResource.getNom()
                     ))
-                    .collect(Collectors.toList());
+                    .collect(Collectors.toList()));
             resource.setRelacionatsAmb(relacionatsAmb);
 
-            List<ResourceReference<ExpedientResource, Long>> relacionatsPer = entity.getRelacionatsPer().stream()
+            List<ResourceReference<ExpedientResource, Long>> relacionatsPer = TempsTraca.mesura("entity.getRelacionatsPer (lazy) + mapeig", () -> entity.getRelacionatsPer().stream()
                     .filter(expedientResourceEntity -> expedientResourceEntity.getEsborrat()==0)
                     .map(expedientResourceEntity -> objectMappingHelper.newInstanceMap(expedientResourceEntity, ExpedientResource.class))
                     .map(expedientResource -> ResourceReference.<ExpedientResource, Long>toResourceReference(
                             expedientResource.getId(),
                             "["+ expedientResource.getSequencia() +"/"+ expedientResource.getAny() +"] "+ expedientResource.getNom()
                     ))
-                    .collect(Collectors.toList());
+                    .collect(Collectors.toList()));
             resource.setRelacionatsPer(relacionatsPer);
         }
     }

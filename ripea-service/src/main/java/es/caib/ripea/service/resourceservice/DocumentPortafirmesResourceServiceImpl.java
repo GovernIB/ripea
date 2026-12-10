@@ -55,7 +55,8 @@ public class DocumentPortafirmesResourceServiceImpl extends BaseMutableResourceS
     @Override
     protected String additionalSpringFilter(String currentSpringFilter, String[] namedQueries) {
     	// Un enviament es veu si i només si es veu el seu expedient (mateixos permisos que el llistat d'expedients)
-    	return enviamentPermisosFiltreHelper.generarFiltre(currentSpringFilter, true);
+    	// El filtre del client (currentSpringFilter) ja l'aplica la classe base: no es torna a passar (fase 5).
+    	return enviamentPermisosFiltreHelper.generarFiltre(null, true);
     }
     
     private class PortafibDetallPerspectiveApplicator implements PerspectiveApplicator<DocumentPortafirmesResourceEntity, DocumentPortafirmesResource> {

@@ -50,6 +50,8 @@ const translationEs = {
             caducada: "La sesión ha caducado",
             iniciar: "Volver a entrar",
         },
+        avisExpedientsRestants_1: "y 1 expediente más.",
+        avisExpedientsRestants_n: "y {{num}} expedientes más.",
     },
     calendar: {
         today: "Hoy",

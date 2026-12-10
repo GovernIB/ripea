@@ -101,6 +101,7 @@ import es.caib.ripea.service.intf.registre.RegistreAnnexNtiEstadoElaboracionEnum
 import es.caib.ripea.service.intf.registre.RegistreAnnexNtiOrigenEnum;
 import es.caib.ripea.service.intf.resourceservice.ExpedientPeticioResourceService;
 import es.caib.ripea.service.intf.utils.RegistreJustificantUtils;
+import es.caib.ripea.service.intf.utils.TempsTraca;
 import es.caib.ripea.service.intf.utils.Utils;
 import es.caib.ripea.service.intf.model.UsuariResource;
 import es.caib.ripea.service.intf.config.BaseConfig;
@@ -217,7 +218,6 @@ public class ExpedientPeticioResourceServiceImpl extends BaseMutableResourceServ
     @Override
     protected String additionalSpringFilter(String currentSpringFilter, String[] namedQueries) {
         List<Filter> filters = new ArrayList<>();
-        filters.add((currentSpringFilter != null && !currentSpringFilter.isEmpty())?Filter.parse(currentSpringFilter):null);
 
         Map<String, String> mapaNamedQueries =  Utils.namedQueriesToMap(namedQueries);
 
@@ -230,7 +230,7 @@ public class ExpedientPeticioResourceServiceImpl extends BaseMutableResourceServ
         }
 
         String entitatActualCodi = configHelper.getEntitatActualCodi();
-        EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(entitatActualCodi, false, false, false, true,false);
+        EntitatEntity entitat = TempsTraca.mesura("entityComprovarHelper.comprovarEntitat", () -> entityComprovarHelper.comprovarEntitat(entitatActualCodi, false, false, false, true,false));
 
         //El filtre per entitat s'aplica sempre (consulta genèrica i named queries),
         //excepte el llistat del menú "Consulta > Anotacions comunicades", que no filtra per entitat.
@@ -250,17 +250,19 @@ public class ExpedientPeticioResourceServiceImpl extends BaseMutableResourceServ
 
     			String organActualCodi	 = configHelper.getOrganActualCodi();
     			String rolActual		 = configHelper.getRolActual();
+    			TempsTraca.anota("rol " + rolActual);
+    			TempsTraca.anota("organ " + organActualCodi);
 
     			//La part de permisos es defineix a AnotacioPermisosFiltreHelper, compartit amb el simulador
     			//de permisos del superusuari. Admin no aplica filtres de permisos.
     			if (anotacioPermisosFiltreHelper.isAplicaFiltrePermisos(rolActual)) {
 
-	    			OrganGestorEntity ogEntity	= organGestorRepository.findByEntitatIdAndCodi(entitat.getId(), organActualCodi);
-					PermisosPerAnotacions permisosPerAnotacions = expedientPeticioHelper.findPermisosPerAnotacions(
+	    			OrganGestorEntity ogEntity	= TempsTraca.mesura("organGestorRepository.findByEntitatIdAndCodi", () -> organGestorRepository.findByEntitatIdAndCodi(entitat.getId(), organActualCodi));
+					PermisosPerAnotacions permisosPerAnotacions = TempsTraca.mesura("expedientPeticioHelper.findPermisosPerAnotacions", () -> expedientPeticioHelper.findPermisosPerAnotacions(
 							entitat.getId(),
 							null, //UsuariActual, agafa el autenticat
 							rolActual,
-							ogEntity!=null?ogEntity.getId():null);
+							ogEntity!=null?ogEntity.getId():null));
 
 					filters.add(anotacioPermisosFiltreHelper.filtrePermisos(rolActual, permisosPerAnotacions));
     			}
@@ -272,7 +274,9 @@ public class ExpedientPeticioResourceServiceImpl extends BaseMutableResourceServ
         List<Filter> result = filters.stream()
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
-        return result.isEmpty() ? null : FilterBuilder.and(result).generate();
+        String filtreGenerat = result.isEmpty() ? null : TempsTraca.mesura("Filter.generate", () -> FilterBuilder.and(result).generate());
+        if (filtreGenerat != null) TempsTraca.anota("additionalSpringFilter " + filtreGenerat.length() + " caracters");
+        return filtreGenerat;
     }
 
     @Override
@@ -314,9 +318,10 @@ public class ExpedientPeticioResourceServiceImpl extends BaseMutableResourceServ
         @Override
         public void applySingle(String code, ExpedientPeticioResourceEntity entity, ExpedientPeticioResource resource) throws PerspectiveApplicationException {
 
-        	RegistreResource rr = objectMappingHelper.newInstanceMap(Hibernate.unproxy(entity.getRegistre()), RegistreResource.class);
+        	RegistreResource rr = TempsTraca.mesura("mapeig registre (getRegistre lazy + newInstanceMap)", () -> objectMappingHelper.newInstanceMap(Hibernate.unproxy(entity.getRegistre()), RegistreResource.class));
         	resource.setRegistreInfo(rr);
 
+        	try (TempsTraca.Tram tram = TempsTraca.inicia("registre.getInteressats (lazy) + mapeig")) {
         	if (entity.getRegistre().getInteressats()!=null) {
 	            resource.getRegistreInfo().setInteressats(
 	                    entity.getRegistre().getInteressats().stream()
@@ -327,12 +332,13 @@ public class ExpedientPeticioResourceServiceImpl extends BaseMutableResourceServ
 	                            .collect(Collectors.toList())
 	            );
         	}
+        	}
 
             //Només s'indica si hi ha justificant per incorporar. Les metadades es carreguen a la perspectiva
             //JUSTIFICANT, que consulta l'Arxiu i per això no es pot aplicar a cada fila d'un llistat.
-            resource.setTeJustificant(teJustificant(resource.getRegistreInfo().getJustificantArxiuUuid()));
+            resource.setTeJustificant(TempsTraca.mesura("teJustificant (configHelper.getConfig)", () -> teJustificant(resource.getRegistreInfo().getJustificantArxiuUuid())));
             //Només una anotació acceptada (amb expedient) pot tenir pendent tornar a incorporar el justificant.
-            resource.setTeJustificantAmbError(entity.getExpedient() != null && entity.getRegistre().getJustificantError() != null);
+            resource.setTeJustificantAmbError(TempsTraca.mesura("getExpedient (lazy) + justificantError", () -> entity.getExpedient() != null && entity.getRegistre().getJustificantError() != null));
         }
     }
 
@@ -358,7 +364,7 @@ public class ExpedientPeticioResourceServiceImpl extends BaseMutableResourceServ
                 return;
             }
             resource.setTeJustificant(true);
-            resource.getRegistreInfo().setJustificant(justificantArxiuConsultar(justificantArxiuUuid));
+            resource.getRegistreInfo().setJustificant(TempsTraca.mesura("justificantArxiuConsultar (Arxiu)", () -> justificantArxiuConsultar(justificantArxiuUuid)));
         }
     }
 
