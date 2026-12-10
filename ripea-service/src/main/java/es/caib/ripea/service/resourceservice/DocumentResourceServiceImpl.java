@@ -279,7 +279,7 @@ public class DocumentResourceServiceImpl extends BaseMutableResourceService<Docu
     	if (mapaNamedQueries.size()>0) {
 
     		List<MetaExpedientEntity> metaExpedientsPermesos = metaExpedientHelper.findPermesosAccioMassiva(entitat.getId(), rolActual);
-    		boolean nomesAgafats = !rolActual.equals("IPA_ADMIN") && !rolActual.equals("IPA_ORGAN_ADMIN");
+    		boolean nomesAgafats = RolHelper.isNotAdminNiAdminOrgan(rolActual);
     		String codiUsuariActual = SecurityContextHolder.getContext().getAuthentication().getName();
 
     		if (metaExpedientsPermesos==null || metaExpedientsPermesos.size()==0) {

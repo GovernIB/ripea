@@ -457,8 +457,8 @@ public class MetaExpedientHelper {
 				ExtendedPermission.READ,
 				true,
 				filtreNomOrCodiSia,
-				"IPA_ADMIN".equals(rolActual) || "IPA_ADMIN_LECTURA".equals(rolActual),
-				"IPA_ORGAN_ADMIN".equals(rolActual),
+				RolHelper.isAdminOrAdminLectura(rolActual),
+				RolHelper.isAdminOrgan(rolActual),
 				organId,
 				comu);
 	}
@@ -469,8 +469,8 @@ public class MetaExpedientHelper {
 				ExtendedPermission.WRITE,
 				true,
 				null,
-				"IPA_ADMIN".equals(rolActual),
-				"IPA_ORGAN_ADMIN".equals(rolActual),
+				RolHelper.isAdminEntitat(rolActual),
+				RolHelper.isAdminOrgan(rolActual),
 				null,
 				false);
 	}
@@ -795,7 +795,7 @@ public class MetaExpedientHelper {
                     false,
 					estatCrearTasca,
 					estatFinalitzarTasca).build();
-			if (rolActual.equals("IPA_ORGAN_ADMIN")) {
+			if (RolHelper.isAdminOrgan(rolActual)) {
 				canviarRevisioADisseny(entitatId, metaExpedient.getId(), organId);
 			}
 
@@ -1041,7 +1041,7 @@ public class MetaExpedientHelper {
 				organGestorId == null ? null : organGestorRepository.getOne(organGestorId),
 				metaExpedient.isGestioAmbGrupsActiva(),
 				metaExpedient.isInteressatObligatori(),
-				rolActual.equals("IPA_ADMIN")?metaExpedient.isPermisDirecte():false).
+				RolHelper.isAdminEntitat(rolActual)?metaExpedient.isPermisDirecte():false).
 				expressioNumero(metaExpedient.getExpressioNumero()).
 				tipusClassificacio(metaExpedient.getTipusClassificacio()).
 				tipusProcedimentServei(metaExpedient.getTipusProcedimentServei()).build();
@@ -1056,7 +1056,7 @@ public class MetaExpedientHelper {
 		//crear tipus de document per defecte
 		metaDocumentHelper.crearMetaDocumentsPerDefecte(metaExpedientEntity);
 
-		if ("IPA_ORGAN_ADMIN".equals(rolActual)) {
+		if (RolHelper.isAdminOrgan(rolActual)) {
 			canviarRevisioADisseny(entitatId, metaExpedientEntity.getId(), organId);
 		} else {
 			metaExpedientEntity.updateRevisioEstat(MetaExpedientRevisioEstatEnumDto.REVISAT);
@@ -1099,7 +1099,7 @@ public class MetaExpedientHelper {
 				metaExpedient.isGestioAmbGrupsActiva(),
 				metaExpedient.getTipusClassificacio(),
 				metaExpedient.isInteressatObligatori(),
-				rolActual.equals("IPA_ADMIN")?metaExpedient.isPermisDirecte():metaExpedientEntity.isPermisDirecte());
+				RolHelper.isAdminEntitat(rolActual)?metaExpedient.isPermisDirecte():metaExpedientEntity.isPermisDirecte());
 
 		metaExpedientEntity.setTipusProcedimentServei(metaExpedient.getTipusProcedimentServei());
 
@@ -1115,12 +1115,12 @@ public class MetaExpedientHelper {
 				validacioCacheEvictHelper.evictValidacioExpedientsPerMetaExpedientEnBackground(
 						metaExpedientIdPerEvict, null));
 
-		if ("IPA_ORGAN_ADMIN".equals(rolActual)) {
+		if (RolHelper.isAdminOrgan(rolActual)) {
 			if (estatAnterior == MetaExpedientRevisioEstatEnumDto.DISSENY && metaExpedient.getRevisioEstat() == MetaExpedientRevisioEstatEnumDto.PENDENT)
 				canviarRevisioAPendentEnviarEmail(entitatId, metaExpedient.getId(), organId);
 			else
 				canviarRevisioADisseny(entitatId, metaExpedientEntity.getId(), organId);
-		} else if ("IPA_ADMIN".equals(rolActual)){
+		} else if (RolHelper.isAdminEntitat(rolActual)){
 			canviarEstatRevisioASellecionat(
 					entitatId,
 					metaExpedient.getId(),
@@ -1500,7 +1500,7 @@ public class MetaExpedientHelper {
 			String rolActual) {
 
 		EntitatEntity entitat = null;
-		if (rolActual.equals("IPA_REVISIO")) {
+		if (RolHelper.isRevisio(rolActual)) {
 			entitat = entityComprovarHelper.comprovarEntitat(entitatId, false, false, false, false, false);
 		} else {
 			entitat = entityComprovarHelper.comprovarEntitat(entitatId, false, false, false, false, true);
@@ -1569,7 +1569,7 @@ public class MetaExpedientHelper {
 					metaExpedientEntity);
 		}
 
-		if ("IPA_ORGAN_ADMIN".equals(rolActual)) {
+		if (RolHelper.isAdminOrgan(rolActual)) {
 			canviarRevisioADisseny(entitatId, metaExpedientEntity.getId(), organId);
 		} else {
 			metaExpedientEntity.updateRevisioEstat(MetaExpedientRevisioEstatEnumDto.REVISAT);
@@ -1863,7 +1863,7 @@ public class MetaExpedientHelper {
 		MetaExpedientEntity metaExpedientEntity = entityComprovarHelper.comprovarAccesMetaExpedient(entitat, id, organId, true);
 		metaExpedientEntity.updateActiu(actiu);
 
-		if (rolActual.equals("IPA_ORGAN_ADMIN")) {
+		if (RolHelper.isAdminOrgan(rolActual)) {
 			canviarRevisioADisseny(entitatId, metaExpedientEntity.getId(), organId);
 		}
 

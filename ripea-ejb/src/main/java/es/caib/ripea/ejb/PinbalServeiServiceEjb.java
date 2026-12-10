@@ -1,5 +1,6 @@
 package es.caib.ripea.ejb;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.List;
 
 import javax.annotation.security.RolesAllowed;
@@ -23,19 +24,19 @@ public class PinbalServeiServiceEjb extends AbstractServiceEjb<PinbalServeiServi
 	}
 
 	@Override
-	@RolesAllowed("IPA_SUPER")
+	@RolesAllowed(BaseConfig.ROLE_SUPER)
 	public PaginaDto<PinbalServeiDto> findPaginat(PaginacioParamsDto paginacioParams) {
 		return delegateService.findPaginat(paginacioParams);
 	}
 
 	@Override
-	@RolesAllowed("IPA_SUPER")
+	@RolesAllowed(BaseConfig.ROLE_SUPER)
 	public PinbalServeiDto update(PinbalServeiDto pinbalServei) {
 		return delegateService.update(pinbalServei);
 	}
 
 	@Override
-	@RolesAllowed("IPA_SUPER")
+	@RolesAllowed(BaseConfig.ROLE_SUPER)
 	public PinbalServeiDto findById(Long id) {
 		return delegateService.findById(id);
 	}
@@ -45,7 +46,7 @@ public class PinbalServeiServiceEjb extends AbstractServiceEjb<PinbalServeiServi
 	public List<PinbalServeiDto> findActius() {
 		return delegateService.findActius();
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public List<PinbalServeiDto> findAll() {

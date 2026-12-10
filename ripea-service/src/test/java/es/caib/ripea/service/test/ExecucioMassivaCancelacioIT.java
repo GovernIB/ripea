@@ -36,7 +36,7 @@ import es.caib.ripea.service.test.config.BaseServiceIT;
  */
 public class ExecucioMassivaCancelacioIT extends BaseServiceIT {
 
-    private static final String ROL_USUARI = "tothom";
+    private static final String ROL_USUARI = BaseConfig.ROLE_USER;
     private static final String ALTRE_USUARI = "altre";
 
     @Autowired private ExecucioMassivaCuaHelper execucioMassivaCuaHelper;

@@ -1,5 +1,6 @@
 package es.caib.ripea.back.controller;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.io.IOException;
 import java.net.ConnectException;
 import java.util.ArrayList;
@@ -392,7 +393,7 @@ public class DocumentController extends BaseUserOAdminOOrganController {
 		writeFileToResponse(convertit.getNom(), convertit.getContingut(),response);
 		return null;
 	}
-	
+
 	@RequestMapping(value = "/convertir/pdf/{documentId}", method = RequestMethod.GET)
 	public void convertirPdfPrevisualitzar(HttpServletRequest request, HttpServletResponse response, @PathVariable Long documentId) throws Exception {
 		try {
@@ -472,33 +473,33 @@ public class DocumentController extends BaseUserOAdminOOrganController {
 			@PathVariable String dades,
 			@RequestParam(value = "transactionID", required = true) String transactionID,
 			@RequestParam(value = "tascaId", required = false) Long tascaId) throws Exception {
-		
+
 		// Autenticar un usuari simulat si és necessari
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || "anonymousUser".equals(auth.getName())) {
-	        User user = new User("$portafib_ripea", "portafib_ripea", Collections.singletonList(new SimpleGrantedAuthority("tothom")));
+	        User user = new User("$portafib_ripea", "portafib_ripea", Collections.singletonList(new SimpleGrantedAuthority(BaseConfig.ROLE_USER)));
 	        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
 	        SecurityContextHolder.getContext().setAuthentication(authentication);
         }
-        
+
 		String data = Utils.desencripta(dades, aplicacioService.propertyFindByNom("es.caib.ripea.encription.key"));
 		String[] dataSplri = data.split("#");
 		Long expedientId = null;
-        
+
 		//Comunicam a PF que la firma ha finalitzat
 		FirmaResultatDto firmaResultat =  documentService.firmaSimpleWebEnd(transactionID);
-		
+
 		if (firmaResultat==null) {
 			firmaResultat = new FirmaResultatDto(StatusEnumDto.ERROR, "El resultat de la firma no s'ha pogut recuperar.");
 		}
-		
+
 		//Tancar totes les modals de firma en navegador del usuari que ha iniciat la firma
 		firmaResultat.setUsuari(dataSplri[2]);
-		
+
 		if (StatusEnumDto.OK.equals(firmaResultat.getStatus())) {
-			
+
 			for (FirmaSignatureStatus firmaSignatureStatus : firmaResultat.getSignatures()) {
-			
+
 				if (StatusEnumDto.OK.equals(firmaResultat.getSignatures().get(0).getStatus())) {
 					expedientId = documentService.processarFirmaClient(
 							getEntitatActualComprovantPermisos(request).getId(),
@@ -519,13 +520,13 @@ public class DocumentController extends BaseUserOAdminOOrganController {
 		} else {
 			firmaResultat.setMsg("Firma finalitzada amb estat no correcte: "+firmaResultat.getMsg());
 		}
-		
+
 		FirmaFinalitzadaEvent ffe = new FirmaFinalitzadaEvent(expedientId, firmaResultat);
 		eventService.notifyFirmaNavegadorFinalitzada(ffe);
-		
+
 		return ResponseEntity.ok().header("Content-Type", "text/plain; charset=UTF-8").body("OK");
 	}
-	
+
 	@RequestMapping(value = "/{documentId}/firmaSimpleWebEnd")
 	public String firmaSimpleWebEnd(
 			HttpServletRequest request,
@@ -542,7 +543,7 @@ public class DocumentController extends BaseUserOAdminOOrganController {
 		if (StatusEnumDto.OK.equals(firmaResultat.getStatus())) {
 
 			if (StatusEnumDto.OK.equals(firmaResultat.getSignatures().get(0).getStatus())) {
-							
+
 				documentService.processarFirmaClient(
 						entitatActualId,
 						documentId,
@@ -550,7 +551,7 @@ public class DocumentController extends BaseUserOAdminOOrganController {
 						firmaResultat.getSignatures().get(0).getFitxerFirmatContingut(),
 						RolHelper.getRolActual(request),
 						tascaId);
-	
+
 				MissatgesHelper.success(
 						request,
 						getMessage(

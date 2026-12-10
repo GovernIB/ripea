@@ -16,6 +16,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.persistence.entity.DocumentEnviamentInteressatEntity;
 import es.caib.ripea.persistence.entity.DocumentPortafirmesEntity;
 import es.caib.ripea.persistence.entity.EntitatEntity;
@@ -651,8 +652,8 @@ public class AplicacioServiceImpl implements AplicacioService {
 					ExtendedPermission.READ,
 					true,
 					null,
-					"IPA_ADMIN".equals(rolActual),
-					"IPA_ORGAN_ADMIN".equals(rolActual),
+					RolHelper.isAdminEntitat(rolActual),
+					RolHelper.isAdminOrgan(rolActual),
 					null,
 					false);
 
@@ -924,7 +925,7 @@ public class AplicacioServiceImpl implements AplicacioService {
 			firmaPortafirmesHelper.portafirmesCancelar(
 					dpe.getDocument().getEntitat().getId(),
 					dpe.getDocument(),
-					rolActual!=null?rolActual:"IPA_ADMIN");
+					rolActual!=null?rolActual:BaseConfig.ROLE_ADMIN);
 			resultat+="Cancelada la firma pendent del document "+dpe.getDocument().getNom()+"</br>";
 		} catch (ValidationException vEx) {
 			resultat+=vEx.getMessage()+"</br>";

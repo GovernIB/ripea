@@ -1,5 +1,5 @@
 /**
- * 
+ *
  */
 package es.caib.ripea.back.config;
 
@@ -33,7 +33,7 @@ import java.util.Set;
 
 /**
  * Configuració de Spring Security per a executar l'aplicació amb Spring Boot.
- * 
+ *
  * @author Limit Tecnologies
  */
 @Slf4j
@@ -105,7 +105,7 @@ public class SpringBootWebSecurityConfig extends BaseWebSecurityConfig {
 						map(r -> new SimpleGrantedAuthority((String)r)).
 						forEach(mappedAuthorities::add);
 					}
-					mappedAuthorities.add(new SimpleGrantedAuthority("tothom"));
+					mappedAuthorities.add(new SimpleGrantedAuthority(BaseConfig.ROLE_USER));
 				}
 			} catch (ParseException ex) {
 				log.warn("No s'han pogut obtenir els rols del token JWT", ex);

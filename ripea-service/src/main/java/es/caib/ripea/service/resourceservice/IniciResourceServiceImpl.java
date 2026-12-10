@@ -37,6 +37,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.caib.comanda.ms.salut.helper.MonitorHelper;
+import es.caib.ripea.service.helper.RolHelper;
 import es.caib.ripea.persistence.entity.OrganGestorEntity;
 import es.caib.ripea.persistence.entity.resourceentity.AlertaResourceEntity;
 import es.caib.ripea.persistence.entity.resourceentity.ExcepcioLogResourceEntity;
@@ -56,7 +57,6 @@ import es.caib.ripea.service.helper.MetaExpedientHelper;
 import es.caib.ripea.service.intf.base.exception.AnswerRequiredException.AnswerValue;
 import es.caib.ripea.service.intf.base.exception.ArtifactNotFoundException;
 import es.caib.ripea.service.intf.base.exception.ReportGenerationException;
-import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.config.PropertyConfig;
 import es.caib.ripea.service.intf.dto.EntitatDto;
 import es.caib.ripea.service.intf.dto.IntegracioCodiEnum;
@@ -321,7 +321,7 @@ public class IniciResourceServiceImpl extends BaseReadonlyResourceService<IniciR
 	 * amb entitat.
 	 */
 	private boolean senseEntitat(String rol) {
-		return !BaseConfig.ROLE_SUPER.equals(rol) && configHelper.getEntitatActualCodi() == null;
+		return !RolHelper.isSuper(rol) && configHelper.getEntitatActualCodi() == null;
 	}
 
 	private int diesPreavisDataLimit() {

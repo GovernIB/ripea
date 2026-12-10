@@ -20,6 +20,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.security.test.context.support.WithMockUser;
 
 import es.caib.distribucio.rest.client.integracio.domini.InteressatTipus;
+import es.caib.ripea.service.helper.ConfigHelperRolsMock;
 import es.caib.ripea.persistence.entity.ExpedientPeticioEntity;
 import es.caib.ripea.persistence.entity.GrupEntity;
 import es.caib.ripea.persistence.entity.MetaExpedientEntity;
@@ -201,6 +202,7 @@ public class ExpedientPeticioResourceServiceIT extends BaseServiceIT {
 
     private void forcarRol(String rol, String organCodi) {
         Mockito.lenient().when(configHelper.getRolActual()).thenReturn(rol);
+        ConfigHelperRolsMock.delegaFuncionsRol(configHelper);
         Mockito.lenient().when(configHelper.getOrganActualCodi()).thenReturn(organCodi);
     }
 

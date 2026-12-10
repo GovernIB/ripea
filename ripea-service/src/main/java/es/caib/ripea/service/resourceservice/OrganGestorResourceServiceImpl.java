@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import com.turkraft.springfilter.FilterBuilder;
 import com.turkraft.springfilter.parser.Filter;
 
+import es.caib.ripea.service.helper.RolHelper;
 import es.caib.ripea.persistence.entity.EntitatEntity;
 import es.caib.ripea.persistence.entity.OrganGestorEntity;
 import es.caib.ripea.persistence.entity.resourceentity.OrganGestorResourceEntity;
@@ -50,7 +51,7 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @RequiredArgsConstructor
 public class OrganGestorResourceServiceImpl extends BaseMutableResourceService<OrganGestorResource, Long, OrganGestorResourceEntity> implements OrganGestorResourceService {
-	
+
 	private final OrganGestorRepository organGestorRepository;
 	private final ConfigHelper configHelper;
 	private final OrganismeHelper organismeHelper;
@@ -68,26 +69,26 @@ public class OrganGestorResourceServiceImpl extends BaseMutableResourceService<O
         register(OrganGestorResource.DIR3_UPDATE_CODE, new UpdateDir3ActionExecutor());
         register(OrganGestorResource.Fields.permetreEnviamentPostal, new PermetreEnviamentPostalOnchangeLogicProcessor());
     }
-	
+
     @Override
     protected String additionalSpringFilter(String currentSpringFilter, String[] namedQueries) {
         List<Filter> filters = new ArrayList<>();
         filters.add((currentSpringFilter != null && !currentSpringFilter.isEmpty())?Filter.parse(currentSpringFilter):null);
-    	
+
         String entitatActualCodi = configHelper.getEntitatActualCodi();
         String organActualCodi	 = configHelper.getOrganActualCodi();
         String rolActual		 = configHelper.getRolActual();
-        
+
 		// L'administrador de lectura veu els expedients de tota l'entitat: els selectors d'òrgan (p.ex. el filtre del
 		// llistat d'expedients) han d'oferir-li, com a l'administrador, tots els òrgans de l'entitat
-		boolean isAdmin 		= "IPA_ADMIN".equals(rolActual) || "IPA_ADMIN_LECTURA".equals(rolActual);
-		boolean isAdminOrgan 	= "IPA_ORGAN_ADMIN".equals(rolActual);
-		boolean isDissenyOrgan 	= "IPA_DISSENY".equals(rolActual);
-		boolean isSuper 		= "IPA_SUPER".equals(rolActual);
-		
+		boolean isAdmin 		= RolHelper.isAdminOrAdminLectura(rolActual);
+		boolean isAdminOrgan 	= RolHelper.isAdminOrgan(rolActual);
+		boolean isDissenyOrgan 	= RolHelper.isDisseny(rolActual);
+		boolean isSuper 		= RolHelper.isSuper(rolActual);
+
 		EntitatEntity entitat 		= entityComprovarHelper.comprovarEntitat(entitatActualCodi, false, false, false, true,false);
 		OrganGestorEntity ogEntity	= null;
-		
+
     	/**
     	 * Named querys exclusives
     	 */
@@ -102,16 +103,16 @@ public class OrganGestorResourceServiceImpl extends BaseMutableResourceService<O
                 );
             }
     		if (mapaNamedQueries.containsKey("EXPEDIENT_FORM")) {
-    			
+
     			Long procedimentId = Long.parseLong(mapaNamedQueries.get("EXPEDIENT_FORM"));
     			Filter filtreOrgansProcediment = null;
-    			
+
     			if (procedimentId>0) {
-    				
+
     				if (organActualCodi!=null) {
     					ogEntity	= organGestorRepository.findByEntitatIdAndCodi(entitat.getId(), organActualCodi);
     				}
-   				
+
     				List<OrganismeDto> organismesPermesosCreacioExp = organismeHelper.findPermesosByEntitatAndExpedientTipusIdAndFiltre(
     						entitat,
     						procedimentId,
@@ -120,12 +121,12 @@ public class OrganGestorResourceServiceImpl extends BaseMutableResourceService<O
     						null,
     						rolActual,
     						ogEntity!=null?ogEntity.getId():null);
-    				
+
     				List<Long> organsIds = new ArrayList<Long>();
 					for (OrganismeDto ogCodi: organismesPermesosCreacioExp) {
 						organsIds.add(ogCodi.getId());
 					}
-					
+
 					List<String> grupsOrgansPermesosClausulesIn = Utils.getIdsEnGruposMil(organsIds);
 			        if (grupsOrgansPermesosClausulesIn!=null) {
 				        for (String aux: grupsOrgansPermesosClausulesIn) {
@@ -135,7 +136,7 @@ public class OrganGestorResourceServiceImpl extends BaseMutableResourceService<O
 				        }
 			        }
     			}
-    			
+
     			if (filtreOrgansProcediment!=null) {
     				return filtreOrgansProcediment.generate();
     			} else {
@@ -148,32 +149,32 @@ public class OrganGestorResourceServiceImpl extends BaseMutableResourceService<O
                     .collect(Collectors.toList());
             return result.isEmpty() ? null : FilterBuilder.and(result).generate();
     	}
-		
+
     	/**
     	 * Filtres ordinaris
     	 */
         Filter filtreBase = (currentSpringFilter != null && !currentSpringFilter.isEmpty())?Filter.parse(currentSpringFilter):null;
         Filter filtreResultat = null;
-        
+
         if (isSuper) {
         	//No s'aplica ni el filtre per entitat, perque superusuari no treballa amb entitat seleccionada.
         	return filtreBase!=null ?filtreBase.generate() :null;
-        } else { 
-        	
+        } else {
+
             Filter filtreEntitat = FilterBuilder.equal(
                     OrganGestorResource.Fields.entitat + "." + EntitatResource.Fields.codi,
             		entitatActualCodi != null?entitatActualCodi:"................................................................................");
 
             filtreResultat = FilterBuilder.and(filtreBase, filtreEntitat);
-            
+
             //Ja s'ha filtrat per entitat actual, al admin no se li aplica cap altre filtre
         	if (!isAdmin) {
-	        	
+
         		//Organs amb permisos que es calculen quant no ets ni admin ni super
         		List<Long> organsIds = new ArrayList<Long>();
-        		
+
 		        if (isAdminOrgan || isDissenyOrgan) {
-		        	
+
 		        	if (organActualCodi!=null) {
 			        	//Organs sobre els quals té permisos de amdinistrador o disseny
 			        	List<OrganGestorEntity> organsGestorsAdminDisseny = entityComprovarHelper.findAccessiblesUsuariActualRolAdminOrDisseny(
@@ -191,7 +192,7 @@ public class OrganGestorResourceServiceImpl extends BaseMutableResourceService<O
 						organsIds.add(ogCodi.getId());
 					}
 		        }
-		        
+
 		        /**
 		         * Organs gestors amb permisos
 		         */
@@ -209,7 +210,7 @@ public class OrganGestorResourceServiceImpl extends BaseMutableResourceService<O
 		        	//Forçam a que no apareguin resultats
 		        	return FilterBuilder.equal("id", 0).generate();
 		        }
-		        
+
 		        filtreResultat = FilterBuilder.and(filtreResultat, filtreOrgansPermesos);
         	}
         }
@@ -243,15 +244,15 @@ public class OrganGestorResourceServiceImpl extends BaseMutableResourceService<O
             resource.setPath(getPath(entity, new ArrayList<>()));
         }
     }
-    
+
     private class CountPermisosPerspectiveApplicator implements PerspectiveApplicator<OrganGestorResourceEntity, OrganGestorResource> {
 		@Override
 		public void applySingle(String code, OrganGestorResourceEntity entity, OrganGestorResource resource) throws PerspectiveApplicationException {
-			List<PermisDto> permisosGrup = permisosHelper.findPermisos(entity.getId(), OrganGestorEntity.class); 
+			List<PermisDto> permisosGrup = permisosHelper.findPermisos(entity.getId(), OrganGestorEntity.class);
 			resource.setNumPermisos(permisosGrup!=null?permisosGrup.size():0);
 		}
     }
-    
+
     private class PredictDir3ActionExecutor implements ActionExecutor<OrganGestorResourceEntity, Serializable, Serializable> {
 		@Override
 		public void onChange(Serializable id, Serializable previous, String fieldName, Object fieldValue,
@@ -265,7 +266,7 @@ public class OrganGestorResourceServiceImpl extends BaseMutableResourceService<O
 			} catch (Exception e) {
 				excepcioLogHelper.addExcepcio("/organGestor/PredictDir3ActionExecutor", e);
 				throw new ActionExecutionException(getResourceClass(), null, code, messageHelper.getMessage("message.common.action.error")+": "+e.getMessage());
-			}				
+			}
 		}
     }
 

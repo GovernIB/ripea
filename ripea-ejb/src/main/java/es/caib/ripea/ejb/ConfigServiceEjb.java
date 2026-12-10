@@ -1,5 +1,6 @@
 package es.caib.ripea.ejb;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.List;
 
 import javax.annotation.security.RolesAllowed;
@@ -26,30 +27,30 @@ public class ConfigServiceEjb extends AbstractServiceEjb<ConfigService> implemen
 	}
 
 	@Override
-	@RolesAllowed({"IPA_SUPER"})
+	@RolesAllowed({BaseConfig.ROLE_SUPER})
 	public ConfigDto updateProperty(ConfigDto property) throws Exception{
 		return delegateService.updateProperty(property);
 	}
 	@Override
-	@RolesAllowed({"IPA_SUPER"})
+	@RolesAllowed({BaseConfig.ROLE_SUPER})
 	public List<ConfigGroupDto> findAll(){
 		return delegateService.findAll();
 	}
 
 	@Override
-	@RolesAllowed({"IPA_SUPER"})
+	@RolesAllowed({BaseConfig.ROLE_SUPER})
 	public void resetPlugin(String pluginCode) {
 		delegateService.resetPlugin(pluginCode);
 	}
 
 	@Override
-	@RolesAllowed({"IPA_SUPER"})
+	@RolesAllowed({BaseConfig.ROLE_SUPER})
 	public List<String> syncFromJBossProperties(){
 		return delegateService.syncFromJBossProperties();
 	}
 
 	@Override
-	@RolesAllowed({"IPA_SUPER"})
+	@RolesAllowed({BaseConfig.ROLE_SUPER})
 	public List<ConfigDto> findEntitatsConfigByKey(String key) {
 		return delegateService.findEntitatsConfigByKey(key);
 	}
@@ -61,7 +62,7 @@ public class ConfigServiceEjb extends AbstractServiceEjb<ConfigService> implemen
 	}
 
 	@Override
-	@RolesAllowed({"IPA_SUPER"})
+	@RolesAllowed({BaseConfig.ROLE_SUPER})
 	public void crearPropietatsConfigPerEntitats() {
 		delegateService.crearPropietatsConfigPerEntitats();
 	}
@@ -71,7 +72,7 @@ public class ConfigServiceEjb extends AbstractServiceEjb<ConfigService> implemen
 	public void actualitzarPropietatsJBossBdd() {
 		delegateService.actualitzarPropietatsJBossBdd();
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public void configurableEntitat(
@@ -81,7 +82,7 @@ public class ConfigServiceEjb extends AbstractServiceEjb<ConfigService> implemen
 				key,
 				value);
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public void configurableOrgan(
@@ -90,19 +91,19 @@ public class ConfigServiceEjb extends AbstractServiceEjb<ConfigService> implemen
 		delegateService.configurableOrgan(
 				key,
 				value);
-		
+
 	}
-	
-	
+
+
 	@Override
-	@RolesAllowed({"IPA_SUPER"})
+	@RolesAllowed({BaseConfig.ROLE_SUPER})
 	public void createPropertyOrgan(
 			OrganConfigDto property) {
 		delegateService.createPropertyOrgan(property);
 	}
-	
+
 	@Override
-	@RolesAllowed({"IPA_SUPER"})
+	@RolesAllowed({BaseConfig.ROLE_SUPER})
 	public PaginaDto<OrganConfigDto> findConfigsOrgans(
 			String key,
 			PaginacioParamsDto paginacioParams) {
@@ -110,31 +111,31 @@ public class ConfigServiceEjb extends AbstractServiceEjb<ConfigService> implemen
 				key,
 				paginacioParams);
 	}
-	
+
 	@Override
-	@RolesAllowed({"IPA_SUPER"})
+	@RolesAllowed({BaseConfig.ROLE_SUPER})
 	public OrganConfigDto findConfigOrgan(
 			String key) {
 		return delegateService.findConfigOrgan(key);
 	}
-	
+
 	@Override
-	@RolesAllowed({"IPA_SUPER"})
+	@RolesAllowed({BaseConfig.ROLE_SUPER})
 	public void modificarPropertyOrgan(
 			OrganConfigDto property) {
 		delegateService.modificarPropertyOrgan(property);
-		
+
 	}
-	
+
 	@Override
-	@RolesAllowed({"IPA_SUPER"})
+	@RolesAllowed({BaseConfig.ROLE_SUPER})
 	public void deletePropertyOrgan(
 			String key) {
 		delegateService.deletePropertyOrgan(key);
 	}
-	
+
 	@Override
-	@RolesAllowed({"IPA_SUPER"})
+	@RolesAllowed({BaseConfig.ROLE_SUPER})
 	public ConfigDto findConfig(
 			String key) {
 		return delegateService.findConfig(key);

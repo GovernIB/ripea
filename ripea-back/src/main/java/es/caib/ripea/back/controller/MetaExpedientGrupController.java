@@ -1,5 +1,6 @@
 package es.caib.ripea.back.controller;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -30,7 +31,7 @@ import es.caib.ripea.service.intf.service.MetaExpedientService;
 
 /**
  * Controlador pel llistat de grups del meta-expedient.
- * 
+ *
  * @author Limit Tecnologies <limit@limit.es>
  */
 @Controller
@@ -39,7 +40,7 @@ public class MetaExpedientGrupController extends BaseAdminController {
 
 	@Autowired private MetaExpedientService metaExpedientService;
 	@Autowired private GrupService grupService;
-	
+
 	@RequestMapping(value = "/{metaExpedientId}/grup", method = RequestMethod.GET)
 	public String get(
 			HttpServletRequest request,
@@ -48,21 +49,21 @@ public class MetaExpedientGrupController extends BaseAdminController {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		String rolActual = RolHelper.getRolActual(request);
 		MetaExpedientDto metaExpedient = null;
-		if (!rolActual.equals("IPA_REVISIO")) {
+		if (!BaseConfig.ROLE_REVISIO.equals(rolActual)) {
 			metaExpedient = comprovarAccesMetaExpedient(request, metaExpedientId);
 		}
 		model.addAttribute(
 				"esRevisor",
-				rolActual.equals("IPA_REVISIO"));
+				BaseConfig.ROLE_REVISIO.equals(rolActual));
 		model.addAttribute(
 				"metaExpedient",
 				metaExpedientService.findByIdAmbElements(
 						entitatActual.getId(),
-						metaExpedientId, 
+						metaExpedientId,
 						RolHelper.isRolActualAdministradorOrgan(request) ? EntitatHelper.getOrganGestorActualId(request) : null));
-		
+
 		if (metaExpedient != null // es tracta d'una modificació
-				&& RolHelper.isRolActualAdministradorOrgan(request) && metaExpedientService.isRevisioActiva() 
+				&& RolHelper.isRolActualAdministradorOrgan(request) && metaExpedientService.isRevisioActiva()
 				&& metaExpedient.getRevisioEstat() == MetaExpedientRevisioEstatEnumDto.REVISAT) {
 			MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.adminOrgan.bloquejada.alerta"));
 			model.addAttribute("bloquejarCamps", true);
@@ -79,7 +80,7 @@ public class MetaExpedientGrupController extends BaseAdminController {
 			Model model) {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		String rolActual = RolHelper.getRolActual(request);
-		if (!rolActual.equals("IPA_REVISIO")) {
+		if (!BaseConfig.ROLE_REVISIO.equals(rolActual)) {
 			comprovarAccesMetaExpedient(request, metaExpedientId);
 		}
 		DatatablesResponse dtr = DatatablesHelper.getDatatableResponse(
@@ -87,12 +88,12 @@ public class MetaExpedientGrupController extends BaseAdminController {
 				grupService.findByEntitatPaginat(
 						entitatActual.getId(),
 						metaExpedientId,
-						DatatablesHelper.getPaginacioDtoFromRequest(request), 
+						DatatablesHelper.getPaginacioDtoFromRequest(request),
 						RolHelper.isRolActualAdministradorOrgan(request) ? EntitatHelper.getOrganGestorActualId(request) : null),
 				"id");
 		return dtr;
 	}
-	
+
 	@RequestMapping(value = "/checkIfHasGrupPerDefecte/{metaExpedientId}", method = RequestMethod.GET)
 	@ResponseBody
 	public boolean checkIfHasGrupPerDefecte(
@@ -101,59 +102,59 @@ public class MetaExpedientGrupController extends BaseAdminController {
 
 		return grupService.checkIfHasGrupPerDefecte(metaExpedientId);
 	}
-	
+
 	@RequestMapping(value = "/{metaExpedientId}/grup/{grupId}/marcarPerDefecte", method = RequestMethod.GET)
 	public String marcarPerDefecte(
 			HttpServletRequest request,
 			@PathVariable Long metaExpedientId,
 			@PathVariable Long grupId) {
-		
+
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 
 		grupService.marcarPerDefecte(
 				entitatActual.getId(),
 				metaExpedientId,
 				grupId);
-		
+
 
 		return getAjaxControllerReturnValueSuccess(
 				request,
 				"redirect:../../grup",
 				"metaexpedient.controller.grup.marcarPerDefecte.ok");
 	}
-	
+
 	@RequestMapping(value = "/{metaExpedientId}/grup/{grupId}/esborrarPerDefecte", method = RequestMethod.GET)
 	public String esborrarPerDefecte(
 			HttpServletRequest request,
 			@PathVariable Long metaExpedientId,
 			@PathVariable Long grupId) {
-		
+
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 
 		grupService.esborrarPerDefecte(
 				entitatActual.getId(),
 				metaExpedientId,
 				grupId);
-		
+
 
 		return getAjaxControllerReturnValueSuccess(
 				request,
 				"redirect:../../grup",
 				"metaexpedient.controller.grup.esborrarPerDefecte.ok");
 	}
-	
-	
+
+
 	@RequestMapping(value = "/{metaExpedientId}/grup/relacionar", method = RequestMethod.GET)
 	public String relacionar(
 			HttpServletRequest request,
 			@PathVariable Long metaExpedientId,
 			Model model) {
-		
+
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
-		
+
 		List<GrupDto> grups = grupService.findGrupsNoRelacionatAmbMetaExpedient(
 				entitatActual.getId(),
-				metaExpedientId, 
+				metaExpedientId,
 				RolHelper.isRolActualAdministradorOrgan(request) ? EntitatHelper.getOrganGestorActualId(request) : null);
 		model.addAttribute("grups", grups);
 		model.addAttribute("metaExpedientId", metaExpedientId);
@@ -163,9 +164,9 @@ public class MetaExpedientGrupController extends BaseAdminController {
 
 		return "metaExpedientRelacionarGrupForm";
 	}
-	
-	
-	
+
+
+
 	@RequestMapping(value = "/{metaExpedientId}/grup/relacionar/save", method = RequestMethod.POST)
 	public String save(
 			HttpServletRequest request,
@@ -173,12 +174,12 @@ public class MetaExpedientGrupController extends BaseAdminController {
 			@Valid RelacionarGrupCommand command,
 			BindingResult bindingResult,
 			Model model) {
-		
+
 		if (bindingResult.hasErrors()) {
 			EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 			List<GrupDto> grups = grupService.findGrupsNoRelacionatAmbMetaExpedient(
 					entitatActual.getId(),
-					metaExpedientId, 
+					metaExpedientId,
 					RolHelper.isRolActualAdministradorOrgan(request) ? EntitatHelper.getOrganGestorActualId(request) : null);
 			model.addAttribute("grups", grups);
 			model.addAttribute("metaExpedientId", metaExpedientId);
@@ -186,36 +187,36 @@ public class MetaExpedientGrupController extends BaseAdminController {
 		}
 
 		comprovarAccesMetaExpedient(request, metaExpedientId);
-		
+
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		String rolActual = RolHelper.getRolActual(request);
 		OrganGestorDto organActual = EntitatHelper.getOrganGestorActual(request);
-		
+
 		grupService.relacionarAmbMetaExpedient(
 				entitatActual.getId(),
 				metaExpedientId,
-				command.getGrupId(), 
-				rolActual, 
-				organActual != null ? organActual.getId() : null, 
+				command.getGrupId(),
+				rolActual,
+				organActual != null ? organActual.getId() : null,
 				command.isPerDefecte());
-		
+
 		boolean metaExpedientPendentRevisio = metaExpedientService.isMetaExpedientPendentRevisio(entitatActual.getId(), metaExpedientId);
-		if (rolActual.equals("IPA_ORGAN_ADMIN") && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
+		if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual) && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
 			MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.alerta"));
 		}
 		return getModalControllerReturnValueSuccess(
 				request,
 				"redirect:../../grup",
 				"metaexpedient.controller.grup.relacionat.ok");
-	
+
 	}
-	
+
 	@RequestMapping(value = "/{metaExpedientId}/grup/{id}/desvincular", method = RequestMethod.GET)
 	public String desvincular(
 			HttpServletRequest request,
 			@PathVariable Long metaExpedientId,
 			@PathVariable Long id) {
-		
+
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		String rolActual = RolHelper.getRolActual(request);
 		boolean metaExpedientPendentRevisio = metaExpedientService.isMetaExpedientPendentRevisio(entitatActual.getId(), metaExpedientId);
@@ -225,8 +226,8 @@ public class MetaExpedientGrupController extends BaseAdminController {
 				entitatActual.getId(),
 				metaExpedientId,
 				id, rolActual, organActual != null ? organActual.getId() : null);
-		
-		if (rolActual.equals("IPA_ORGAN_ADMIN") && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
+
+		if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual) && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
 			MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.alerta"));
 		}
 		return getAjaxControllerReturnValueSuccess(
@@ -236,6 +237,6 @@ public class MetaExpedientGrupController extends BaseAdminController {
 	}
 
 
-	
+
 
 }

@@ -25,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import es.caib.plugins.arxiu.api.ArxiuNotFoundException;
 import es.caib.plugins.arxiu.api.Document;
 import es.caib.portafib.ws.api.v1.WsValidationException;
+import es.caib.ripea.service.helper.RolHelper;
 import es.caib.ripea.persistence.entity.ContingutEntity;
 import es.caib.ripea.persistence.entity.DocumentEntity;
 import es.caib.ripea.persistence.entity.DocumentEnviamentInteressatEntity;
@@ -144,15 +145,15 @@ public class DocumentServiceImpl implements DocumentService {
     @Autowired private EmailHelper emailHelper;
     @Autowired private ContingutLogHelper contingutLogHelper;
     @Autowired private ZipImportacioHelper zipImportacioHelper;
-    
+
 	@Transactional
 	@Override
 	public DocumentDto create(
 			Long entitatId,
 			Long pareId,
 			DocumentDto document,
-			boolean comprovarMetaExpedient, 
-			String rolActual, 
+			boolean comprovarMetaExpedient,
+			String rolActual,
 			Long tascaId,
 			boolean comprovarMetaDocument) {
 		if (cacheHelper.mostrarLogsCreacioContingut())
@@ -161,7 +162,7 @@ public class DocumentServiceImpl implements DocumentService {
 				"pareId=" + pareId + ", " +
 				"document=" + document + ", " +
 				"tascaId=" + tascaId + ")");
-		
+
 		ContingutEntity pare = null;
 		if (tascaId == null) {
 			pare = contingutHelper.comprovarContingutDinsExpedientModificable(
@@ -170,15 +171,15 @@ public class DocumentServiceImpl implements DocumentService {
 					false,
 					false,
 					false,
-					false, 
-					false, 
-					true, 
+					false,
+					false,
+					true,
 					rolActual);
 		} else {
 			pare = contingutHelper.comprovarContingutPertanyTascaAccesible(
 					tascaId,
 					pareId);
-			
+
 			ExpedientTascaEntity expedientTascaEntity = expedientTascaRepository.getOne(tascaId);
 			if (expedientTascaEntity.getEstat() == TascaEstatEnumDto.PENDENT) {
 				Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -202,8 +203,8 @@ public class DocumentServiceImpl implements DocumentService {
 					"nom=" + documentDto.getNom() + ", " +
 					"id=" + document.getId() + ", " +
 					"arxiuId=" + document.getArxiuUuid() + ")");
-		
-		
+
+
 		return documentDto;
 	}
 
@@ -212,14 +213,14 @@ public class DocumentServiceImpl implements DocumentService {
 	public DocumentDto update(
 			Long entitatId,
 			DocumentDto documentDto,
-			boolean comprovarMetaExpedient, 
-			String rolActual, 
+			boolean comprovarMetaExpedient,
+			String rolActual,
 			Long tascaId) {
 		logger.debug("Actualitzant el document (" +
 				"entitatId=" + entitatId + ", " +
 				"id=" + documentDto.getId() + ", " +
 				"document=" + documentDto + ")");
-		
+
 		DocumentEntity documentEntity = null;
 		if (tascaId == null) {
 			documentEntity = documentHelper.comprovarDocument(
@@ -228,8 +229,8 @@ public class DocumentServiceImpl implements DocumentService {
 					false,
 					true,
 					false,
-					false, 
-					false, 
+					false,
+					false,
 					rolActual);
 			if (documentDto.getPareId() != null) {
 				contingutHelper.comprovarContingutDinsExpedientModificable(
@@ -238,11 +239,11 @@ public class DocumentServiceImpl implements DocumentService {
 						false,
 						false,
 						false,
-						false, 
-						false, 
-						true, 
+						false,
+						false,
+						true,
 						rolActual);
-			} 
+			}
 		} else {
 			documentEntity = (DocumentEntity) contingutHelper.comprovarContingutPertanyTascaAccesible(
 					tascaId,
@@ -255,9 +256,9 @@ public class DocumentServiceImpl implements DocumentService {
 				documentDto,
 				comprovarMetaExpedient);
 	}
-	
+
 	@Override
-	public SignatureInfoDto checkIfSignedAttached(byte[] contingut, String contentType) {		
+	public SignatureInfoDto checkIfSignedAttached(byte[] contingut, String contentType) {
 		return pluginHelper.detectaFirmaDocument(contingut, contentType);
 	}
 
@@ -272,15 +273,15 @@ public class DocumentServiceImpl implements DocumentService {
 			Long entitatId,
 			Long documentId,
 			Long tipusDocumentId,
-			boolean comprovarMetaExpedient, 
-			Long tascaId, 
+			boolean comprovarMetaExpedient,
+			Long tascaId,
 			String rolActual) {
 		logger.debug("Actualitzant el tipus de document del document (" +
 				"entitatId=" + entitatId + ", " +
 				"id=" + documentId + ", " +
 				"tipusDocument=" + tipusDocumentId + ")");
 		DocumentEntity document = null;
-		
+
 		if (tascaId != null) {
 			document = contingutHelper.comprovarDocumentPerTasca(
 					tascaId,
@@ -292,8 +293,8 @@ public class DocumentServiceImpl implements DocumentService {
 					false,
 					true,
 					false,
-					false, 
-					false, 
+					false,
+					false,
 					rolActual);
 		}
 
@@ -331,13 +332,13 @@ public class DocumentServiceImpl implements DocumentService {
 	@Override
 	public DocumentDto findById(
 			Long entitatId,
-			Long documentId, 
+			Long documentId,
 			Long tascaId) {
 		logger.debug("Obtenint el document ("
 				+ "entitatId=" + entitatId + ", "
-				+ "documentId=" + documentId 
+				+ "documentId=" + documentId
 				+ "tascaId=" + tascaId + ")");
-		
+
 		DocumentEntity document = null;
 		if (tascaId == null) {
 			document = documentHelper.comprovarDocumentDinsExpedientAccessible(
@@ -369,20 +370,20 @@ public class DocumentServiceImpl implements DocumentService {
 	                false);
         }
     }
-	
+
 	@Transactional
 	@Override
 	public Exception guardarDocumentArxiu(
 			Long docId) {
-		
+
 		Long expedientId = documentRepository.findExpedientId(docId);
-		
+
 		synchronized (SynchronizationHelper.get0To99Lock(expedientId, SynchronizationHelper.locksExpedients)) {
 			return documentHelper.guardarDocumentArxiu(docId);
 		}
 	}
-	
-	
+
+
 	@Transactional(propagation=Propagation.REQUIRES_NEW)
 	@Override
 	public Long getAndSaveFitxerTamanyFromArxiu(Long documentId) {
@@ -397,16 +398,16 @@ public class DocumentServiceImpl implements DocumentService {
 			logger.error("Error al descarregar fitxer tamany, documentId=" + documentId + "docuemntNom=" + (documentEntity != null ? documentEntity.getNom() : "") + "documentUuid=" + (documentEntity != null ? documentEntity.getArxiuUuid() : ""));
 			return null;
 		}
-		
+
 	}
-	
+
 	@Override
 	public String firmaSimpleWebStartMassiu(
 			Set<Long> ids,
-			String motiu, 
-			String urlReturnToRipea, 
+			String motiu,
+			String urlReturnToRipea,
 			Long entitatId) {
-		
+
 		List <FitxerDto> fitxersPerFirmar = new ArrayList<>();
 		for (Long id : ids) {
 			FitxerDto fitxerPerFirmar = documentHelper.convertirPdfPerFirmaClient(
@@ -422,54 +423,54 @@ public class DocumentServiceImpl implements DocumentService {
 				urlReturnToRipea,
 				FirmaSimpleStartTransactionRequest.VIEW_IFRAME);
 	}
-	
+
 	@Override
 	public String firmaSimpleWebStart(
 			Long entitatActualId,
 			Long documentId,
-			String motiu, 
+			String motiu,
 			String urlReturnToRipea) {
-		
+
 		FitxerDto fitxerPerFirmar = convertirPdfPerFirmaClient(entitatActualId, documentId);
 		fitxerPerFirmar.setId(documentId);
-		
+
 		return pluginHelper.firmaSimpleWebStart(
 				Arrays.asList(fitxerPerFirmar),
 				motiu,
 				urlReturnToRipea,
 				FirmaSimpleStartTransactionRequest.VIEW_IFRAME);
 	}
-	
+
 	@Override
 	public FirmaResultatDto firmaSimpleWebEnd(String transactionID) {
 		return pluginHelper.firmaSimpleWebEnd(transactionID);
 	}
-	
+
 	@Transactional(readOnly = true)
 	@Override
 	public List<DocumentDto> findDocumentsNoFirmatsOAmbFirmaInvalidaONoGuardatsEnArxiu(
 			Long entitatId,
 			Long expedientId) {
-		
+
 		List<DocumentEntity> documents = documentHelper.findDocumentsNoFirmatsOAmbFirmaInvalidaONoGuardatsEnArxiu(
 				entitatId,
 				expedientId);
-		
+
 		List<DocumentDto> dtos = new ArrayList<DocumentDto>();
 		for (DocumentEntity document: documents) {
 			dtos.add(
 					(DocumentDto)contingutHelper.toContingutDto(document, false, false));
 		}
-		
+
 		return dtos;
 	}
-	
+
 	@Transactional(readOnly = true)
 	@Override
 	public List<Long> findIdsAllDocumentsOfExpedient(Long expedientId) {
 		return documentRepository.findIdByExpedientIdAndEsborrat(expedientId, 0);
 	}
-	
+
 	@Transactional(readOnly = true)
 	@Override
 	public FitxerDto descarregarAllDocumentsOfExpedientWithSelectedFolders(
@@ -485,18 +486,18 @@ public class DocumentServiceImpl implements DocumentService {
 	@Override
 	public List<DocumentDto> findByExpedient(Long id, Long expedientId, String rolActual) {
 		ExpedientEntity expedient = entityComprovarHelper.comprovarExpedient(
-				expedientId, 
-				false, 
-				true, 
-				false, 
-				false, 
-				false, 
+				expedientId,
+				false,
+				true,
+				false,
+				false,
+				false,
 				rolActual);
-		
+
 		List<DocumentEntity> documents = documentRepository.findByExpedientAndEsborrat(
-				expedient, 
+				expedient,
 				0);
-		
+
 		List<DocumentDto> documentsDto = new ArrayList<DocumentDto>();
 		if (Utils.isNotEmpty(documents)) {
 			for (DocumentEntity documentEntity : documents) {
@@ -507,10 +508,10 @@ public class DocumentServiceImpl implements DocumentService {
 				documentsDto.add(documentDto);
 			}
 		}
-		
+
 		return documentsDto;
 	}
-	
+
 	@Transactional(readOnly = true)
 	@Override
 	public List<DocumentDto> findAnnexosAmbExpedient(
@@ -522,15 +523,15 @@ public class DocumentServiceImpl implements DocumentService {
 					DocumentEntity.class,
 					"El document seleccionat no disposa d'expedient pare");
 		Long expedientId = document.getExpedientPare().getId();
-		
+
 		logger.debug("Obtenint els documents (annexos) de l'expedient ("
 				+ "entitatId=" + entitatId + ", "
 				+ "expedientId=" + expedientId + ")");
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(
-				entitatId, 
-				false, 
-				false, 
-				false, 
+				entitatId,
+				false,
+				false,
+				false,
 				true, false);
 		ExpedientEntity expedient = entityComprovarHelper.comprovarExpedient(
 				expedientId,
@@ -541,7 +542,7 @@ public class DocumentServiceImpl implements DocumentService {
 				false,
 				null);
 		List<DocumentEntity> documents = documentRepository.findByExpedientAndTipus(
-				entitat, 
+				entitat,
 				expedient,
 				document.getId());
 		List<DocumentDto> documentsDto = new ArrayList<DocumentDto>();
@@ -553,7 +554,7 @@ public class DocumentServiceImpl implements DocumentService {
 				documentsDto.add(documentDto);
 			}
 		}
-		
+
 		return documentsDto;
 	}
 
@@ -598,9 +599,9 @@ public class DocumentServiceImpl implements DocumentService {
 	@Transactional(readOnly = true)
 	@Override
 	public FitxerDto descarregarContingutOriginal(Long entitatId, Long id, Long tascaId) {
-		
+
 		logger.debug("Descarregant contingut original del document (entitatId=" + entitatId + ", id=" + id+")");
-		
+
 		try {
 			DocumentEntity document = null;
 			if (tascaId == null) {
@@ -614,9 +615,9 @@ public class DocumentServiceImpl implements DocumentService {
 						tascaId,
 						id);
 			}
-			
+
 			return documentHelper.getContingutOriginal(document);
-			
+
 		} catch (Exception e) {
 
 			if (ExceptionHelper.isExceptionOrCauseInstanceOf(e, ArxiuNotFoundException.class)) {
@@ -626,13 +627,13 @@ public class DocumentServiceImpl implements DocumentService {
 			}
 		}
 	}
-	
+
 	@Transactional(readOnly = true)
 	@Override
 	public FitxerDto descarregarFirmaSeparada(Long entitatId, Long id, Long tascaId) {
-		
+
 		logger.debug("Descarregant contingut original del document (entitatId=" + entitatId + ", id=" + id+")");
-		
+
 		try {
 			DocumentEntity documentEntity = null;
 			if (tascaId == null) {
@@ -648,7 +649,7 @@ public class DocumentServiceImpl implements DocumentService {
 			}
 
 			return documentHelper.getFitxerFirmaSeparada(documentEntity);
-			
+
 		} catch (Exception e) {
 
 			if (ExceptionHelper.isExceptionOrCauseInstanceOf(e, ArxiuNotFoundException.class)) {
@@ -658,19 +659,19 @@ public class DocumentServiceImpl implements DocumentService {
 			}
 		}
 	}
-	
+
 	@Transactional(readOnly = true)
 	@Override
 	public FitxerDto descarregar(
 			Long entitatId,
 			Long id,
-			String versio, 
+			String versio,
 			Long tascaId) {
 		logger.debug("Descarregant contingut del document ("
 				+ "entitatId=" + entitatId + ", "
 				+ "id=" + id + ", "
 				+ "versio=" + versio + ")");
-		
+
 		try {
 			DocumentEntity document = null;
 			if (tascaId == null) {
@@ -684,11 +685,11 @@ public class DocumentServiceImpl implements DocumentService {
 						tascaId,
 						id);
 			}
-			
+
 			return documentHelper.getFitxerAssociat(
 					document,
 					versio);
-			
+
 		} catch (Exception e) {
 
 			if (ExceptionHelper.isExceptionOrCauseInstanceOf(e, ArxiuNotFoundException.class)) {
@@ -724,7 +725,7 @@ public class DocumentServiceImpl implements DocumentService {
 			Long entitatId,
 			Long pareId,
 			Long metaDocumentId,
-			PinbalConsultaDto consulta, 
+			PinbalConsultaDto consulta,
 			String rolActual) {
 		return pinbalHelper.pinbalNovaConsulta(entitatId, pareId, metaDocumentId, consulta, rolActual);
 	}
@@ -741,12 +742,12 @@ public class DocumentServiceImpl implements DocumentService {
 			MetaDocumentFirmaSequenciaTipusEnumDto portafirmesSeqTipus,
 			MetaDocumentFirmaFluxTipusEnumDto portafirmesFluxTipus,
 			Long[] annexosIds,
-			String transaccioId, 
-			String rolActual, 
+			String transaccioId,
+			String rolActual,
 			Long tascaId,
 			boolean avisFirmaParcial,
 			boolean firmaParcial) {
-		
+
 		organGestorHelper.actualitzarOrganCodi(organGestorHelper.getOrganCodiFromContingutId(documentId));
 		logger.debug("Enviant document a portafirmes (" +
 				"entitatId=" + entitatId + ", " +
@@ -754,7 +755,7 @@ public class DocumentServiceImpl implements DocumentService {
 				"assumpte=" + assumpte + ", " +
 				"prioritat=" + prioritat + ")");
 		DocumentEntity document = null;
-		
+
 		if (tascaId == null) {
 			document = documentHelper.comprovarDocument(
 					entitatId,
@@ -762,8 +763,8 @@ public class DocumentServiceImpl implements DocumentService {
 					false,
 					true,
 					false,
-					false, 
-					false, 
+					false,
+					false,
 					rolActual);
 		} else {
 			document = (DocumentEntity) contingutHelper.comprovarContingutPertanyTascaAccesible(
@@ -789,8 +790,8 @@ public class DocumentServiceImpl implements DocumentService {
 		} catch (Exception e) {
 			Throwable wsValidationException = ExceptionHelper.findThrowableInstance(e, WsValidationException.class, 6);
 			if (wsValidationException != null && (
-					wsValidationException.getMessage().contains("Destinatari ID") || 
-					wsValidationException.getMessage().contains("ha trobat cap usuari")) || 
+					wsValidationException.getMessage().contains("Destinatari ID") ||
+					wsValidationException.getMessage().contains("ha trobat cap usuari")) ||
 					e instanceof SistemaExternException && e.getCause().getMessage().contains("error= No existeix cap usuari") ) {
 				throw new ResponsableNoValidPortafirmesException();
 			} else {
@@ -803,14 +804,14 @@ public class DocumentServiceImpl implements DocumentService {
 	@Override
 	public void portafirmesCancelar(
 			Long entitatId,
-			Long documentId, 
-			String rolActual, 
+			Long documentId,
+			String rolActual,
 			Long tascaId) {
 		logger.debug("Enviant document a portafirmes (" +
 				"entitatId=" + entitatId + ", " +
 				"documentId=" + documentId + ")");
 		DocumentEntity document = null;
-		
+
 		if (tascaId == null) {
 			document = documentHelper.comprovarDocument(
 					entitatId,
@@ -818,27 +819,27 @@ public class DocumentServiceImpl implements DocumentService {
 					false,
 					true,
 					false,
-					false, 
-					false, 
+					false,
+					false,
 					rolActual);
 		} else {
 			document = (DocumentEntity) contingutHelper.comprovarContingutPertanyTascaAccesible(
 					tascaId,
 					documentId);
 		}
-		
+
 
 		firmaPortafirmesHelper.portafirmesCancelar(
 				entitatId,
-				document, 
+				document,
 				rolActual);
 	}
-	
+
 	@Transactional
 	@Override
 	public List<PortafirmesBlockDto> recuperarBlocksFirmaEnviament(
 			Long entitatId,
-			Long documentId, 
+			Long documentId,
 			Long enviamentId) {
 		logger.debug("Enviant document a portafirmes (" +
 				"entitatId=" + entitatId + ", " +
@@ -851,10 +852,10 @@ public class DocumentServiceImpl implements DocumentService {
 
 		return firmaPortafirmesHelper.recuperarBlocksFirmaEnviament(
 				entitatId,
-				document, 
+				document,
 				enviamentId);
 	}
-	
+
 	@Transactional
 	@Override
 	public Exception portafirmesCallback(
@@ -868,7 +869,7 @@ public class DocumentServiceImpl implements DocumentService {
 				+ "callbackEstat=" + callbackEstat + ")");
 		return firmaPortafirmesHelper.portafirmesCallback(portafirmesId, callbackEstat, motiuRebuig, administrationId, name);
 	}
-	
+
 	@Transactional
 	@Override
 	public void portafirmesCallbackIntegracioOk(
@@ -877,7 +878,7 @@ public class DocumentServiceImpl implements DocumentService {
 
 		integracioHelper.addAccioOk(IntegracioHelper.INTCODI_CALLBACK, descripcio, null, parametres, IntegracioAccioTipusEnumDto.RECEPCIO, 0);
 	}
-	
+
 	@Transactional
 	@Override
 	public void portafirmesCallbackIntegracioError(
@@ -896,21 +897,21 @@ public class DocumentServiceImpl implements DocumentService {
 				errorDescripcio,
 				throwable);
 	}
-	
+
 	@Transactional
 	@Override
 	public Exception portafirmesReintentar(
 			Long entitatId,
-			Long documentId, 
-			String rolActual, 
+			Long documentId,
+			String rolActual,
 			Long tascaId) {
 		logger.debug("Reintentant processament d'enviament a portafirmes amb error ("
 				+ "entitatId=" + entitatId + ", "
 				+ "id=" + documentId
 				+ "rolActual=" + rolActual +")");
-		
+
 		DocumentEntity document = null;
-		
+
 		if (tascaId == null) {
 			document = documentHelper.comprovarDocument(
 					entitatId,
@@ -918,15 +919,15 @@ public class DocumentServiceImpl implements DocumentService {
 					false,
 					true,
 					false,
-					false, 
-					false, 
+					false,
+					false,
 					rolActual);
 		} else {
 			document = (DocumentEntity) contingutHelper.comprovarContingutPertanyTascaAccesible(
 					tascaId,
 					documentId);
 		}
-		
+
 		return firmaPortafirmesHelper.portafirmesReintentar(entitatId, document);
 	}
 
@@ -934,7 +935,7 @@ public class DocumentServiceImpl implements DocumentService {
 	@Override
 	public DocumentPortafirmesDto portafirmesInfo(
 			Long entitatId,
-			Long id, 
+			Long id,
 			Long enviamentId) {
 		logger.debug("Obtenint informació del darrer enviament a portafirmes ("
 				+ "entitatId=" + entitatId + ", "
@@ -944,11 +945,11 @@ public class DocumentServiceImpl implements DocumentService {
 				id,
 				true,
 				false);
-		
+
 		organGestorHelper.actualitzarOrganCodi(organGestorHelper.getOrganCodiFromContingutId(document.getId()));
-		
+
 		DocumentPortafirmesDto docPortafir = null;
-		
+
 		if (enviamentId != null) {
 			docPortafir = firmaPortafirmesHelper.portafirmesInfo(enviamentId);
 		} else {
@@ -962,15 +963,15 @@ public class DocumentServiceImpl implements DocumentService {
 				break;
 			}
 		}
-		
+
 		return docPortafir;
 	}
-	
-	
-	
 
-	
-	
+
+
+
+
+
 
 	@Transactional(readOnly = true)
 	@Override
@@ -982,8 +983,8 @@ public class DocumentServiceImpl implements DocumentService {
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(
 				entitatId,
 				false,
-				false, 
-				false, 
+				false,
+				false,
 				true, false);
 		MetaExpedientEntity metaExpedient = null;
 		if (filtre.getMetaExpedientId() != null) {
@@ -994,14 +995,14 @@ public class DocumentServiceImpl implements DocumentService {
 			metaDocument = entityComprovarHelper.comprovarMetaDocument(
 					filtre.getMetaDocumentId());
 		}
-		
+
 
 		boolean nomesAgafats = true;
-		if (rolActual.equals("IPA_ADMIN") || rolActual.equals("IPA_ORGAN_ADMIN")) {
+		if (RolHelper.isAdminOrAdminOrgan(rolActual)) {
 			nomesAgafats = false;
 
-		} 
-		
+		}
+
 		List<MetaExpedientEntity> metaExpedientsPermesos = metaExpedientHelper.findPermesosAccioMassiva(entitatId, rolActual);
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 		if (!metaExpedientsPermesos.isEmpty()) {
@@ -1009,7 +1010,7 @@ public class DocumentServiceImpl implements DocumentService {
 			Date dataFi = DateHelper.toDateFinalDia(filtre.getDataFi());
 			Page<DocumentEntity> paginaDocuments = documentRepository.findDocumentsPerCustodiarMassiu(
 					entitat,
-					metaExpedientsPermesos, 
+					metaExpedientsPermesos,
 					nomesAgafats,
 					auth.getName(),
 					metaExpedient == null,
@@ -1043,25 +1044,25 @@ public class DocumentServiceImpl implements DocumentService {
 					DocumentDto.class);
 		}
 	}
-	
+
 	@Transactional(readOnly = true)
 	@Override
 	public List<Long> findDocumentsIdsPerCustodiarMassiu(
 			Long entitatId,
-			ContingutMassiuFiltreDto filtre, 
+			ContingutMassiuFiltreDto filtre,
 			String rolActual) throws NotFoundException {
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(
 				entitatId,
 				true,
 				false,
-				false, 
+				false,
 				false, false);
 		boolean checkPerMassiuAdmin = false;
-		if (rolActual.equals("IPA_ADMIN") || rolActual.equals("IPA_ORGAN_ADMIN")) {
+		if (RolHelper.isAdminOrAdminOrgan(rolActual)) {
 			checkPerMassiuAdmin = true;
-		} 
+		}
 
-		
+
 		MetaExpedientEntity metaExpedient = null;
 		if (filtre.getMetaExpedientId() != null) {
 			metaExpedient = entityComprovarHelper.comprovarMetaExpedient(entitat, filtre.getMetaExpedientId());
@@ -1083,16 +1084,16 @@ public class DocumentServiceImpl implements DocumentService {
 					filtre.getMetaDocumentId());
 		}
 		List<MetaExpedientEntity> metaExpedientsPermesos = metaExpedientHelper.findPermesosAccioMassiva(entitatId, rolActual);
-		
+
 
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-		
+
 		if (!metaExpedientsPermesos.isEmpty()) {
 			Date dataInici = DateHelper.toDateInicialDia(filtre.getDataInici());
 			Date dataFi = DateHelper.toDateFinalDia(filtre.getDataFi());
 			List<Long> documentsIds = documentRepository.findDocumentsIdsPerCustodiarMassiu(
 					entitat,
-					metaExpedientsPermesos, 
+					metaExpedientsPermesos,
 					!checkPerMassiuAdmin,
 					auth.getName(),
 					metaExpedient == null,
@@ -1112,7 +1113,7 @@ public class DocumentServiceImpl implements DocumentService {
 			return new ArrayList<>();
 		}
 	}
-	
+
 	@Transactional
 	@Override
 	public void viaFirmaReintentar(
@@ -1148,8 +1149,8 @@ public class DocumentServiceImpl implements DocumentService {
 	@Transactional
 	@Override
 	public void viaFirmaEnviar(
-			Long entitatId, 
-			Long documentId, 
+			Long entitatId,
+			Long documentId,
 			ViaFirmaEnviarDto viaFirmaEnviarDto)
 			throws NotFoundException, IllegalStateException, SistemaExternException {
 		logger.debug("Enviant document a viaFirma (entitatId=" + entitatId + ", id=" + documentId + ")");
@@ -1160,7 +1161,7 @@ public class DocumentServiceImpl implements DocumentService {
 			throw new RuntimeException("Error a l'hora d'enviar el document a viaFirma: " + ex.getMessage(),ex);
 		}
 	}
-	
+
 	@Transactional
 	@Override
 	public void viaFirmaCancelar(Long entitatId, Long documentId) {
@@ -1171,12 +1172,12 @@ public class DocumentServiceImpl implements DocumentService {
 				false,
 				true,
 				false,
-				false, 
-				false, 
+				false,
+				false,
 				null);
 		firmaViaFirmaHelper.viaFirmaCancelar(documentId);
 	}
-	
+
 	@Transactional(readOnly = true)
 	@Override
 	public DocumentViaFirmaDto viaFirmaInfo(
@@ -1206,7 +1207,7 @@ public class DocumentServiceImpl implements DocumentService {
 				enviamentsPendents.get(0),
 				DocumentViaFirmaDto.class);
 	}
-	
+
 	@Transactional
 	@Override
 	public List<ViaFirmaDispositiuDto> viaFirmaDispositius(
@@ -1226,7 +1227,7 @@ public class DocumentServiceImpl implements DocumentService {
 				}
 			}
 			viaFirmaDispositiusDto = pluginHelper.getDeviceUser(
-					viaFirmaUsuari, 
+					viaFirmaUsuari,
 					contasenya);
 		} catch (Exception ex) {
 			logger.error(
@@ -1240,7 +1241,7 @@ public class DocumentServiceImpl implements DocumentService {
 		}
 		return viaFirmaDispositiusDto;
 	}
-	
+
 	@Transactional
 	@Override
 	public List<ViaFirmaUsuariDto> viaFirmaUsuaris(UsuariDto usuariActual)
@@ -1251,11 +1252,11 @@ public class DocumentServiceImpl implements DocumentService {
 			//Recuperar usuaris viaFirma usuari actual
 			UsuariEntity usuari = usuariRepository.findByCodi(usuariActual.getCodi());
 			Set<ViaFirmaUsuariEntity> viaFirmaUsuarisEntity = usuari.getViaFirmaUsuaris();
-			
+
 			Set<ViaFirmaUsuariDto> viaFirmaUsuarisDto = conversioTipusHelper.convertirSet(
-					viaFirmaUsuarisEntity, 
+					viaFirmaUsuarisEntity,
 					ViaFirmaUsuariDto.class);
-			
+
 			viaFirmaUsuaris = new ArrayList<ViaFirmaUsuariDto>(viaFirmaUsuarisDto);
 		} catch (Exception ex) {
 			logger.error(
@@ -1269,16 +1270,16 @@ public class DocumentServiceImpl implements DocumentService {
 		}
 		return viaFirmaUsuaris;
 	}
-	
+
 	@Transactional
 	@Override
 	public Exception processarRespostaViaFirma(String messageJson) {
 		Exception exception = null;
 		try {
 			ViaFirmaRespostaDto response = viaFirmaHelper.processarRespostaViaFirma(messageJson);
-			
+
 			exception = viaFirmaCallback(
-					response.getMessageCode(), 
+					response.getMessageCode(),
 					response.getStatus());
 		} catch (Exception ex) {
 			throw new RuntimeException(
@@ -1287,11 +1288,11 @@ public class DocumentServiceImpl implements DocumentService {
 		}
 		return exception;
 	}
-	
+
 	@Transactional
 	@Override
 	public Exception viaFirmaCallback(
-			String messageCode, 
+			String messageCode,
 			ViaFirmaCallbackEstatEnumDto callbackEstat) throws NotFoundException {
 		logger.debug("Processant petició del callback ("
 				+ "messageCode=" + messageCode + ", "
@@ -1304,13 +1305,13 @@ public class DocumentServiceImpl implements DocumentService {
 		}
 		return firmaViaFirmaHelper.viaFirmaCallback(documentViaFirma, callbackEstat);
 	}
-	
+
 	@Transactional
 	@Override
 	public FitxerDto convertirPdfPerFirmaClient(Long entitatId, Long id) {
 		return documentHelper.convertirPdfPerFirmaClient(entitatId, id);
 	}
-	
+
 	@Transactional
 	@Override
 	//Obtenir el fitxer en PDF, sense estampar ni operacions extres, nomes per previsualitzat al navegador.
@@ -1318,7 +1319,7 @@ public class DocumentServiceImpl implements DocumentService {
 	public FitxerDto getFitxerPDF(Long entitatId, Long id) {
 		return documentHelper.getFitxerPDF(entitatId, id);
 	}
-	
+
 	@Transactional
 	@Override
 	//Obtenir el fitxer en PDF, sense estampar ni operacions extres, nomes per previsualitzat al navegador.
@@ -1342,7 +1343,7 @@ public class DocumentServiceImpl implements DocumentService {
 				false);
 		try {
 			return firmaAppletHelper.firmaClientXifrar(
-					firmaAppletHelper.obtainInstanceObjecteFirmaApplet( 
+					firmaAppletHelper.obtainInstanceObjecteFirmaApplet(
 							Long.valueOf(System.currentTimeMillis()),
 							entitatId,
 							id));
@@ -1365,21 +1366,21 @@ public class DocumentServiceImpl implements DocumentService {
 	public Long processarFirmaClient(
 			Long entitatId,
 			Long documentId,
-			String arxiuNom, 
-			byte[] arxiuContingut, 
-			String rolActual, 
+			String arxiuNom,
+			byte[] arxiuContingut,
+			String rolActual,
 			Long tascaId) {
 		return documentHelper.processarFirmaClient(entitatId, documentId, arxiuNom, arxiuContingut, rolActual, tascaId);
 	}
-	
+
 	@Transactional(readOnly = true)
 	@Override
 	public DocumentDto findAmbId(
-			Long documentId, 
-			String rolActual, 
-			PermissionEnumDto permission, 
+			Long documentId,
+			String rolActual,
+			PermissionEnumDto permission,
 			Long tascaId) {
-		
+
 		if (permission != null) {
 			if (tascaId == null) {
 				contingutHelper.checkIfPermitted(
@@ -1393,7 +1394,7 @@ public class DocumentServiceImpl implements DocumentService {
 						documentId);
 			}
 		}
-		
+
 		ContingutEntity contingut = documentRepository.getOne(documentId);
 		ContingutDto contingutDto = contingutHelper.toContingutDto(
 				contingut,
@@ -1401,11 +1402,11 @@ public class DocumentServiceImpl implements DocumentService {
 				false);
 		return (DocumentDto) contingutDto;
 	}
-	
+
 	@Transactional
 	@Override
 	public void notificacioActualitzarEstat(
-			String identificador, 
+			String identificador,
 			String referencia) {
 		logger.debug("Rebre callback de notib: identificador=" + identificador + ", referencia=" + referencia);
 		DocumentEnviamentInteressatEntity documentEnviamentInteressatEntity = documentEnviamentInteressatRepository.findByIdentificadorIReferencia(
@@ -1417,14 +1418,14 @@ public class DocumentServiceImpl implements DocumentService {
 			} else {
 				documentNotificacioHelper.actualitzarEstat(documentEnviamentInteressatEntity);
 			}
-			
+
 		} catch (Exception ex) {
 			String errorDescripcio = "Error al accedir al plugin de notificacions";
 			logger.error(errorDescripcio, ex);
 			throw new RuntimeException(ex);
 		}
-	}	
-	
+	}
+
 	@Transactional
 	@Override
 	public void notificacioActualitzarEstat(String identificador) {
@@ -1434,14 +1435,14 @@ public class DocumentServiceImpl implements DocumentService {
 			for (DocumentEnviamentInteressatEntity documentEnviamentInteressatEntity : documentNotificacio.getDocumentEnviamentInteressats()) {
 				documentNotificacioHelper.actualitzarEstat(documentEnviamentInteressatEntity);
 			}
-			
+
 		} catch (Exception ex) {
 			String errorDescripcio = "Error al accedir al plugin de notificacions";
 			logger.error(errorDescripcio, ex);
 			throw new RuntimeException(ex);
 		}
 	}
-	
+
 	@Transactional
 	@Override
 	public void notificacioActualitzarEstat(Long id) {
@@ -1453,19 +1454,19 @@ public class DocumentServiceImpl implements DocumentService {
 			throw new RuntimeException(ex);
 		}
 	}
-	
+
 	@Transactional
 	@Override
 	public void actualitzarEstatADefinititu(Long documentId) {
 		documentHelper.actualitzarEstatADefinititu(documentId);
 	}
-	
+
 	@Transactional
 	@Override
 	public byte[] notificacioConsultarIDescarregarCertificacio(Long documentEnviamentInteressatId) {
 		return documentNotificacioHelper.getCertificacio(documentEnviamentInteressatId);
 	}
-	
+
 	@Override
 	@Transactional
 	public RespostaJustificantEnviamentNotibDto notificacioDescarregarJustificantEnviamentNotib(Long notificacioId) {
@@ -1486,7 +1487,7 @@ public class DocumentServiceImpl implements DocumentService {
 	@Override
 	@Transactional
 	public void documentActualitzarEstat(
-			Long entitatId, 
+			Long entitatId,
 			Long documentId,
 			DocumentEstatEnumDto nouEstat) {
 		DocumentEntity document = documentHelper.comprovarDocumentDinsExpedientAccessible(
@@ -1496,21 +1497,21 @@ public class DocumentServiceImpl implements DocumentService {
 				true);
 		documentHelper.actualitzarEstat(document, nouEstat);
 	}
-	
-	
+
+
 	@Override
 	@Transactional(readOnly = true)
 	public long countByMetaDocument(
 			Long entitatId,
 			Long metaDocumentId) {
-		
+
 		MetaDocumentEntity entity = entityComprovarHelper.comprovarMetaDocument(
 				metaDocumentId);
-		
+
 		List<DocumentEntity> documents = documentRepository.findByMetaNode(entity);
 		return documents != null ? documents.size() : 0;
 	}
-	
+
 	@Transactional
     @Override
     public byte[] getPlantillaImportacioZip() {
@@ -1525,7 +1526,7 @@ public class DocumentServiceImpl implements DocumentService {
 			throw new RuntimeException(ex);
 		}
     }
-	
+
 	private DocumentDto toDocumentDto(
 			DocumentEntity document) {
 		return (DocumentDto) contingutHelper.toContingutDto(
@@ -1580,11 +1581,11 @@ public class DocumentServiceImpl implements DocumentService {
 	@Override
 	@Transactional
 	public void processarZipAsync(
-			UsuariDto usuariActual, 
-			Path tempZip, 
-			String rolActual, 
-			Long pareId, 
-			Long tascaId, 
+			UsuariDto usuariActual,
+			Path tempZip,
+			String rolActual,
+			Long pareId,
+			Long tascaId,
 			EntitatDto entitatActual) {
 		zipImportacioHelper.processarZip(
                 usuariActual,
@@ -1600,7 +1601,7 @@ public class DocumentServiceImpl implements DocumentService {
 	public ProgresProcessamentZipDto inicialitzarProgresProcessamentZip(Long pareId) {
 		return zipImportacioHelper.inicialitzarProgres(pareId);
 	}
-	
+
 	@Override
 	public ProgresProcessamentZipDto obtenirProgresProcessamentZip(Long pareId) {
 		return zipImportacioHelper.obtenirProgresActual(pareId);
@@ -1610,5 +1611,5 @@ public class DocumentServiceImpl implements DocumentService {
 	public void cancelarProcessamentZip(Long pareId) {
 		zipImportacioHelper.cancelarProcessamentZip(pareId);
 	}
-	
+
 }

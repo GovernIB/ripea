@@ -28,6 +28,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.persistence.entity.CarpetaEntity;
 import es.caib.ripea.persistence.entity.ContingutEntity;
 import es.caib.ripea.persistence.entity.DocumentEntity;
@@ -149,9 +150,9 @@ public class EmailHelper {
 	}
 
 	public void execucioMassivaFinalitzada(ExecucioMassivaEntity em) {
-		
+
 		executeEmailTask(() -> {
-			
+
 			logger.debug("Enviant correu electrònic per a execució massiva finalitzada (execucioMassivaId=" + em.getId() + ")");
 
 			boolean cancelada = ExecucioMassivaProcesEstatDto.CANCELADA.equals(em.getEstat());
@@ -167,7 +168,7 @@ public class EmailHelper {
 					(cancelada ? "\tCancel·lada per: " + em.getCancelacioUsuari() + " (" + em.getCancelacioData() + ")\n" : "");
 
 			sendOrSaveEmail(em.getCreatedBy().get(), subject, text, EventTipusEnumDto.EXEC_MASSIVA_FINALITZADA);
-				
+
 		}, "execucioMassivaFinalitzada execucioMassivaId=" + em.getId());
 	}
 
@@ -182,7 +183,7 @@ public class EmailHelper {
 
 			List<String> emailsNoAgrupats = new ArrayList<>();
 			List<String> emailsAgrupats = new ArrayList<>();
-			List<DadesUsuari> dadesUsuarisRevisio = pluginHelper.dadesUsuariFindAmbGrup("IPA_REVISIO");
+			List<DadesUsuari> dadesUsuarisRevisio = pluginHelper.dadesUsuariFindAmbGrup(BaseConfig.ROLE_REVISIO);
 			for (DadesUsuari dadesUsuari : dadesUsuarisRevisio) {
 	            addDestinatari(
 	                dadesUsuari.getCodi(),
@@ -192,7 +193,7 @@ public class EmailHelper {
 	                "Email canviEstatRevisioMetaExpedient. Permission: Rol IPA_REVISIO: " + ", user: " + dadesUsuari.getCodi());
 			}
 
-			List<DadesUsuari> dadesUsuarisAdmin = pluginHelper.dadesUsuariFindAmbGrup("IPA_ADMIN");
+			List<DadesUsuari> dadesUsuarisAdmin = pluginHelper.dadesUsuariFindAmbGrup(BaseConfig.ROLE_ADMIN);
 			for (DadesUsuari dadesUsuari : dadesUsuarisAdmin) {
 	            addDestinatari(
 	                dadesUsuari.getCodi(),
@@ -227,15 +228,15 @@ public class EmailHelper {
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void comentariMetaExpedient(MetaExpedientComentariEntity metaExpComnt) {
-		
+
 		executeEmailTask(() -> {
-			
+
 			String comentari = metaExpComnt.getText();
 			MetaExpedientEntity metaExpedientEntity = metaExpComnt.getMetaExpedient();
 			Long entitatId = metaExpedientEntity.getEntitat().getId();
 			List<String> emailsNoAgrupats = new ArrayList<>();
 			List<String> emailsAgrupats = new ArrayList<>();
-			List<DadesUsuari> dadesUsuarisRevisio = pluginHelper.dadesUsuariFindAmbGrup("IPA_REVISIO");
+			List<DadesUsuari> dadesUsuarisRevisio = pluginHelper.dadesUsuariFindAmbGrup(BaseConfig.ROLE_REVISIO);
 			for (DadesUsuari dadesUsuari : dadesUsuarisRevisio) {
 				addDestinatari(
 						dadesUsuari.getCodi(),
@@ -245,7 +246,7 @@ public class EmailHelper {
 						"Email comentariMetaExpedient. Permission: IPA_REVISIO, user: " + dadesUsuari.getCodi());
 			}
 
-			List<DadesUsuari> dadesUsuarisAdminEntitat = pluginHelper.dadesUsuariFindAmbGrup("IPA_ADMIN");
+			List<DadesUsuari> dadesUsuarisAdminEntitat = pluginHelper.dadesUsuariFindAmbGrup(BaseConfig.ROLE_ADMIN);
 			for (DadesUsuari dadesUsuari : dadesUsuarisAdminEntitat) {
 				boolean granted = permisosHelper.isGrantedAll(
 						entitatId,
@@ -265,7 +266,7 @@ public class EmailHelper {
 			OrganGestorEntity organGestor = metaExpedientEntity.getOrganGestor();
 			if (organGestor == null) {
 				List<OrganGestorEntity> organs = organGestorRepository.findByEntitat(metaExpedientEntity.getEntitat());
-				List<DadesUsuari> dadesUsuarisAdminOrgan = pluginHelper.dadesUsuariFindAmbGrup("IPA_ORGAN_ADMIN");
+				List<DadesUsuari> dadesUsuarisAdminOrgan = pluginHelper.dadesUsuariFindAmbGrup(BaseConfig.ROLE_ORGAN_ADMIN);
 				for (DadesUsuari dadesUsuari : dadesUsuarisAdminOrgan) {
 					for (OrganGestorEntity organ : organs) {
 						boolean granted = permisosHelper.isGrantedAll(
@@ -284,7 +285,7 @@ public class EmailHelper {
 					}
 				}
 			} else {
-				List<DadesUsuari> dadesUsuarisAdminOrgan = pluginHelper.dadesUsuariFindAmbGrup("IPA_ORGAN_ADMIN");
+				List<DadesUsuari> dadesUsuarisAdminOrgan = pluginHelper.dadesUsuariFindAmbGrup(BaseConfig.ROLE_ORGAN_ADMIN);
 				for (DadesUsuari dadesUsuari : dadesUsuarisAdminOrgan) {
 					boolean granted = permisosHelper.isGrantedAll(
 							organGestor.getId(),
@@ -347,7 +348,7 @@ public class EmailHelper {
 
 		if (metaExpedient != null) {
 
-			List<DadesUsuari> dadesUsuarisAdminEntitat = pluginHelper.dadesUsuariFindAmbGrup("IPA_ADMIN");
+			List<DadesUsuari> dadesUsuarisAdminEntitat = pluginHelper.dadesUsuariFindAmbGrup(BaseConfig.ROLE_ADMIN);
 
 			if (cacheHelper.mostrarLogsRendimentDescarregarAnotacio())
 				logger.info("dadesUsuariFindAmbGrup(IPA_ADMIN) (size=" + Utils.getSize(dadesUsuarisAdminEntitat) + ")");
@@ -373,7 +374,7 @@ public class EmailHelper {
 
 			long t3 = System.currentTimeMillis();
 
-			List<DadesUsuari> dadesUsuarisAdminOrgan = pluginHelper.dadesUsuariFindAmbGrup("IPA_ORGAN_ADMIN");
+			List<DadesUsuari> dadesUsuarisAdminOrgan = pluginHelper.dadesUsuariFindAmbGrup(BaseConfig.ROLE_ORGAN_ADMIN);
 
 			if (cacheHelper.mostrarLogsRendimentDescarregarAnotacio())
 				logger.info("dadesUsuariFindAmbGrup(IPA_ORGAN_ADMIN) (size=" + Utils.getSize(dadesUsuarisAdminOrgan) + ") isProcedimentNoComu=" + isProcedimentNoComu + " " + organ);
@@ -661,9 +662,9 @@ public class EmailHelper {
 	}
 
 	public void firmaParcialDocumentPortafirmes(DocumentPortafirmesEntity documentPortafirmes) {
-		
+
 		executeEmailTask(() -> {
-			
+
 			logger.debug("Enviant correu electrònic avís firma parcial de document al portafirmes (" +
 				"documentPortafirmesId=" + documentPortafirmes.getId() + ")");
 
@@ -692,7 +693,7 @@ public class EmailHelper {
 					null);
 
 			sendOrSaveEmail(responsables, subject, text, EventTipusEnumDto.FIRMA_PARCIAL_PORTAFIB);
-			
+
 //			for (DadesUsuari dadesUsuari : responsables) {
 //				if (dadesUsuari != null) {
 //					String to = dadesUsuari.getEmail();
@@ -706,7 +707,7 @@ public class EmailHelper {
 //					}
 //				}
 //			}
-			
+
 		}, "firmaParcialDocumentPortafirmes documentPortafirmesId=" + documentPortafirmes.getId());
 	}
 
@@ -857,9 +858,9 @@ public class EmailHelper {
 	}
 
 	public void enviarEmailModificacioDataLimitTasca(ExpedientTascaEntity expedientTascaEntity) {
-		
+
 		executeEmailTask(() -> {
-			
+
 			logger.debug("Enviant correu electrònic per a reassignar responsable de tasca (" +
 					"tascaId=" + expedientTascaEntity.getId() + ")");
 
@@ -872,34 +873,34 @@ public class EmailHelper {
 					null);
 
 			enviarEmailModificacioDataLimitTasca(expedientTascaEntity, responsables);
-			
+
 		}, "enviarEmailModificacioDataLimitTasca tascaId=" + expedientTascaEntity.getId());
 	}
 
 	public void sendEmailAvisMencionatComentari(UsuariEntity usuariActual, GenericDto contingut, String comentari) {
-		
+
 		executeEmailTask(() -> {
-			
+
 			logger.debug("Enviament email comentari al usuari mencionat.");
-			
+
 			String[] textArr = comentari.split(" ");
 			List<String> emailsNoAgrupats = new ArrayList<>();
 			List<String> emailsAgrupats = new ArrayList<>();
-			
+
 			for (String paraula: textArr) {
-				
+
 				if (paraula.startsWith("@")) {
 					String codiUsuari = paraula.substring(paraula.indexOf("@") + 1, paraula.length());
 					addDestinatari(codiUsuari, emailsNoAgrupats, emailsAgrupats, EventTipusEnumDto.MENCIO_COMENTARI, null);
 				}
 			}
-			
+
 			String subject = getPrefixRipea() + " Mencionat al comentari "+contingut.getCodi()+" [" + contingut.getTexte() + "]";
 			String cuerpo  = "L'usuari " + usuariActual.getNom() + "(" + usuariActual.getCodi() + ") t'ha mencionat al comentari "+contingut.getCodi()+" [" + contingut.getTexte() + "]: \n\n" +
 					"Comentari: " + comentari + "\n";
-			
+
 			sendOrSaveEmail(emailsNoAgrupats, emailsAgrupats, subject, cuerpo, EventTipusEnumDto.MENCIO_COMENTARI);
-			
+
 		}, "sendEmailAvisMencionatComentari expedientId=" + (contingut != null ? contingut.getId() : null));
 	}
 
@@ -920,7 +921,7 @@ public class EmailHelper {
 
 	        List<String> emailsNoAgrupats = new ArrayList<>();
 	        List<String> emailsAgrupats = new ArrayList<>();
-	        List<DadesUsuari> admins = pluginHelper.dadesUsuariFindAmbGrup("IPA_ADMIN");
+	        List<DadesUsuari> admins = pluginHelper.dadesUsuariFindAmbGrup(BaseConfig.ROLE_ADMIN);
 	        for (DadesUsuari admin : admins) {
 	            addDestinatari(
 	                    admin.getCodi(),
@@ -965,7 +966,7 @@ public class EmailHelper {
 			byte[] adjunt) throws MessagingException {
 		List<String> emails = new ArrayList<>();
 		List<String> emailsAgrupats = new ArrayList<>();
-		List<DadesUsuari> admins = pluginHelper.dadesUsuariFindAmbGrup("IPA_ADMIN");
+		List<DadesUsuari> admins = pluginHelper.dadesUsuariFindAmbGrup(BaseConfig.ROLE_ADMIN);
 		if (admins != null) {
 			for (DadesUsuari admin : admins) {
 				boolean granted = permisosHelper.isGrantedAll(
@@ -1559,11 +1560,11 @@ public class EmailHelper {
 			List<String> emailsAgrupats,
 			EventTipusEnumDto event,
 			String logMsg) {
-		
+
 		boolean addDestinatari = false;
 		String email = null;
 		UsuariEntity usuari = usuariRepository.findById(codi).orElse(null);
-		
+
 		boolean emailInmediat = (event!=null && (EventTipusEnumDto.ENVIAR_FICHERO.equals(event)
 				|| EventTipusEnumDto.AVIS_ERROR_TANCAMENT_ARXIU.equals(event)
 				|| EventTipusEnumDto.INFORME_JUSTIFICANTS_REGISTRE.equals(event)));

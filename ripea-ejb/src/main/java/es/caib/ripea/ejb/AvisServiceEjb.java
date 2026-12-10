@@ -1,5 +1,6 @@
 package es.caib.ripea.ejb;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.List;
 
 import javax.annotation.security.RolesAllowed;
@@ -23,25 +24,25 @@ public class AvisServiceEjb extends AbstractServiceEjb<AvisService> implements A
 	}
 
 	@Override
-	@RolesAllowed("IPA_SUPER")
+	@RolesAllowed(BaseConfig.ROLE_SUPER)
 	public AvisDto create(AvisDto avis) {
 		return delegateService.create(avis);
 	}
 
 	@Override
-	@RolesAllowed("IPA_SUPER")
+	@RolesAllowed(BaseConfig.ROLE_SUPER)
 	public AvisDto update(AvisDto avis) {
 		return delegateService.update(avis);
 	}
 
 	@Override
-	@RolesAllowed("IPA_SUPER")
+	@RolesAllowed(BaseConfig.ROLE_SUPER)
 	public AvisDto updateActiva(Long id, boolean activa) {
 		return delegateService.updateActiva(id, activa);
 	}
 
 	@Override
-	@RolesAllowed("IPA_SUPER")
+	@RolesAllowed(BaseConfig.ROLE_SUPER)
 	public AvisDto delete(Long id) {
 		return delegateService.delete(id);
 	}

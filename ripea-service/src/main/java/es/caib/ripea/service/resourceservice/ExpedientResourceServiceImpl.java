@@ -40,6 +40,7 @@ import com.turkraft.springfilter.FilterBuilder;
 import com.turkraft.springfilter.parser.Filter;
 
 import es.caib.plugins.arxiu.api.Expedient;
+import es.caib.ripea.service.helper.RolHelper;
 import es.caib.ripea.persistence.entity.ContingutEntity;
 import es.caib.ripea.persistence.entity.DocumentEntity;
 import es.caib.ripea.persistence.entity.EntitatEntity;
@@ -157,7 +158,6 @@ import es.caib.ripea.service.intf.model.UsuariResource;
 import es.caib.ripea.service.intf.resourceservice.ExpedientResourceService;
 import es.caib.ripea.service.intf.service.AplicacioService;
 import es.caib.ripea.service.intf.utils.Utils;
-import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.resourcehelper.ExpedientPermisosFiltreHelper;
 import es.caib.ripea.service.resourcehelper.inici.ConsultesInici;
 import es.caib.ripea.service.resourcehelper.inici.ExpedientsPerTancarRecurs;
@@ -183,8 +183,8 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
     private final DocumentResourceRepository documentResourceRepository;
 	private final DadaRepository dadaRepository;
 	private final ContingutRepository contingutRepository;
-	private final ContingutMovimentRepository contingutMovimentRepository;	
-	
+	private final ContingutMovimentRepository contingutMovimentRepository;
+
     private final UsuariResourceRepository usuariResourceRepository;
     private final UsuariRepository usuariRepository;
     private final ExpedientResourceRepository expedientResourceRepository;
@@ -236,7 +236,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 
     @PostConstruct
     public void init() {
-        
+
     	//Exportar docs a ZIP amb formulari previ. Massiu o individual.
     	register(ExpedientResource.REPORT_MASSIVE_EXPORT_PDF_CODE,	new ExportZipGenerator());
     	//Exportar info expedients a EXCEL sense formulari previ. Nomes massiu de moment.
@@ -247,7 +247,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
         register(ExpedientResource.REPORT_PLANTILLA_DADES_CSV, 	new PlantillaDadesCsvReportGenerator());
         //Genera un Zip de los documentos seleccionados para un expediente concreto
         register(ExpedientResource.REPORT_EXPORT_SELECTED_DOCS, new ExportSelectedDocsGenerator());
-        
+
         register(ExpedientResource.ACTION_MASSIVE_AGAFAR_CODE, new AgafarActionExecutor());
         register(ExpedientResource.ACTION_MASSIVE_ALLIBERAR_CODE, new AlliberarActionExecutor());
         register(ExpedientResource.ACTION_MASSIVE_RETORNAR_CODE, new RetornarActionExecutor());
@@ -273,7 +273,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
         register(ExpedientResource.ACTION_CANCEL_IMPORT_ZIP, new CancelarImportZipActionExecutor());
         register(ExpedientResource.ACTION_MOURE_TOT_CODE, new MoureTotActionExecutor());
         register(ExpedientResource.ACTION_CERCA_DOCUMENTS_CODE, new CercaDocumentsActionExecutor());
-        
+
         register(ExpedientResource.PERSPECTIVE_BASE_CODE, new BasicPerspectiveApplicator());
         register(ExpedientResource.PERSPECTIVE_AVISOS_CODE, new AvisosPerspectiveApplicator());
         register(ExpedientResource.PERSPECTIVE_PERMIS_CONTINGUT, new PermisContingutPerspectiveApplicator());
@@ -304,7 +304,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
         register(ExpedientResource.FILTER_CODE, new FilterOnchangeLogicProcessor());
         register(ExpedientResource.MASSIVE_CANVI_ESTAT_FILTER_CODE, new FilterOnchangeLogicProcessor());
     }
-    
+
     @Override
     protected <P> Specification<P> toFindProcessedSpecification(
         String quickFilter,
@@ -316,12 +316,12 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 						getResourceClass(),
 						null,
 						quickFilter));
-		
+
 		processedSpecification = appendSpecificationWithAnd(processedSpecification, getSpringFilterSpecification(filter));
-		processedSpecification = appendSpecificationWithAnd(processedSpecification, 
+		processedSpecification = appendSpecificationWithAnd(processedSpecification,
 				getSpringFilterSpecification(
 						additionalSpringFilter(filter, namedFilters)));
-		
+
 		if (namedFilters != null) {
 			for (String namedFilter: namedFilters) {
 				Specification<P> namedSpecification = null;
@@ -335,7 +335,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 			}
 		}
 		Specification<P> finalSpecification = processSpecification(processedSpecification);
-		
+
 		Specification<P> distinctSpecification = (root, query, criteriaBuilder) -> {
 			if (finalSpecification!=null) {
 				query.distinct(true);
@@ -344,7 +344,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 				return null;
 			}
 		};
-		
+
 		return distinctSpecification != null ? distinctSpecification : Specification.where(null);
     }
 
@@ -391,7 +391,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 
     /** Amb l'acció massiva, els rols que no són administradors només hi veuen els expedients que tenen agafats. */
     private static boolean isNomesAgafatsAccioMassiva(String rolActual) {
-        return !"IPA_ADMIN".equals(rolActual) && !"IPA_ORGAN_ADMIN".equals(rolActual);
+        return RolHelper.isNotAdminNiAdminOrgan(rolActual);
     }
 
     @Override
@@ -422,17 +422,17 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 
     @Override
     protected String additionalSpringFilter(String currentSpringFilter, String[] namedQueries) {
-    	
+
         Timer.Sample sample = Timer.start(applicationHelper.getMeterRegistry());
-        
+
         try {
-    	
+
             // En cas de no disposar d'entitat actual, filtrarem per un string "................................................................................"
             // amb una mida superior a la mida màxima del camp codi de manera que asseguram que no es retornin resultats un cop aplicat el filtre
             String entitatActualCodi = configHelper.getEntitatActualCodi();
             String organActualCodi	 = configHelper.getOrganActualCodi();
             String rolActual		 = configHelper.getRolActual();
-        	
+
             Filter filtreFrontAndEntitat = FilterBuilder.and(
                     (currentSpringFilter != null && !currentSpringFilter.isEmpty())?Filter.parse(currentSpringFilter):null,
                     FilterBuilder.equal(ContingutResource.Fields.entitat + "." + EntitatResource.Fields.codi,
@@ -447,7 +447,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
         	//Selector d'expedients del simulador de permisos: el superusuari ha de poder triar qualsevol expedient
         	//de qualsevol entitat (no treballa amb entitat actual) sense que hi intervinguin els seus permisos ACL.
         	//Per a qualsevol altre rol la named query s'ignora i s'aplica el filtre habitual.
-        	if (mapaNamedQueries.containsKey(UsuariResource.SIMULADOR_PERMISOS_NAMED_QUERY) && BaseConfig.ROLE_SUPER.equals(rolActual)) {
+        	if (mapaNamedQueries.containsKey(UsuariResource.SIMULADOR_PERMISOS_NAMED_QUERY) && RolHelper.isSuper(rolActual)) {
         		return FilterBuilder.and(
         				(currentSpringFilter != null && !currentSpringFilter.isEmpty())?Filter.parse(currentSpringFilter):null,
         				FilterBuilder.equal(ContingutResource.Fields.esborrat, "0")).generate();
@@ -455,7 +455,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 
         	EntitatEntity entitatEntity = entityComprovarHelper.comprovarEntitat(entitatActualCodi, false, false, false, true, false);
         	Filter filtreNoEliminats = FilterBuilder.and(FilterBuilder.equal(ContingutResource.Fields.esborrat, "0"));
-        	
+
         	//Expedients sobre els quals l'usuari pot escriure: mateix criteri de permisos que les accions
         	//massives (findPermesosAccioMassiva), sense restringir a un procediment concret. S'utilitza pels
         	//selectors d'expedient destí, on el destí pot ser d'un procediment diferent al de l'origen (#1888).
@@ -494,16 +494,16 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
         	}
 
         	if (mapaNamedQueries.containsKey("MASSIVE_ACTION_QUERY")) {
-        		
+
         		String codiUsuariActual = SecurityContextHolder.getContext().getAuthentication().getName();
         		boolean nomesAgafats = isNomesAgafatsAccioMassiva(rolActual);
-        		
+
         		List<MetaExpedientEntity> procedimentsPermesosAccioMass = metaExpedientHelper.findPermesosAccioMassiva(
         				entitatEntity.getId(),
         				rolActual);
-        		
+
         		if (procedimentsPermesosAccioMass!=null && procedimentsPermesosAccioMass.size()>0) {
-        		
+
         			List<Long> procedimentsPermesosAccioMassIds = new ArrayList<Long>();
         			for (MetaExpedientEntity meeAm: procedimentsPermesosAccioMass) {
         				procedimentsPermesosAccioMassIds.add(meeAm.getId());
@@ -514,7 +514,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 	            		String agafatPerCodi = ExpedientResource.Fields.agafatPer + "." + UsuariResource.Fields.codi;
 	            		filtreAgafatsUsuariActual = Filter.parse(agafatPerCodi+":'" + codiUsuariActual +  "'");
 	            	}
-	            	
+
 	            	Filter filtreArxiuPendents = null;
 	            	if (mapaNamedQueries.containsKey("MASSIVE_ARXIU_PENDENT")) {
 	            		filtreArxiuPendents = FilterBuilder.or(
@@ -522,16 +522,16 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
         					Filter.parse(ExpedientResource.Fields.arxiuPropagat + "!true")
         				);
 	            	}
-	            	
+
 	            	//El filtre del front nomes inclou estat=OBERT si filtres, no per defecte
 	            	Filter filtreNoTancats = FilterBuilder.and(FilterBuilder.equal(ExpedientResource.Fields.estat, ExpedientEstatEnumDto.OBERT));
 
-	            	//O bé recuperam els expedients directament que es poden tancar segons condicions de documents i metadades. (Ja inclou procediments permesos) 
+	            	//O bé recuperam els expedients directament que es poden tancar segons condicions de documents i metadades. (Ja inclou procediments permesos)
 	            	//O bé recuperam els expedients dels procediments permesos, seria redundant aplicar els dos filtres.
 	            	Filter filtreExpedientsOkTancar = null;
 	            	Filter filtreProcedimentPermesosAccioMass = null;
 	            	if (mapaNamedQueries.containsKey("MASSIVE_ACTION_TANCAR")) {
-	                	
+
 	            		List<Long> expedientsOkTancarIds = expedientRepository.findIdsExpedientsPerTancamentMassiu(
 	            				entitatEntity,
 	            				nomesAgafats,
@@ -541,7 +541,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 	            				true, null, //esNullNom
 	            				true, null, //esNullDataInici
 	            				true, null);//esNullDataFi
-	            		
+
 	            		List<String> okTancarClausulesIn = Utils.getIdsEnGruposMil(expedientsOkTancarIds);
 		            	if (okTancarClausulesIn!=null) {
 		        	        for (String aux: okTancarClausulesIn) {
@@ -561,7 +561,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 		        	        }
 		            	}
 	            	}
-	            	
+
 	            	Filter filtreAccioMassiva = FilterBuilder.and(
 	            			filtreProcedimentPermesosAccioMass,
 	            			filtreAgafatsUsuariActual,
@@ -570,14 +570,14 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 	            			filtreArxiuPendents,
 	            			filtreNoTancats,
 	            			filtreNoEliminats);
-	            	
+
 	            	return filtreAccioMassiva.generate();
-	            	
+
         		} else {
         			return FilterBuilder.equal("id", 0).generate();
         		}
         	}
-    		
+
             OrganGestorEntity ogEntity	= organGestorRepository.findByEntitatIdAndCodi(entitatEntity.getId(), organActualCodi);
 
     		PermisosPerExpedientsDto permisosPerExpedients = expedientHelper.findPermisosPerExpedients(
@@ -597,9 +597,9 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 					filtreFrontAndEntitat,
 					filtreNoEliminats,
 					expedientPermisosFiltreHelper.filtrePermisos(permisosPerExpedients, rolActual, ""));
-			
+
 			return filtreResultat.generate();
-        
+
     	} catch (Exception e) {
     		applicationHelper.stopTimer(sample, "METRICS@Subsystem_Expedient.list", "resultado", "error");
     		throw e;
@@ -610,7 +610,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
     public ExpedientResource create(ExpedientResource resource, Map<String, AnswerRequiredException.AnswerValue> answers) {
     	try {
     		EntitatEntity entitatEntity = entityComprovarHelper.comprovarEntitat(configHelper.getEntitatActualCodi(), false, false, false, true, false);
-    		
+
 			Long expedientId = expedientHelper.create(
 					entitatEntity.getId(),
 					resource.getMetaExpedient().getId(), //Not pot ser null
@@ -626,7 +626,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 					resource.getPrioritat(),
 					resource.getPrioritatMotiu(),
 					resource.isAsignarSeguidor()?SiNoEnumDto.SI:SiNoEnumDto.NO);
-			
+
 			boolean expCreatArxiuOk = expedientHelper.arxiuPropagarExpedientAmbInteressatsNewTransaction(expedientId);
 
 			// Carpetes per defecte del procediment: només si l'expedient s'ha propagat correctament a
@@ -644,7 +644,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 			resultat.setId(expedientId);
 			resultat.setNom(resource.getNom());
 			return resultat;
-			
+
     	} catch (Exception ex) {
     		excepcioLogHelper.addExcepcio("/expedient/create", ex);
     		throw ex;
@@ -675,7 +675,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
     		throw ex;
     	}
     }
-    
+
     /**
      * Cap acció pot modificar un expedient mentre s'hi executa un procés en segon pla (p.ex. el tancament llançat
      * per un altre usuari). La comprovació es fa aquí, abans de l'executor, perquè la majoria d'accions no passen per
@@ -895,7 +895,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 			}
 		}
     }
-    
+
     private class PermisContingutPerspectiveApplicator implements PerspectiveApplicator<ExpedientResourceEntity, ExpedientResource> {
         @Override
         public void applySingle(String code, ExpedientResourceEntity entity, ExpedientResource resource) throws PerspectiveApplicationException {
@@ -911,7 +911,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
     						false, //comprovarPermisDelete
     						false, //checkPerMassiuAdmin
     						true, //comprovarAgafatPerUsuariActual
-    						configHelper.getRolActual());    				
+    						configHelper.getRolActual());
     				boolean isExpedientPendentExecucioMassiva = expedientHelper.isExpedientPendentExecucioMassivaMourerTot(contingutEntity.getId());
     				resource.setPotModificarContingut(contingutEntity!=null && !isExpedientPendentExecucioMassiva);
     			}catch (Exception ex) {
@@ -935,7 +935,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
             resource.setProcesSegonPla(procesSegonPlaHelper.getEnCurs(ElementTipusEnumDto.EXPEDIENT, entity.getId()));
         }
     }
-    
+
     private class CountPerspectiveApplicator implements PerspectiveApplicator<ExpedientResourceEntity, ExpedientResource> {
         @Override
         public void applySingle(String code, ExpedientResourceEntity entity, ExpedientResource resource) throws PerspectiveApplicationException {
@@ -998,7 +998,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
             resource.setInteressats(interessats);
         }
     }
-    
+
     private class MetaExpedientPerspectiveApplicator implements PerspectiveApplicator<ExpedientResourceEntity, ExpedientResource> {
         @Override
         public void applySingle(String code, ExpedientResourceEntity entity, ExpedientResource resource) throws PerspectiveApplicationException {
@@ -1030,7 +1030,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
             }
         }
     }
-    
+
     private class RelacionatPerspectiveApplicator implements PerspectiveApplicator<ExpedientResourceEntity, ExpedientResource> {
         @Override
         public boolean applyMultiple(String code, List<ExpedientResourceEntity> entities, List<ExpedientResource> resources) throws PerspectiveApplicationException {
@@ -1067,7 +1067,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
             resource.setRelacionatsPer(relacionatsPer);
         }
     }
-    
+
     private class ArxiuExpedientPerspectiveApplicator implements PerspectiveApplicator<ExpedientResourceEntity, ExpedientResource> {
         @Override
         public void applySingle(String code, ExpedientResourceEntity entity, ExpedientResource resource) throws PerspectiveApplicationException {
@@ -1079,21 +1079,21 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
             resource.setArxiu(arxiu);
         }
     }
-    
+
     private class NotificacionsCaducadesPerspectiveApplicator implements PerspectiveApplicator<ExpedientResourceEntity, ExpedientResource> {
         @Override
         public void applySingle(String code, ExpedientResourceEntity entity, ExpedientResource resource) throws PerspectiveApplicationException {
             resource.setConteNotificacionsCaducades(expedientHelper.expedientTeNotificacionsCaducades(entity.getId()));
         }
     }
-    
+
     private class DocumentsNoMogutsPerspectiveApplicator implements PerspectiveApplicator<ExpedientResourceEntity, ExpedientResource> {
         @Override
         public void applySingle(String code, ExpedientResourceEntity entity, ExpedientResource resource) throws PerspectiveApplicationException {
             resource.setConteDocumentsDeAnotacionesNoMogutsASerieFinal(expedientHelper.expedientTeDocumentsDeAnotacionesNoMogutsASerieFinal(entity.getId()));
         }
     }
-    
+
     private class DocumentsObligatorisAlTancarPerspectiveApplicator implements PerspectiveApplicator<ExpedientResourceEntity, ExpedientResource> {
         @Override
         public void applySingle(String code, ExpedientResourceEntity entity, ExpedientResource resource) throws PerspectiveApplicationException {
@@ -1175,7 +1175,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
         @Override
         public void onChange(Serializable id, ExpedientResource.RelacionarAction previous, String fieldName, Object fieldValue, Map<String, AnswerRequiredException.AnswerValue> answers, String[] previousFieldNames, ExpedientResource.RelacionarAction target) {}
     }
-    
+
     private class AgafarActionExecutor implements ActionExecutor<ExpedientResourceEntity, MassiveAction, Serializable> {
 
         @Override
@@ -1264,7 +1264,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 		@Override
 		public void onChange(Serializable id, MassiveAction previous, String fieldName, Object fieldValue, Map<String, AnswerValue> answers, String[] previousFieldNames, MassiveAction target) {}
     }
-    
+
     private class FollowActionExecutor implements ActionExecutor<ExpedientResourceEntity, MassiveAction, Serializable> {
 
         @Override
@@ -1286,7 +1286,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
         @Override
         public void onChange(Serializable id, MassiveAction previous, String fieldName, Object fieldValue, Map<String, AnswerRequiredException.AnswerValue> answers, String[] previousFieldNames, MassiveAction target) {}
     }
-    
+
     private class UnFollowActionExecutor implements ActionExecutor<ExpedientResourceEntity, MassiveAction, Serializable> {
 
         @Override
@@ -1308,7 +1308,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
         @Override
         public void onChange(Serializable id, MassiveAction previous, String fieldName, Object fieldValue, Map<String, AnswerRequiredException.AnswerValue> answers, String[] previousFieldNames, MassiveAction target) {}
     }
-    
+
     private class ImportarDocumentsMassiu implements ActionExecutor<ExpedientResourceEntity, ExpedientResource.MassiveImportDocsAction, Serializable> {
 
         private Map<String, String> parseToMap(String input){
@@ -1325,16 +1325,16 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 
         @Override
         public List<FieldOption> getOptions(String fieldName, Map<String, String[]> requestParameterMap) {
-        	
+
             List<FieldOption> resultat = new ArrayList<>();
-            
+
             if (MassiveImportDocsAction.Fields.tipusDocument.equals(fieldName)) {
-                
+
                 MetaExpedientEntity metaExpedientEntity = metaExpedientRepository.findById(Long.parseLong(requestParameterMap.get(MassiveImportDocsAction.Fields.metaExpedientId)[0])).get();
-                
+
 //                String entitatActualCodi = configHelper.getEntitatActualCodi(); //Arribava null per la darrera fila
 //                EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(entitatActualCodi, false, false, false, true,false);
-                
+
                 EntitatEntity entitat = metaExpedientEntity.getEntitat();
                 List<MetaDocumentEntity>  metaDocsPermesos = metaDocumentHelper.findMetaDocumentsDisponiblesPerCreacio(
                         entitat,
@@ -1387,12 +1387,12 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 		public Serializable exec(String code, ExpedientResourceEntity entity, MassiveImportDocsAction params) throws ActionExecutionException {
 
 			try {
-			
+
 				if (params!=null && params.getDocuments()!=null && params.getDocuments().size()>0) {
-				
+
 					//1.- Guardar fitxers temporalment a disc: en un sol fitxer ZIP amb els objectes passats a fitxers JSON
 					String gestioDocumentalAdjuntId = expedientHelper.saveImportacioMassivaDocsTemporal(params.getDocuments());
-					
+
 					//2.- Programar la acció massiva per els expedient seleccionats.
 					List<ExecucioMassivaContingutDto> elementsMassiva = execucioMassivaHelper.getMassivaContingutFromIds(params.getIds());
 					ExecucioMassivaDto execMassDto = new ExecucioMassivaDto(
@@ -1401,7 +1401,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 							null,
 							configHelper.getRolActual());
 					execMassDto.setDocumentNom(gestioDocumentalAdjuntId);
-					
+
 		        	String entitatActual = configHelper.getEntitatActualCodi();
 		        	EntitatEntity entitatEntity = entityComprovarHelper.comprovarEntitat(entitatActual, false, false, false, true, false);
 					execucioMassivaHelper.saveExecucioMassiva(entitatEntity, execMassDto, elementsMassiva, ElementTipusEnumDto.EXPEDIENT);
@@ -1411,9 +1411,9 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 				throw new ActionExecutionException(getResourceClass(), entity.getId(), code, messageHelper.getMessage("message.common.action.error")+": "+e.getMessage());
 			}
 			return objectMappingHelper.newInstanceMap(entity, ExpedientResource.class);
-		}    	
+		}
     }
-    
+
     private class ReobrirActionExecutor implements ActionExecutor<ExpedientResourceEntity, MassiveAction, Serializable> {
 
 		@Override
@@ -1438,7 +1438,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 			}
 		}
     }
-    
+
     private class DeleteActionExecutor implements ActionExecutor<ExpedientResourceEntity, MassiveAction, Serializable> {
 
         @Override
@@ -1468,15 +1468,15 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
         @Override
         public void onChange(Serializable id, MassiveAction previous, String fieldName, Object fieldValue, Map<String, AnswerRequiredException.AnswerValue> answers, String[] previousFieldNames, MassiveAction target) {}
     }
-    
+
     private class TancarActionExecutor implements ActionExecutor<ExpedientResourceEntity, ExpedientResource.TancarExpedientFormAction, Serializable> {
-		
+
     	@Override
 		public void onChange(Serializable id, TancarExpedientFormAction previous, String fieldName, Object fieldValue, Map<String, AnswerValue> answers, String[] previousFieldNames, TancarExpedientFormAction target) {}
-		
+
 		@Override
 		public Serializable exec(String code, ExpedientResourceEntity entity, TancarExpedientFormAction params) throws ActionExecutionException {
-			
+
 			try {
 				EntitatEntity entitatEntity = entityComprovarHelper.comprovarEntitat(configHelper.getEntitatActualCodi(), false, false, false, true, false);
 				if (!params.isMassivo()) {
@@ -1506,13 +1506,13 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 							documentsPerExpedient.put(dre.getExpedient().getId(), documentsExpActual);
 						}
 					}
-					
+
 					if (!documentsPerExpedient.isEmpty()) {
 						//Els continguts de l'execució massiva son els expedients.
 						//Els documents seleccionats per fimar en servidor, els passam com a CSV.
 						List<ExecucioMassivaContingutDto> elementsMassiva = new ArrayList<ExecucioMassivaContingutDto>();
 						for (Map.Entry<Long, List<Long>> entry : documentsPerExpedient.entrySet()) {
-						    
+
 							ExecucioMassivaContingutDto execMass = new ExecucioMassivaContingutDto(
 									new Date(),
 									null,
@@ -1520,10 +1520,10 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 									ExecucioMassivaEstatDto.ESTAT_PENDENT);
 							execMass.setElementTipus(ElementTipusEnumDto.EXPEDIENT);
 							execMass.setError(Utils.getIdsSeparatsComa(entry.getValue()));
-							
+
 							elementsMassiva.add(execMass);
 						}
-						
+
 		    			ExecucioMassivaDto execMassDto = new ExecucioMassivaDto(ExecucioMassivaTipusDto.TANCAMENT, new Date(), null, configHelper.getRolActual());
 		    			execMassDto.setMotiu(params.getMotiu());
 						execucioMassivaHelper.saveExecucioMassiva(entitatEntity, execMassDto, elementsMassiva, ElementTipusEnumDto.EXPEDIENT);
@@ -1555,7 +1555,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 			}
 		}
     }
-    
+
     private class CanviPrioritatActionExecutor implements ActionExecutor<ExpedientResourceEntity, ExpedientResource.CanviPrioritatExpedientFormAction, Serializable> {
 
 		@Override
@@ -1564,7 +1564,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 		@Override
 		public Serializable exec(String code, ExpedientResourceEntity entity, CanviPrioritatExpedientFormAction params) throws ActionExecutionException {
 			try {
-				
+
 				if (!PrioritatEnumDto.B_NORMAL.equals(params.getPrioritat()) && !Utils.hasValue(params.getPrioritatMotiu())) {
 					throw new Exception("Motiu obligatori.");
 				}
@@ -1576,7 +1576,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 						expedientHelper.updatePrioritat(ee, params.getPrioritat(), params.getPrioritatMotiu());
 					}
 				}
-				
+
 				if (params.isMassivo()) {
 					int numElem = params!=null && params.getIds()!=null?params.getIds().size():0;
 					return "{\"num\": \""+numElem+"\"}";
@@ -1593,7 +1593,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 			}
 		}
     }
-    
+
     private class CanviEstatActionExecutor implements ActionExecutor<ExpedientResourceEntity, ExpedientResource.CanviEstatExpedientFormAction, Serializable> {
 
 		@Override
@@ -1627,7 +1627,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 			}
 		}
     }
-    
+
     private class ImportarActionExecutor implements ActionExecutor<ExpedientResourceEntity, ExpedientResource.ImportarExpedientFormAction, Serializable> {
 
 		@Override
@@ -1644,7 +1644,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 			} catch (Exception e) {
 				excepcioLogHelper.addExcepcio("/expedient/"+entity.getId()+"/TancarActionExecutor", e);
 				throw new ActionExecutionException(getResourceClass(), entity.getId(), code, messageHelper.getMessage("expedient.importar.reject", new Object[]{e.getMessage()}));
-			}	
+			}
 		}
     }
 
@@ -1670,16 +1670,16 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 			parametres.add(params);
 			return parametres;
 		}
-		
+
     	@Override
 		public DownloadableFile generateFile(String code, List<?> data, ReportFileType fileType, OutputStream out) {
-    		
+
     		Long expedientId = data.get(0)!=null?(Long)data.get(0):null;
-    		
-    		try {		
-	    		
+
+    		try {
+
 	    		MassiveAction params = (MassiveAction)data.get(1);
-	    		
+
 	    		entityComprovarHelper.comprovarEntitat(configHelper.getEntitatActualCodi(), false, false, false, true, false);
 
 	        	ExpedientEntity expedientEntity = entityComprovarHelper.comprovarExpedient(
@@ -1690,7 +1690,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 	        			false,
 	        			false,
 	        			configHelper.getRolActual());
-	    		
+
 	        	//Aprofitam la mateixa funció que la de exportar documents de expedient a ZIP, pero modificada per nomes exportar els IDs seleccionats.
 	    		return getZipFileDocumentsExpedient(expedientEntity, FileNameOption.ORIGINAL, false, true, params.getIds());
 
@@ -1700,7 +1700,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 			}
     	}
     }
-    
+
     private class ImportarDocumentsZipArxiuActionExecutor implements ActionExecutor<ExpedientResourceEntity, ExpedientResource.ImportarDocumentsZipForm, Serializable> {
 
 		@Override
@@ -1710,17 +1710,17 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 					ZipDocumentExtractor extractor = new ZipDocumentExtractor();
 					File tempFile = null;
 					try {
-						
+
 		                FileReference fileRef = (FileReference) fieldValue;
 
 		                // Crear archivo temporal
 		                tempFile = File.createTempFile("upload_", ".zip");
-		                
+
 		                // Escribir el contenido al archivo temporal
 		                try (FileOutputStream fos = new FileOutputStream(tempFile)) {
 		                    fos.write(fileRef.getContent());
 		                }
-						
+
 						List<ImportacioZipDocument> documents = extractor.extractDocuments(tempFile);
 						Collections.sort(documents);
 						target.setDocumentsZip(documents);
@@ -1741,7 +1741,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 		@Override
 		public Serializable exec(String code, ExpedientResourceEntity entity, ImportarDocumentsZipForm params) throws ActionExecutionException {
 		    try {
-		        
+
 		        if (params.getDocumentsZip()!=null && params.getDocumentsZip().size()>0) {
 
 			        EntitatEntity entitatEntity = entityComprovarHelper.comprovarEntitat(configHelper.getEntitatActualCodi(), false, false, false, true, false);
@@ -1754,14 +1754,14 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 			        entitatActual.setCodi(entitatEntity.getCodi());
 			        entitatActual.setId(entitatEntity.getId());
 			        entitatActual.setNom(entitatEntity.getNom());
-			        
+
 		        	zipImportacioHelper.processarZipReact(
 		        			entitatActual,
 		        			params.getDocumentsZip(),
 		        			pare.getId(),
 		        			aplicacioService.getUsuariActual(),
 		        			configHelper.getRolActual());
-		        	
+
 			        return objectMappingHelper.newInstanceMap(entity, ExpedientResource.class);
 		        } else {
 		        	throw new ActionExecutionException(getResourceClass(), entity.getId(), code, "No s'han seleccionat documents per importar.");
@@ -1770,10 +1770,10 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 		        excepcioLogHelper.addExcepcio("/expedient/" + entity.getId() + "/ImportarDocumentsZipArxiuActionExecutor", ex);
 		        String message = messageHelper.getMessage("message.common.action.error") + ": " + ex.getMessage();
 		        throw new ActionExecutionException(getResourceClass(), entity.getId(), code, message);
-		    }			
+		    }
 		}
     }
-    
+
     private class GetProgresZipActionExecutor implements ActionExecutor<ExpedientResourceEntity, Long, ProgresProcessamentZipDto> {
 
         @Override
@@ -1786,25 +1786,25 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 		@Override
 		public void onChange(Serializable id, Long previous, String fieldName, Object fieldValue,
 				Map<String, AnswerValue> answers, String[] previousFieldNames, Long target) {}
-		
+
     }
-    
+
     private class CancelarImportZipActionExecutor implements ActionExecutor<ExpedientResourceEntity, Long, Serializable> {
 
         @Override
         public Serializable exec(String code, ExpedientResourceEntity entity, Long id)
                 throws ActionExecutionException {
-        	zipImportacioHelper.cancelarProcessamentZip(entity.getId());  
-  
+        	zipImportacioHelper.cancelarProcessamentZip(entity.getId());
+
         	return objectMappingHelper.newInstanceMap(entity, ExpedientResource.class);
         }
 
 		@Override
 		public void onChange(Serializable id, Long previous, String fieldName, Object fieldValue,
 				Map<String, AnswerValue> answers, String[] previousFieldNames, Long target) {}
-		
+
     }
-    
+
     private class ImportarDocumentsArxiuActionExecutor implements ActionExecutor<ExpedientResourceEntity, ExpedientResource.ImportarDocumentsForm, Serializable> {
 
 		@Override
@@ -1817,9 +1817,9 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 				EntitatEntity entitatEntity = entityComprovarHelper.comprovarEntitat(configHelper.getEntitatActualCodi(), false, false, false, true, false);
 				Long expedientId = entity.getId();
 				Long destiId = expedientId;
-				
+
 				contingutImportacioHelper.inicialitzarProgres(expedientId);
-				
+
 				if (params.getCarpeta()==null) {
 					if (Utils.hasValue(params.getNovaCarpetaNom())) {
 						destiId = carpetaHelper.create(
@@ -1829,20 +1829,20 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 								false,
 								null,
 								false,
-								null, 
-								false, 
-								null, 
+								null,
+								false,
+								null,
 								true).getId();
 					}
 				} else {
 					destiId = params.getCarpeta().getId();
 				}
-				
+
 		        UsuariDto usuariActual = aplicacioService.getUsuariActual();
 		        EntitatDto entitatActual = new EntitatDto();
 		        entitatActual.setCodi(entitatEntity.getCodi());
 		        entitatActual.setId(entitatEntity.getId());
-					
+
 				ImportacioRegistreParamsDto importacioDto = new ImportacioRegistreParamsDto();
 				importacioDto.setInteressats(params.getInteressats());
 				importacioDto.setTipusImportacio(params.getTipusImportacio());
@@ -1851,14 +1851,14 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 				importacioDto.setDataPresentacioFormatted(params.getDataPresentacio());
 				importacioDto.setTipusRegistre(TipusRegistreEnumDto.ENTRADA);
 				importacioDto.setDestiId(String.valueOf(destiId));
-				
+
 				contingutImportacioHelper.processarRegistreAsync(
 						usuariActual,
-						entitatActual, 
+						entitatActual,
 						rolActual,
-						expedientId, 
+						expedientId,
 						importacioDto);
-				
+
 				return objectMappingHelper.newInstanceMap(entity, ExpedientResource.class);
 			} catch (Exception ex) {
 				excepcioLogHelper.addExcepcio("/expedient/"+entity.getId()+"ImportarDocumentsArxiuActionExecutor", ex);
@@ -1867,7 +1867,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 			}
 		}
     }
-    
+
     private class ImportarInteressatsRegistreActionExecutor implements ActionExecutor<ExpedientResourceEntity, ExpedientResource.ImportarInteressatsForm, Serializable> {
 
 		@Override
@@ -1878,46 +1878,46 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 			EntitatEntity entitatEntity = entityComprovarHelper.comprovarEntitat(configHelper.getEntitatActualCodi(), false, false, false, true, false);
 			RespostaConsultaRegistre resposta = pluginHelper.obtenerAsientoRegistral(
 					entitatEntity.getUnitatArrel(),
-					params.getNumeroRegistre(), 
-					1L, 
+					params.getNumeroRegistre(),
+					1L,
 					false);
-			
+
 			return resposta;
 		}
     }
-    
+
     private class GetProgresImportacioActionExecutor implements ActionExecutor<ExpedientResourceEntity, Long, ProgresImportacioSgdDto> {
 
         @Override
         public ProgresImportacioSgdDto exec(String code, ExpedientResourceEntity entity, Long id)
                 throws ActionExecutionException {
         	ProgresImportacioSgdDto progres = contingutImportacioHelper.obtenirProgresActual(entity.getId());
-        
+
         	return progres;
         }
 
 		@Override
 		public void onChange(Serializable id, Long previous, String fieldName, Object fieldValue,
 				Map<String, AnswerValue> answers, String[] previousFieldNames, Long target) {}
-		
+
     }
-    
+
     private class CancelarImportSgdActionExecutor implements ActionExecutor<ExpedientResourceEntity, Long, Serializable> {
 
         @Override
         public Serializable exec(String code, ExpedientResourceEntity entity, Long id)
                 throws ActionExecutionException {
-        	contingutImportacioHelper.cancelarProcessament(entity.getId());  
-  
+        	contingutImportacioHelper.cancelarProcessament(entity.getId());
+
         	return objectMappingHelper.newInstanceMap(entity, ExpedientResource.class);
         }
 
 		@Override
 		public void onChange(Serializable id, Long previous, String fieldName, Object fieldValue,
 				Map<String, AnswerValue> answers, String[] previousFieldNames, Long target) {}
-		
+
     }
-    
+
 //    private class ImportarInteressatsArxiuActionExecutor implements ActionExecutor<ExpedientResourceEntity, ExpedientResource.ImportarInteressatsForm, Serializable> {
 //
 //		@Override
@@ -1940,7 +1940,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 				String rolActual = configHelper.getRolActual();
             	String entitatActual = configHelper.getEntitatActualCodi();
 				EntitatEntity entitatEntity = entityComprovarHelper.comprovarEntitat(entitatActual, false, false, false, true, false);
-				expedientHelper.moureEntreExpedients(entitatEntity.getId(),	entity.getId(), params.getExpedientDesti().getId(), rolActual);			
+				expedientHelper.moureEntreExpedients(entitatEntity.getId(),	entity.getId(), params.getExpedientDesti().getId(), rolActual);
 				return objectMappingHelper.newInstanceMap(entity, ExpedientResource.class);
 			} catch (Exception e) {
 				excepcioLogHelper.addExcepcio("/expedient/MoureTotActionExecutor", e);
@@ -1988,7 +1988,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 				List<CodiValorDto> resultat = new ArrayList<>();
 				String entitatActual = configHelper.getEntitatActualCodi();
 				EntitatEntity entitatEntity = entityComprovarHelper.comprovarEntitat(entitatActual, false, false, false, true, false);
-	        	
+
 				if (params.isMassivo()) {
 					List<ExecucioMassivaContingutDto> elementsMassiva = execucioMassivaHelper.getMassivaContingutFromIds(params.getIds());
 					ExecucioMassivaDto execMassDto = new ExecucioMassivaDto(
@@ -1996,17 +1996,17 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 							new Date(),
 							null,
 							configHelper.getRolActual());
-					execucioMassivaHelper.saveExecucioMassiva(entitatEntity, execMassDto, elementsMassiva, ElementTipusEnumDto.EXPEDIENT);	
+					execucioMassivaHelper.saveExecucioMassiva(entitatEntity, execMassDto, elementsMassiva, ElementTipusEnumDto.EXPEDIENT);
 	        	} else {
-	        		
+
 	        		Exception errorGuardant = expedientHelper.guardarExpedientArxiu(params.getIds().get(0));
-	        		
+
 					if (errorGuardant!=null) {
 						String message = messageHelper.getMessage("message.common.action.error")+": "+errorGuardant.getMessage();
 						throw new ActionExecutionException(getResourceClass(), params.getIds().get(0), code, message);
 					}
 	        	}
-				
+
 	        	return (Serializable)resultat;
 			} catch (Exception e) {
 				excepcioLogHelper.addExcepcio(
@@ -2018,9 +2018,9 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 				throw new ActionExecutionException(getResourceClass(), entity==null?null:entity.getId(), code, message);
 			}
 		}
-    	
+
     }
-    
+
     private class SincronitzarArxiuActionExecutor implements ActionExecutor<ExpedientResourceEntity, MassiveAction, Serializable> {
 
 		@Override
@@ -2032,13 +2032,13 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 				List<CodiValorDto> resultat = new ArrayList<>();
 				String entitatActual = configHelper.getEntitatActualCodi();
 				EntitatEntity entitatEntity = entityComprovarHelper.comprovarEntitat(entitatActual, false, false, false, true, false);
-	        	
+
 				if (params.isMassivo()) {
-					//TODO: No hi ha accio massiva per sincronitzar un expedient a arxiu. Veurer GuardarArxiuActionExecutor       		
+					//TODO: No hi ha accio massiva per sincronitzar un expedient a arxiu. Veurer GuardarArxiuActionExecutor
 	        	} else {
 	        		resultat = contingutHelper.sincronitzarEstatArxiu(entitatEntity.getId(), params.getIds().get(0));
 	        	}
-				
+
 	        	return (Serializable)resultat;
 
 			} catch (Exception e) {
@@ -2052,7 +2052,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 			}
 		}
     }
-    
+
     private class ExportZipGenerator implements ReportGenerator<ExpedientResourceEntity, ExpedientResource.ExportarDocumentMassiu, Serializable> {
 
     	@Override
@@ -2080,7 +2080,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 		        			false,
 		        			false,
 		        			configHelper.getRolActual());
-		        	
+
 		        	return getZipFileDocumentsExpedient(
 		        			expedientEntity,
 		        			params.getNomFitxer(),
@@ -2093,10 +2093,10 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 					throw new ReportGenerationException(getResourceClass(), expedientId, code, messageHelper.getMessage("expedient.export.zip.reject", new Object[]{e.getMessage()}));
 				}
             }
-            
+
             return resultat;
 		}
-    	
+
 		@Override
 		public List<Serializable> generateData(String code, ExpedientResourceEntity entity, ExpedientResource.ExportarDocumentMassiu params)
 				throws ReportGenerationException {
@@ -2108,7 +2108,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 		@Override
 		public void onChange(Serializable id, ExportarDocumentMassiu previous, String fieldName, Object fieldValue, Map<String, AnswerValue> answers, String[] previousFieldNames, ExportarDocumentMassiu target) {}
     }
-    
+
 	private DownloadableFile getZipFileDocumentsExpedient(
 			ExpedientEntity expedientEntity,
 			FileNameOption nomFitxer,
@@ -2118,26 +2118,26 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
     	double actualMbFitxer = 0;
     	List<DocumentDto> docsZip = execucioMassivaHelper.getDocumentsForExportacioZip(
     			expedientEntity, nomFitxer, versioImprimible, carpetes, actualMbFitxer, idsInclosos);
-	
+
 		ByteArrayOutputStream baos = execucioMassivaHelper.getZipFromDocuments(docsZip);
     	return new DownloadableFile(
         		"documentsExpedient_" + expedientEntity.getNumero() + "_" + Calendar.getInstance().getTimeInMillis() + ".zip",
         		"application/zip",
         		baos.toByteArray());
 	}
-    
+
     private class ExportGenericGenerator implements ReportGenerator<ExpedientResourceEntity, ExportGenericForm, Serializable> {
 
     	@Override
     	public DownloadableFile generateFile(String code, List<?> data, ReportFileType fileType, OutputStream out) {
 
     		ExportGenericForm params = (ExportGenericForm)data.get(1);
-    		
-    		try {	
-	    		
+
+    		try {
+
 	    		EntitatEntity entitatEntity = entityComprovarHelper.comprovarEntitat(configHelper.getEntitatActualCodi(), false, false, false, true, false);
 	    		DownloadableFile resultat = new DownloadableFile("BACKGROUND", "application/pdf", null);
-	    		
+
 	            if (params.isMassivo()) {
                     resultat = new DownloadableFile("BACKGROUND", "application/"+fileType, null);
                     List<ExecucioMassivaContingutDto> elementsMassiva = execucioMassivaHelper.getMassivaContingutFromIds(params.getIds());
@@ -2151,7 +2151,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 	            }
 
 	            return resultat;
-	            
+
 			} catch (Exception e) {
 				excepcioLogHelper.addExcepcio(
 						"/expedient/ExportGenericGenerator", e,
@@ -2164,7 +2164,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 						messageHelper.getMessage("expedient.export.generic.reject", new Object[]{e.getMessage()}));
 			}
     	}
-    	
+
 		@Override
 		public List<Serializable> generateData(String code, ExpedientResourceEntity entity, ExportGenericForm params) throws ReportGenerationException {
 			List<Serializable> parametres = new ArrayList<Serializable>();
@@ -2176,7 +2176,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 		@Override
 		public void onChange(Serializable id, ExportGenericForm previous, String fieldName, Object fieldValue,
 				Map<String, AnswerValue> answers, String[] previousFieldNames, ExportGenericForm target) {
-						
+
 		}
     }
 
@@ -2187,12 +2187,12 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 
     		DownloadableFile resultat = null;
     		Long expedientId = data.get(0)!=null?(Long)data.get(0):null;
-    		
-    		try {	    		
-	    		
+
+    		try {
+
 	    		MassiveAction params = (MassiveAction)data.get(1);
 	    		EntitatEntity entitatEntity = entityComprovarHelper.comprovarEntitat(configHelper.getEntitatActualCodi(), false, false, false, true, false);
-	    		
+
 	            if (params.isMassivo()) {
 					throw new ReportGenerationException(getResourceClass(), expedientId, code, "expedient.export.pdfeni.massive.reject");
 	            } else {
@@ -2214,7 +2214,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 
             return resultat;
 		}
-    	
+
 		@Override
 		public List<Serializable> generateData(String code, ExpedientResourceEntity entity, MassiveAction params)
 				throws ReportGenerationException {
@@ -2246,11 +2246,11 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 				throw new ReportGenerationException(getResourceClass(), 0, code, "expedient.export.plantillaExcelInteressats.reject");
 			}
 		}
-		
+
 		@Override
 		public List<Serializable> generateData(String code, ExpedientResourceEntity entity, Serializable params) throws ReportGenerationException {
 			return null;
-		} 	
+		}
     }
 
     private class PlantillaExcelInteressatsReportGenerator implements ReportGenerator<ExpedientResourceEntity, Serializable, Serializable> {
@@ -2271,7 +2271,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 				throw new ReportGenerationException(getResourceClass(), 0, code, "expedient.export.plantillaExcelInteressats.reject");
 			}
 		}
-		
+
 		@Override
 		public List<Serializable> generateData(String code, ExpedientResourceEntity entity, Serializable params) throws ReportGenerationException {
 			return null;
@@ -2291,12 +2291,12 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
                 ExpedientResource target) {
 
             if (fieldValue != null) {
-            	
+
                 ResourceReference<MetaExpedientResource, Long> reference = (ResourceReference<MetaExpedientResource, Long>) fieldValue;
                 Optional<MetaExpedientResourceEntity> metaExpedientResourceOptional = metaExpedientResourceRepository.findById(reference.getId());
-                
+
                 metaExpedientResourceOptional.ifPresent((metaExpedientResourceEntity) -> {
-                    
+
                 	MetaExpedientResource metaExpedientResource = objectMappingHelper.newInstanceMap(metaExpedientResourceEntity, MetaExpedientResource.class);
                     if (metaExpedientResource.isGestioAmbGrupsActiva()) {
                     	target.setGestioAmbGrupsActiva(true);
@@ -2304,7 +2304,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
                     	target.setGestioAmbGrupsActiva(false);
                     	target.setGrup(null);
                     }
-                    
+
                     //Calcular la sequència
                     if (previous.getAny() != null) {
                         Optional<Long> sequencia = metaExpedientSequenciaResourceRepository
@@ -2315,7 +2315,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
                                 () -> target.setSequencia(1L)
                         );
                     }
-                    
+
                     if (metaExpedientResource.getOrganGestor() != null) {
                         target.setOrganGestor(metaExpedientResource.getOrganGestor());
                         target.setDisableOrganGestor(true);
@@ -2334,13 +2334,13 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
         }
     }
     private class AnyOnchangeLogicProcessor implements OnChangeLogicProcessor<ExpedientResource> {
-    	
+
     	private boolean isSameValue(Integer año, Object fieldValue) {
     	    if (año == null && fieldValue == null) return true;
     	    if (año == null || fieldValue == null) return false;
     	    return año.toString().equals(fieldValue.toString());
     	}
-    	
+
         @Override
         public void onChange(
 		        Serializable id,
@@ -2354,7 +2354,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
         	if (id!=null && isSameValue(previous.getAny(), fieldValue)) {
         		return; //Estam modificant un expedient, l'any no ha canviat
         	}
-        	
+
             if (fieldValue!=null && previous.getMetaExpedient() != null) {
                 Optional<MetaExpedientResourceEntity> metaExpedientResourceOptional =
                         metaExpedientResourceRepository.findById(previous.getMetaExpedient().getId());
@@ -2377,7 +2377,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
             }
         }
     }
-    
+
     private class FilterOnchangeLogicProcessor implements FilterProcessor<ExpedientFilterForm> {
 
         @Override

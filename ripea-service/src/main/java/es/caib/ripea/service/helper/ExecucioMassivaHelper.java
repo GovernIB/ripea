@@ -28,6 +28,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.persistence.entity.ContingutEntity;
 import es.caib.ripea.persistence.entity.DocumentEntity;
 import es.caib.ripea.persistence.entity.DocumentNotificacioEntity;
@@ -629,7 +630,7 @@ public class ExecucioMassivaHelper {
 
 				List<String> rolsUsuariActual = pluginHelper.rolsUsuariFindAmbCodi(user);
 				if (rolsUsuariActual.isEmpty())
-					rolsUsuariActual.add("tothom");
+					rolsUsuariActual.add(BaseConfig.ROLE_USER);
 
 				List<SimpleGrantedAuthority> authorities = new ArrayList<SimpleGrantedAuthority>();
 				for (String rol : rolsUsuariActual) {
@@ -895,7 +896,7 @@ public class ExecucioMassivaHelper {
 			exc = expedientHelper.retryCreateDocFromAnnex(
 					emc.getElementId(),
 					emc.getExecucioMassiva().getIdentificadorAuxiliar(),
-					"IPA_ADMIN");
+					BaseConfig.ROLE_ADMIN);
 		} catch (Exception ex) {
 			logger.error("CONTINGUT MASSIU:" + emc.getId() + ". No s'ha pogut crear el document a partir del annex", ex);
 			exc = ex;

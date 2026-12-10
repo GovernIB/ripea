@@ -1,5 +1,6 @@
 package es.caib.ripea.ejb;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.List;
 
 import javax.annotation.security.RolesAllowed;
@@ -28,7 +29,7 @@ public class MetaDocumentServiceEjb extends AbstractServiceEjb<MetaDocumentServi
 	}
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_ORGAN_ADMIN", "IPA_DISSENY", "IPA_REVISIO"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_ORGAN_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_REVISIO})
 	public MetaDocumentDto create(
 			Long entitatId,
 			Long metaExpedientId,
@@ -44,9 +45,9 @@ public class MetaDocumentServiceEjb extends AbstractServiceEjb<MetaDocumentServi
 				plantillaContentType,
 				plantillaContingut, rolActual, organId);
 	}
-	
+
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_ORGAN_ADMIN", "IPA_DISSENY", "IPA_REVISIO"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_ORGAN_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_REVISIO})
 	public MetaDocumentDto update(Long entitatId, MetaDocumentDto metaDocument, String plantillaNom,
 			String plantillaContentType, byte[] plantillaContingut) throws NotFoundException {
 		return delegateService.update(
@@ -56,9 +57,9 @@ public class MetaDocumentServiceEjb extends AbstractServiceEjb<MetaDocumentServi
 				plantillaContentType,
 				plantillaContingut);
 	}
-	
+
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_ORGAN_ADMIN", "IPA_DISSENY", "IPA_REVISIO"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_ORGAN_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_REVISIO})
 	public MetaDocumentDto updateActiu(
 			Long entitatId,
 			Long metaExpedientId,
@@ -72,7 +73,7 @@ public class MetaDocumentServiceEjb extends AbstractServiceEjb<MetaDocumentServi
 	}
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_ORGAN_ADMIN", "IPA_DISSENY", "IPA_REVISIO"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_ORGAN_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_REVISIO})
 	public MetaDocumentDto delete(
 			Long entitatId,
 			Long metaExpedientId,
@@ -142,11 +143,11 @@ public class MetaDocumentServiceEjb extends AbstractServiceEjb<MetaDocumentServi
 	@RolesAllowed("**")
 	public List<MetaDocumentDto> findActiusPerCreacio(
 			Long entitatId,
-			Long contenidorId, 
+			Long contenidorId,
 			Long metaExpedientId, boolean findAllMarkDisponiblesPerCreacio) {
 		return delegateService.findActiusPerCreacio(
 				entitatId,
-				contenidorId, 
+				contenidorId,
 				metaExpedientId, findAllMarkDisponiblesPerCreacio);
 	}
 
@@ -176,8 +177,8 @@ public class MetaDocumentServiceEjb extends AbstractServiceEjb<MetaDocumentServi
 	@RolesAllowed("**")
 	public MetaDocumentDto getDadesNti(Long entitatId, Long contingutId, Long id) throws NotFoundException {
 		return delegateService.getDadesNti(
-				entitatId, 
-				contingutId, 
+				entitatId,
+				contingutId,
 				id);
 	}
 
@@ -240,7 +241,7 @@ public class MetaDocumentServiceEjb extends AbstractServiceEjb<MetaDocumentServi
 				entitatId,
 				metaDocumentId,
 				posicio);
-		
+
 	}
 
 	@Override

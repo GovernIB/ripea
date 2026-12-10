@@ -10,6 +10,7 @@ import javax.annotation.PostConstruct;
 
 import com.turkraft.springfilter.FilterBuilder;
 import com.turkraft.springfilter.parser.Filter;
+import es.caib.ripea.service.helper.RolHelper;
 import es.caib.ripea.persistence.base.entity.BaseAuditableEntity;
 import es.caib.ripea.service.helper.ConfigHelper;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -36,7 +37,7 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @RequiredArgsConstructor
 public class ExecucioMassivaResourceServiceImpl extends BaseMutableResourceService<ExecucioMassivaResource, Long, ExecucioMassivaResourceEntity> implements ExecucioMassivaResourceService {
-    
+
 	private final ExecucioMassivaHelper execucioMassivaHelper;
 	private final ConfigHelper configHelper;
 	private final UsuariResourceRepository usuariResourceRepository;
@@ -68,7 +69,7 @@ public class ExecucioMassivaResourceServiceImpl extends BaseMutableResourceServi
     protected String additionalSpringFilter(String currentSpringFilter, String[] namedQueries) {
         String rolActual = configHelper.getRolActual();
 
-        if (!"IPA_ADMIN".equals(rolActual)){
+        if (RolHelper.isNotAdmin(rolActual)){
             Filter baseSpringFilter = (currentSpringFilter != null && !currentSpringFilter.isEmpty())? Filter.parse(currentSpringFilter):null;
             return FilterBuilder.and(
                     baseSpringFilter,
@@ -85,7 +86,7 @@ public class ExecucioMassivaResourceServiceImpl extends BaseMutableResourceServi
             return new DownloadableFile(fitxerDto.getNom(),fitxerDto.getContentType(),fitxerDto.getContingut());
         }
     }
-    
+
 	@Override
     protected void afterConversion(ExecucioMassivaResourceEntity entity, ExecucioMassivaResource resource) {
         List<ExecucioMassivaContingutResourceEntity> continguts = entity.getContinguts();

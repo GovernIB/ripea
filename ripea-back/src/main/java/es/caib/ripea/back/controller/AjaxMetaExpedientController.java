@@ -1,5 +1,6 @@
 package es.caib.ripea.back.controller;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -21,7 +22,7 @@ import es.caib.ripea.service.intf.service.MetaExpedientService;
 
 /**
  * Controlador per a les consultes ajax dels metaexpedients.
- * 
+ *
  * @author Limit Tecnologies <limit@limit.es>
  */
 @Controller
@@ -42,8 +43,8 @@ public class AjaxMetaExpedientController extends BaseUserOAdminOOrganController 
 			String message = "Error al actualitzar el nom dels fluxos: "+e.getMessage();
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(message);
 		}
-	}	
-	
+	}
+
 	@RequestMapping(value = "/metaexpedients/{text}/{organId}", method = RequestMethod.GET)
 	@ResponseBody
 	public List<MetaExpedientDto> get(
@@ -51,18 +52,18 @@ public class AjaxMetaExpedientController extends BaseUserOAdminOOrganController 
 			@PathVariable String text,
 			@PathVariable Long organId,
 			Model model) {
-		
+
 		EntitatDto entitat = getEntitatActualComprovantPermisos(request);
 		List<MetaExpedientDto> metaExpedientsPermisLectura;
 
 		metaExpedientsPermisLectura = metaExpedientService.findActiusAmbOrganGestorPermisLectura(
 				entitat.getId(),
-				organId, 
+				organId,
 				text);
-		
+
 		return metaExpedientsPermisLectura;
 	}
-	
+
 	@RequestMapping(value = "/metaexpedients/{text}", method = RequestMethod.GET)
 	@ResponseBody
 	public List<MetaExpedientDto> get(
@@ -72,14 +73,14 @@ public class AjaxMetaExpedientController extends BaseUserOAdminOOrganController 
 		EntitatDto entitat = getEntitatActualComprovantPermisos(request);
 		List<MetaExpedientDto> metaExpedientsPermisLectura;
 		metaExpedientsPermisLectura = metaExpedientService.findActius(
-				entitat.getId(), 
-				text, 
-				RolHelper.getRolActual(request), 
-				false, 
+				entitat.getId(),
+				text,
+				RolHelper.getRolActual(request),
+				false,
 				null);
 		return metaExpedientsPermisLectura;
 	}
-	
+
 	@RequestMapping(value = "/metaexpedients/estadistiques/{text}", method = RequestMethod.GET)
 	@ResponseBody
 	public List<MetaExpedientDto> getMetaExpedientsAmbPermis(
@@ -89,23 +90,23 @@ public class AjaxMetaExpedientController extends BaseUserOAdminOOrganController 
 		String rolActual = RolHelper.getRolActual(request);
 		EntitatDto entitat = getEntitatActualComprovantPermisos(request);
 		List<MetaExpedientDto> metaExpedientsPermisLectura;
-		if ("tothom".equals(rolActual)) {
+		if (BaseConfig.ROLE_USER.equals(rolActual)) {
 			metaExpedientsPermisLectura = metaExpedientService.findActiusAmbEntitatPerConsultaEstadistiques(
-					entitat.getId(), 
-					text, 
+					entitat.getId(),
+					text,
 					rolActual);
 		} else {
 			metaExpedientsPermisLectura = metaExpedientService.findActius(
-					entitat.getId(), 
-					text, 
-					rolActual, 
-					false, 
+					entitat.getId(),
+					text,
+					rolActual,
+					false,
 					null);
 		}
 		return metaExpedientsPermisLectura;
 	}
-	
-	
+
+
 	@RequestMapping(value = "/metaexpedient/item/{id}", method = RequestMethod.GET)
 	@ResponseBody
 	public MetaExpedientDto getItem(

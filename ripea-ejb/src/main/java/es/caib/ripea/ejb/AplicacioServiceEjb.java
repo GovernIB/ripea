@@ -1,5 +1,6 @@
 package es.caib.ripea.ejb;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.List;
 import java.util.Properties;
 
@@ -39,7 +40,7 @@ public class AplicacioServiceEjb extends AbstractServiceEjb<AplicacioService> im
 	public void actualitzarEntitatThreadLocal(EntitatDto entitat) {
 		delegateService.actualitzarEntitatThreadLocal(entitat);
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public void actualitzarRolThreadLocal(String rol) {
@@ -57,7 +58,7 @@ public class AplicacioServiceEjb extends AbstractServiceEjb<AplicacioService> im
 	public UsuariDto getUsuariActual() {
 		return delegateService.getUsuariActual();
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public UsuariDto updateUsuariActual(UsuariDto usuari) {
@@ -77,19 +78,19 @@ public class AplicacioServiceEjb extends AbstractServiceEjb<AplicacioService> im
 	}
 
 	@Override
-	@RolesAllowed({"IPA_SUPER"})
+	@RolesAllowed({BaseConfig.ROLE_SUPER})
 	public List<IntegracioDto> integracioFindAll() {
 		return delegateService.integracioFindAll();
 	}
 
 	@Override
-	@RolesAllowed({"IPA_SUPER"})
+	@RolesAllowed({BaseConfig.ROLE_SUPER})
 	public List<IntegracioAccioDto> integracioFindDarreresAccionsByCodi(String codi) {
 		return delegateService.integracioFindDarreresAccionsByCodi(codi);
 	}
 
 	@Override
-	@RolesAllowed({"IPA_SUPER"})
+	@RolesAllowed({BaseConfig.ROLE_SUPER})
 	public PaginaDto<IntegracioAccioDto> integracioFindDarreresAccionsByCodiPaginat(String codi, PaginacioParamsDto params, IntegracioFiltreDto filtre) {
 		return delegateService.integracioFindDarreresAccionsByCodiPaginat(codi, params, filtre);
 	}
@@ -99,7 +100,7 @@ public class AplicacioServiceEjb extends AbstractServiceEjb<AplicacioService> im
 	public List<IntegracioAccioDto> getLastIntegracions(IntegracioCodiEnum codiIntegracio, int numElements) {
 		return delegateService.getLastIntegracions(codiIntegracio, numElements);
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public void excepcioSave(String uri, Throwable exception) {
@@ -107,19 +108,19 @@ public class AplicacioServiceEjb extends AbstractServiceEjb<AplicacioService> im
 	}
 
 	@Override
-	@RolesAllowed({"IPA_SUPER"})
+	@RolesAllowed({BaseConfig.ROLE_SUPER})
 	public ExcepcioLogDto excepcioFindOne(Long index) {
 		return delegateService.excepcioFindOne(index);
 	}
 
 	@Override
-	@RolesAllowed({"IPA_SUPER"})
+	@RolesAllowed({BaseConfig.ROLE_SUPER})
 	public List<ExcepcioLogDto> excepcioFindAll() {
 		return delegateService.excepcioFindAll();
 	}
 
 	@Override
-	@RolesAllowed({"IPA_SUPER"})
+	@RolesAllowed({BaseConfig.ROLE_SUPER})
 	public PaginaDto<ExcepcioLogDto> excepcioFindPage(PaginacioParamsDto params) {
 		return delegateService.excepcioFindPage(params);
 	}
@@ -173,7 +174,7 @@ public class AplicacioServiceEjb extends AbstractServiceEjb<AplicacioService> im
 			String key,
 			boolean defaultValueIfNull) {
 		return delegateService.propertyBooleanFindByKey(
-				key, 
+				key,
 				defaultValueIfNull);
 	}
 
@@ -184,7 +185,7 @@ public class AplicacioServiceEjb extends AbstractServiceEjb<AplicacioService> im
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public List<String> findUsuarisCodisAmbRol(String rol) {
 		return delegateService.findUsuarisCodisAmbRol(rol);
 	}
@@ -247,13 +248,13 @@ public class AplicacioServiceEjb extends AbstractServiceEjb<AplicacioService> im
 	public Long getEntitatActualId() {
 		return delegateService.getEntitatActualId();
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public String getOrganActualCodi() {
 		return delegateService.getOrganActualCodi();
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public Long getOrganActualId() {
@@ -265,7 +266,7 @@ public class AplicacioServiceEjb extends AbstractServiceEjb<AplicacioService> im
 	public String getRolActualCodi() {
 		return delegateService.getRolActualCodi();
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public String getValueForOrgan(
@@ -297,7 +298,7 @@ public class AplicacioServiceEjb extends AbstractServiceEjb<AplicacioService> im
 			String groupCode,
 			String entitatCodi) {
 		return delegateService.getGroupPropertiesEntitatOrGeneral(
-				groupCode, 
+				groupCode,
 				entitatCodi);
 	}
 
@@ -332,32 +333,32 @@ public class AplicacioServiceEjb extends AbstractServiceEjb<AplicacioService> im
 	}
 
 	@Override
-	@RolesAllowed({ "IPA_SUPER" })
+	@RolesAllowed({ BaseConfig.ROLE_SUPER })
 	public GenericDto integracioDiagnostic(String codi, DiagnosticFiltreDto filtre) {
 		return delegateService.integracioDiagnostic(codi, filtre);
 	}
 
 	@Override
-	@RolesAllowed({ "IPA_SUPER" })
+	@RolesAllowed({ BaseConfig.ROLE_SUPER })
 	public Long updateUsuariCodi(String codiAntic, String codiNou) {
 		return delegateService.updateUsuariCodi(codiAntic, codiNou);
 	}
-	
+
 	@Override
 	@PermitAll
 	public MeterRegistry getMeterRegistry() {
 		return delegateService.getMeterRegistry();
 	}
-	
+
 	@Override
 	@PermitAll
 	public String getMetriquesJSON() throws Exception {
 		return delegateService.getMetriquesJSON();
 	}
-	
+
 	@Override
 	@PermitAll
 	public void stopTimer(Timer.Sample sample, String metricCode, String... tags) {
-		delegateService.stopTimer(sample, metricCode, tags);				
+		delegateService.stopTimer(sample, metricCode, tags);
 	}
 }

@@ -2090,8 +2090,8 @@ public class ExpedientHelper {
 		ExpedientFiltreCalculat expedientFiltreCalculat = new ExpedientFiltreCalculat();
 		ExpedientFiltreDto filtre = new ExpedientFiltreDto();
 
-		boolean isAdmin 		= rolActual.equals("IPA_ADMIN") || rolActual.equals("IPA_ADMIN_LECTURA") || rolActual.equals("IPA_SUPER");
-		boolean noFiltreGrups	= rolActual.equals("IPA_ADMIN") || rolActual.equals("IPA_ADMIN_LECTURA") || rolActual.equals("IPA_ORGAN_ADMIN");
+		boolean isAdmin 		= RolHelper.isAdminOrAdminLecturaOrSuper(rolActual);
+		boolean noFiltreGrups	= RolHelper.isAdminOrAdminLecturaOrAdminOrgan(rolActual);
 
 		return expedientRepository.findIdsByEntitatAndFiltre(
 				entitatEntity,
@@ -2172,12 +2172,12 @@ public class ExpedientHelper {
 		List<Long> idsOrgansAmbProcedimentsComunsPermesos = null;
 		List<Long> idsGrupsPermesos = null;
 
-		if (rolActual.equals("IPA_ADMIN")) {
+		if (RolHelper.isAdminEntitat(rolActual)) {
 
 			//Si ets admin veruas els expedients de tots els procediments de la entitat
 			idsMetaExpedientsPermesos = metaExpedientRepository.findAllIdsByEntitat(entitat);
 
-		} else if (rolActual.equals("IPA_ORGAN_ADMIN") || rolActual.equals("IPA_DISSENY")) {
+		} else if (RolHelper.isTreballaAmbOrgan(rolActual)) {
 
 			//En principi el dissenyador no pot accedir al llistat de expedients, pero si en un futur pot, hauria de passar per aqui.
 
@@ -2327,7 +2327,7 @@ public class ExpedientHelper {
 				permisosPerExpedients.getIdsOrgansAmbProcedimentsComunsPermesos() == null,
 				permisosPerExpedients.getIdsOrgansAmbProcedimentsComunsPermesos(),
 				permisosPerExpedients.getIdsProcedimentsComuns(),
-				rolActual.equals(BaseConfig.ROLE_ADMIN) || rolActual.equals(BaseConfig.ROLE_SUPER));
+				RolHelper.isAdminEntitat(rolActual) || RolHelper.isSuper(rolActual));
 	}
 
 	public PermisosPerExpedientsDto findPermisosPerExpedients(
@@ -2345,12 +2345,12 @@ public class ExpedientHelper {
 		List<Long> idsOrgansAmbProcedimentsComunsPermesos = null;
 		List<Long> idsGrupsPermesos = null;
 
-		if (rolActual.equals(BaseConfig.ROLE_ADMIN) || rolActual.equals(BaseConfig.ROLE_ADMIN_LECTURA)) {
+		if (RolHelper.isAdminOrAdminLectura(rolActual)) {
 
 			//Si ets admin veruas els expedients de tots els procediments de la entitat
 			idsMetaExpedientsPermesos = metaExpedientRepository.findAllIdsByEntitat(entitat);
 
-		} else if (rolActual.equals("IPA_ORGAN_ADMIN") || rolActual.equals("IPA_DISSENY")) {
+		} else if (RolHelper.isTreballaAmbOrgan(rolActual)) {
 
 			//En principi el dissenyador no pot accedir al llistat de expedients, pero si en un futur pot, hauria de passar per aqui.
 
@@ -3476,7 +3476,7 @@ public class ExpedientHelper {
                 		expedientDesti,
                 		expedientPeticioEntity,
                 		PermissionEnumDto.WRITE,
-                		"IPA_ADMIN",
+                		BaseConfig.ROLE_ADMIN,
                 		interessatsAccionsMap);
 
     			arxiuPropagarExpedientAmbInteressats(expedientDesti.getId());

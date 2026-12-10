@@ -42,6 +42,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.persistence.entity.ContingutMovimentEntity;
 import es.caib.ripea.persistence.entity.EntitatEntity;
 import es.caib.ripea.persistence.entity.ExecucioMassivaContingutEntity;
@@ -117,14 +118,14 @@ public class ExecucioMassivaServiceImpl implements ExecucioMassivaService {
 	//Si aquest node ja està processant una execució massiva
 	private final AtomicBoolean processant = new AtomicBoolean(false);
 	private ScheduledExecutorService heartbeatExecutor;
-	
+
 	@Transactional
 	@Override
 	public void crearExecucioMassiva(Long entitatId, ExecucioMassivaDto dto, ElementTipusEnumDto elementTipus)
 			throws NotFoundException, ValidationException {
 		execucioMassivaHelper.crearExecucioMassiva(entitatId, dto, elementTipus);
 	}
-	
+
 	@Transactional
 	@Override
 	public void crearExecucioMassiva(Long entitatId, ExecucioMassivaDto dto) throws NotFoundException, ValidationException {
@@ -150,15 +151,15 @@ public class ExecucioMassivaServiceImpl implements ExecucioMassivaService {
 
 	@Override
 	public List<ExecucioMassivaDto> findExecucionsMassivesPerUsuari(Long entitatId, UsuariDto usuari, int pagina) throws NotFoundException {
-		
+
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(
 				entitatId,
 				false,
 				false,
 				true, false, false);
-		
+
 		Pageable paginacio = PageRequest.of(pagina, 8, Direction.DESC, "dataInici");
-		
+
 		List<ExecucioMassivaEntity> exmEntities = new ArrayList<ExecucioMassivaEntity>();
 		if (usuari == null) {
 			exmEntities = execucioMassivaRepository.findByEntitatIdOrderByCreatedDateDesc(entitat.getId(), paginacio);
@@ -166,7 +167,7 @@ public class ExecucioMassivaServiceImpl implements ExecucioMassivaService {
 			UsuariEntity usuariEntity = usuariRepository.findByCodi(usuari.getCodi());
 			exmEntities = execucioMassivaRepository.findByCreatedByAndEntitatIdOrderByCreatedDateDesc(usuariEntity.getCodi(), entitat.getId(), paginacio);
 		}
-		
+
 		return recompteErrors(exmEntities);
 	}
 
@@ -175,17 +176,17 @@ public class ExecucioMassivaServiceImpl implements ExecucioMassivaService {
 		List<ExecucioMassivaEntity> entities = execucioMassivaRepository.findAll();
 		return recompteErrors(entities);
 	}
-	
+
 	@Override
 	@Transactional(readOnly = true)
 	public List<ExecucioMassivaContingutDto> findContingutPerExecucioMassiva(Long exm_id) throws NotFoundException {
 		ExecucioMassivaEntity execucioMassiva = execucioMassivaRepository.findById(exm_id).orElse(null);
 		if (execucioMassiva == null)
 			throw new NotFoundException(exm_id, ExecucioMassivaEntity.class);
-		
+
 		List<ExecucioMassivaContingutEntity> continguts = execucioMassivaContingutRepository.findByExecucioMassivaOrderByOrdreAsc(execucioMassiva);
 		List<ExecucioMassivaContingutDto> dtos = conversioTipusHelper.convertirList(continguts, ExecucioMassivaContingutDto.class);
-		
+
 		return dtos;
 	}
 
@@ -411,13 +412,13 @@ public class ExecucioMassivaServiceImpl implements ExecucioMassivaService {
 		}
 		return resultat;
 	}
-	
+
 	//Sense @Transactional: és un mètode privat cridat des de dins de la mateixa classe, l'anotació no s'aplicaria mai.
 	//S'executa dins la transacció de executarExecucioMassiva().
 	private void exportarExpedients(ExecucioMassivaEntity execucioMassiva) {
-		
+
 		try {
-			
+
 			Set<Long> ids = contingutsToLongList(execucioMassiva.getContinguts());
 			FitxerDto resultat = new FitxerDto();
 			if (ExecucioMassivaTipusDto.EXPORTAR_INDEX_ZIP.equals(execucioMassiva.getTipus())) {
@@ -443,7 +444,7 @@ public class ExecucioMassivaServiceImpl implements ExecucioMassivaService {
 				resultat.setNom(df.getName());
 				execucioMassiva.setMotiu(null);
 			}
-			
+
 			String directoriDesti = configHelper.getConfig(PropertyConfig.APP_DATA_DIR);
 			File fContent = new File(directoriDesti + resultat.getNom());
 			fContent.getParentFile().mkdirs();
@@ -451,22 +452,22 @@ public class ExecucioMassivaServiceImpl implements ExecucioMassivaService {
 			outContent.write(resultat.getContingut());
 			outContent.close();
 			execucioMassiva.setDocumentNom(resultat.getNom());
-			
+
 			//Marcam tots els elements de la exec massiva com a finalitzats
 			if(execucioMassiva.getContinguts()!=null) {
 				for (ExecucioMassivaContingutEntity emc: execucioMassiva.getContinguts()) {
 					emc.updateFinalitzat(new Date());
 				}
 			}
-			
+
 		} catch (Exception exc) {
 			//En aquets cas, no es pot saber quin expedient ha fallat, els marcam a tots com a error
 			for (ExecucioMassivaContingutEntity execucioMassivaContingutEntity : execucioMassiva.getContinguts()) {
 				execucioMassivaContingutEntity.updateError(new Date(), "Error en l'exportació "+execucioMassiva.getTipus().toString()+" dels expedients: "+exc.getMessage());
 			}
 		}
-	}	
-	
+	}
+
 	//Sense @Transactional: és un mètode privat cridat des de dins de la mateixa classe, l'anotació no s'aplicaria mai.
 	//S'executa dins la transacció de executarExecucioMassiva().
 	private void generaZipDocumentsExpedients(ExecucioMassivaEntity execucioMassiva) {
@@ -489,7 +490,7 @@ public class ExecucioMassivaServiceImpl implements ExecucioMassivaService {
 			boolean error = false;
 
 			for (ExecucioMassivaContingutEntity execucioMassivaContingutEntity : execucioMassiva.getContinguts()) {
-	
+
 				ExpedientEntity expedient = expedientRepository.getOne(execucioMassivaContingutEntity.getElementId());
 				execMassivaItem = execucioMassivaContingutEntity;
 				docsExp.addAll(
@@ -500,7 +501,7 @@ public class ExecucioMassivaServiceImpl implements ExecucioMassivaService {
 								execucioMassiva.getCarpetes().booleanValue(),
 								actualMbFitxer,
 								null));
-				
+
 				if (Calendar.getInstance().getTimeInMillis()>maxTempsProces) {
 					execucioMassivaContingutEntity.updateError(new Date(), "El procés ha superat el limit de temps definit per la seva execució: "+maxMinExec+" min. Intenteu seleccionar menys expedients.");
 					error = true;
@@ -513,9 +514,9 @@ public class ExecucioMassivaServiceImpl implements ExecucioMassivaService {
 					execucioMassivaContingutEntity.updateFinalitzat(new Date());
 				}
 			}
-	
+
 			if (!error) {
-	
+
 				if (docsExp != null && docsExp.size() > 0) {
 					for (DocumentDto documentDto : docsExp) {
 						String recursNom = this.getZipRecursNom(documentDto.getFitxerNom(), nomsArxius);
@@ -528,9 +529,9 @@ public class ExecucioMassivaServiceImpl implements ExecucioMassivaService {
 						numFiles++;
 					}
 				}
-	
+
 				out.close();
-	
+
 				if (numFiles > 0) {
 					String directoriDesti = configHelper.getConfig(PropertyConfig.APP_DATA_DIR);
 					String documentNom = "/exportZip/documentsExpedients_" + Calendar.getInstance().getTimeInMillis() + ".zip";
@@ -555,7 +556,7 @@ public class ExecucioMassivaServiceImpl implements ExecucioMassivaService {
 			}
 			//Si ha donat un error algun dels elements, marcam els que no s'han processat com a cancelats.
 			for (ExecucioMassivaContingutEntity execucioMassivaContingutEntity : execucioMassiva.getContinguts()) {
-				if (execucioMassivaContingutEntity.getEstat()==null || 
+				if (execucioMassivaContingutEntity.getEstat()==null ||
 					ExecucioMassivaEstatDto.ESTAT_PENDENT.equals(execucioMassivaContingutEntity.getEstat())) {
 					execucioMassivaContingutEntity.updateCancelat(new Date());
 				}
@@ -580,13 +581,13 @@ public class ExecucioMassivaServiceImpl implements ExecucioMassivaService {
 					continue;
 				}
 			}
-			
+
 			try {
 				switch (execucioMassivaContingutActual.getElementTipus()) {
 				case MOURE_CONTINGUT:
 					expedientHelper.moureFills(
 							execucioMassiva.getEntitat().getId(),
-							execucioMassiva.getExpedientOrigenId(), 
+							execucioMassiva.getExpedientOrigenId(),
 							execucioMassiva.getExpedientDestiId());
 					break;
 				case MOURE_INTERESSATS:
@@ -622,9 +623,9 @@ public class ExecucioMassivaServiceImpl implements ExecucioMassivaService {
 
 				ContingutMovimentEntity contenidorMoviment = ContingutMovimentEntity
 						.getBuilder(
-								execucioMassiva.getExpedientOrigenId(), 
 								execucioMassiva.getExpedientOrigenId(),
-								execucioMassiva.getExpedientDestiId(), 
+								execucioMassiva.getExpedientOrigenId(),
+								execucioMassiva.getExpedientDestiId(),
 								usuariHelper.getUsuariAutenticat(),
 								execucioMassivaContingutActual.getElementNom()).build();
 
@@ -643,9 +644,9 @@ public class ExecucioMassivaServiceImpl implements ExecucioMassivaService {
 		Optional<String> usuariEmc = emc.getCreatedBy();
 		if (usuariEmc.isPresent()) {
 			List<SimpleGrantedAuthority> authorities = new ArrayList<SimpleGrantedAuthority>();
-			SimpleGrantedAuthority simpleGrantedAuthority = new SimpleGrantedAuthority("IPA_ADMIN");
+			SimpleGrantedAuthority simpleGrantedAuthority = new SimpleGrantedAuthority(BaseConfig.ROLE_ADMIN);
 			authorities.add(simpleGrantedAuthority);
-			
+
 			Authentication authentication =  new UsernamePasswordAuthenticationToken(
 					usuariEmc.get(),
 					"N/A",
@@ -653,7 +654,7 @@ public class ExecucioMassivaServiceImpl implements ExecucioMassivaService {
 	        SecurityContextHolder.getContext().setAuthentication(authentication);
 		}
 	}
-	
+
 	private String getZipRecursNom(String nomEntrada, List<String> nomsArxius) {
 		int contador = 0;
 		for (String nom : nomsArxius) {

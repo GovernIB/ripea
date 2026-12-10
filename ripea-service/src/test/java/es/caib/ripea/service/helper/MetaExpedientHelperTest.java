@@ -40,6 +40,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.persistence.entity.EntitatEntity;
 import es.caib.ripea.persistence.entity.ExpedientEntity;
 import es.caib.ripea.persistence.entity.GrupEntity;
@@ -952,7 +953,7 @@ class MetaExpedientHelperTest {
         when(metaExpedient.getCodi()).thenReturn("PROC");
 
         boolean resultat = helper.publicarComentariPerMetaExpedient(
-                ENTITAT_ID, META_EXPEDIENT_ID, "Text comentari", "IPA_REVISIO");
+                ENTITAT_ID, META_EXPEDIENT_ID, "Text comentari", BaseConfig.ROLE_REVISIO);
 
         assertThat(resultat).isTrue();
         verify(metaExpedientComentariRepository).save(any());
@@ -969,7 +970,7 @@ class MetaExpedientHelperTest {
         String textLlarg = "A".repeat(2000);
 
         boolean resultat = helper.publicarComentariPerMetaExpedient(
-                ENTITAT_ID, META_EXPEDIENT_ID, textLlarg, "IPA_ADMIN");
+                ENTITAT_ID, META_EXPEDIENT_ID, textLlarg, BaseConfig.ROLE_ADMIN);
 
         assertThat(resultat).isTrue();
         // Verifiquem que s'ha guardat un comentari (el truncament és intern)
@@ -999,7 +1000,7 @@ class MetaExpedientHelperTest {
                 anyBoolean(), anyBoolean(), any(), anyBoolean(), anyBoolean(), any()))
                 .thenReturn(Collections.emptyList());
 
-        List<MetaExpedientEntity> resultat = helper.findPermesosAccioMassiva(ENTITAT_ID, "IPA_ADMIN");
+        List<MetaExpedientEntity> resultat = helper.findPermesosAccioMassiva(ENTITAT_ID, BaseConfig.ROLE_ADMIN);
 
         assertThat(resultat).isNotNull();
     }
@@ -1086,7 +1087,7 @@ class MetaExpedientHelperTest {
                 .thenReturn(original);
         when(metaExpedientRepository.findByEntitatAndCodi(entitat, "CLON")).thenReturn(existent);
 
-        assertThatThrownBy(() -> helper.clonar(ENTITAT_ID, META_EXPEDIENT_ID, ORGAN_ID, "IPA_ADMIN", "CLON", "SIA999"))
+        assertThatThrownBy(() -> helper.clonar(ENTITAT_ID, META_EXPEDIENT_ID, ORGAN_ID, BaseConfig.ROLE_ADMIN, "CLON", "SIA999"))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessageContaining("CLON");
     }
@@ -1115,7 +1116,7 @@ class MetaExpedientHelperTest {
         when(entityComprovarHelper.comprovarAccesMetaExpedient(entitat, 50L, ORGAN_ID, false))
                 .thenReturn(mock(MetaExpedientEntity.class));
 
-        helper.clonar(ENTITAT_ID, META_EXPEDIENT_ID, ORGAN_ID, "IPA_ADMIN", "CLON", "SIA999");
+        helper.clonar(ENTITAT_ID, META_EXPEDIENT_ID, ORGAN_ID, BaseConfig.ROLE_ADMIN, "CLON", "SIA999");
 
         verify(metaExpedientRepository).save(any());
         verify(savedEntity).updateRevisioEstat(MetaExpedientRevisioEstatEnumDto.REVISAT);
@@ -1259,7 +1260,7 @@ class MetaExpedientHelperTest {
         when(conversioTipusHelper.convertir(any(MetaExpedientTascaEntity.class), eq(MetaExpedientTascaDto.class))).thenReturn(tascaDto);
         initMeterRegistry();
 
-        MetaExpedientTascaDto resultat = helper.tascaCreate(ENTITAT_ID, META_EXPEDIENT_ID, tascaDto, "IPA_ADMIN", ORGAN_ID);
+        MetaExpedientTascaDto resultat = helper.tascaCreate(ENTITAT_ID, META_EXPEDIENT_ID, tascaDto, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         assertThat(resultat).isNotNull();
         verify(metaExpedientTascaRepository).save(any());
@@ -1354,7 +1355,7 @@ class MetaExpedientHelperTest {
         when(metaExpedient.getClassificacio()).thenReturn("SIA001");
         when(metaExpedient.getNom()).thenReturn("Procediment");
 
-        MetaExpedientEntity resultat = helper.updateActiu(ENTITAT_ID, META_EXPEDIENT_ID, true, "IPA_ADMIN", ORGAN_ID);
+        MetaExpedientEntity resultat = helper.updateActiu(ENTITAT_ID, META_EXPEDIENT_ID, true, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         assertThat(resultat).isSameAs(metaExpedient);
         verify(metaExpedient).updateActiu(true);
@@ -1375,7 +1376,7 @@ class MetaExpedientHelperTest {
                 .thenReturn(metaExpedient);
         when(metaExpedient.getRevisioEstat()).thenReturn(MetaExpedientRevisioEstatEnumDto.PENDENT);
 
-        helper.updateActiu(ENTITAT_ID, META_EXPEDIENT_ID, false, "IPA_ORGAN_ADMIN", ORGAN_ID);
+        helper.updateActiu(ENTITAT_ID, META_EXPEDIENT_ID, false, BaseConfig.ROLE_ORGAN_ADMIN, ORGAN_ID);
 
         verify(metaExpedient).updateActiu(false);
         verify(metaExpedient).updateRevisioEstat(MetaExpedientRevisioEstatEnumDto.DISSENY);
@@ -1643,7 +1644,7 @@ class MetaExpedientHelperTest {
         when(nouProcediment.getNom()).thenReturn("Procediment nou");
         when(nouProcediment.getId()).thenReturn(META_EXPEDIENT_ID);
 
-        MetaExpedientEntity resultat = helper.create(ENTITAT_ID, dto, "IPA_ADMIN", ORGAN_ID);
+        MetaExpedientEntity resultat = helper.create(ENTITAT_ID, dto, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         assertThat(resultat).isSameAs(nouProcediment);
         verify(metaExpedientRepository).save(any());
@@ -1670,7 +1671,7 @@ class MetaExpedientHelperTest {
                 .thenReturn(nouProcediment);
         when(nouProcediment.getRevisioEstat()).thenReturn(MetaExpedientRevisioEstatEnumDto.PENDENT);
 
-        helper.create(ENTITAT_ID, dto, "IPA_ORGAN_ADMIN", ORGAN_ID);
+        helper.create(ENTITAT_ID, dto, BaseConfig.ROLE_ORGAN_ADMIN, ORGAN_ID);
 
         verify(nouProcediment).updateRevisioEstat(MetaExpedientRevisioEstatEnumDto.DISSENY);
     }
@@ -1706,7 +1707,7 @@ class MetaExpedientHelperTest {
         MetaExpedientDto dtoResultat = new MetaExpedientDto();
         when(conversioTipusHelper.convertir(procediment, MetaExpedientDto.class)).thenReturn(dtoResultat);
 
-        MetaExpedientEntity resultat = helper.update(ENTITAT_ID, dto, "IPA_ADMIN",
+        MetaExpedientEntity resultat = helper.update(ENTITAT_ID, dto, BaseConfig.ROLE_ADMIN,
                 MetaExpedientRevisioEstatEnumDto.REVISAT, ORGAN_ID);
 
         assertThat(resultat).isSameAs(procediment);
@@ -1789,7 +1790,7 @@ class MetaExpedientHelperTest {
         when(grupRepository.findByEntitatIdAndCodi(any(), any())).thenReturn(grupEntity);
         initMeterRegistry();
 
-        helper.createFromImport(ENTITAT_ID, importDto, "IPA_ADMIN", ORGAN_ID);
+        helper.createFromImport(ENTITAT_ID, importDto, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(metaExpedientRepository).save(any());
         verify(procedimentCreat).updateRevisioEstat(MetaExpedientRevisioEstatEnumDto.REVISAT);
@@ -1880,7 +1881,7 @@ class MetaExpedientHelperTest {
 
         initMeterRegistry();
 
-        helper.updateFromImport(ENTITAT_ID, importDto, "IPA_ADMIN", ORGAN_ID);
+        helper.updateFromImport(ENTITAT_ID, importDto, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(procedimentOriginal).update(any(), any(), any(), any(), any(), any(),
                 anyBoolean(), any(), any(), anyBoolean(), any(), anyBoolean(), anyBoolean());

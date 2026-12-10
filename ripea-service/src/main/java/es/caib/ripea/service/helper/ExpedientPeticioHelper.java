@@ -396,16 +396,16 @@ public class ExpedientPeticioHelper {
 
 	public PermisosPerAnotacions findPermisosPerAnotacions(Long entitatId, String usuariCodi, String rolActual, Long organActualId) {
 		PermisosPerAnotacions permisosPerAnotacionsDto = new PermisosPerAnotacions();
-		if (rolActual.equals("IPA_ADMIN")) {
+		if (RolHelper.isAdminEntitat(rolActual)) {
 			// in this case all annotations of entitat are permitted, it is not equal to annotations belonging to any procediment of entitat because some of the annotations might not have procediment assigned
 			// so this is wrong -> permisosPerAnotacionsDto.setProcedimentsPermesos(metaExpedientRepository.findByEntitatId(entitatId));
-		} else if (organActualId!=null && (rolActual.equals("IPA_ORGAN_ADMIN") || rolActual.equals("IPA_DISSENY"))) {
+		} else if (organActualId!=null && RolHelper.isTreballaAmbOrgan(rolActual)) {
 			EntitatEntity entitat = entitatRepository.getOne(entitatId);
 			OrganGestorEntity organGestor = organGestorRepository.getOne(organActualId);
 			permisosPerAnotacionsDto.setAdminOrganHasPermisAdminComu(organGestorHelper.hasPermisAdminComu(organActualId));
 			permisosPerAnotacionsDto.setAdminOrganCodisOrganAmbDescendents(organGestorCacheHelper.getCodisOrgansFills(entitat.getCodi(), organGestor.getCodi()));
 			permisosPerAnotacionsDto.setProcedimentsPermesos(metaExpedientHelper.findProcedimentsDeOrganIDeDescendentsDeOrgan(organActualId));
-		} else if (rolActual.equals("tothom")) {
+		} else if (RolHelper.isUsuari(rolActual)) {
 			permisosPerAnotacionsDto.setProcedimentsPermesos(metaExpedientHelper.getCreateWritePermesos(entitatId));
 			List<Long> idsGrupsPermesos = permisosHelper.getObjectsIdsWithPermission(GrupEntity.class, ExtendedPermission.READ, usuariCodi, rolActual);
 			permisosPerAnotacionsDto.setIdsGrupsPermesos(idsGrupsPermesos);

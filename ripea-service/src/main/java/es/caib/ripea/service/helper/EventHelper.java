@@ -365,7 +365,7 @@ public class EventHelper {
 		List<AvisDto> avisos;
 		Date dataActual = DateUtils.truncate(new Date(), Calendar.DATE);
 
-		if (BaseConfig.ROLE_SUPER.equals(rol)) {
+		if (RolHelper.isSuper(rol)) {
 			// Només avisos globals
 			avisos = conversioTipusHelper.convertirList(
 					avisRepository.findActiveGlobal(dataActual),AvisDto.class);

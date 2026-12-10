@@ -23,6 +23,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.persistence.entity.ContingutEntity;
 import es.caib.ripea.persistence.entity.EntitatEntity;
 import es.caib.ripea.persistence.entity.ExpedientComentariEntity;
@@ -632,7 +633,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 
 
 		List<ExpedientEntity> expedientsEnt;
-		if (rolActual.equals("IPA_ORGAN_ADMIN")) {
+		if (RolHelper.isAdminOrgan(rolActual)) {
 			List<String> organsCodisPermitted = organGestorHelper.findCodisDescendents(entitat.getCodi(), organActualId);
 			expedientsEnt = expedientRepositoryCommnand.findByEntitatAndMetaExpedientAndOrgans(entitat, metaExpedient, organsCodisPermitted);
 		} else {
@@ -654,7 +655,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 		} catch (PermissionDeniedException ex) {
 			permittedModificarProcediment = false;
 		}
-		if (permittedModificarProcediment || RolHelper.isAdminEntitat(rolActual) || rolActual.equals("IPA_ORGAN_ADMIN")) {
+		if (permittedModificarProcediment || RolHelper.isAdminOrAdminOrgan(rolActual)) {
 			for (ContingutEntity cont : expedientsEnt) {
 				ExpedientEntity exp = (ExpedientEntity)cont;
 				ExpedientDto expedient = new ExpedientDto();
@@ -892,7 +893,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 				true, false);
 
 		boolean nomesAgafats = true;
-		if (rolActual.equals("IPA_ADMIN") || rolActual.equals("IPA_ORGAN_ADMIN")) {
+		if (RolHelper.isAdminOrAdminOrgan(rolActual)) {
 			nomesAgafats = false;
 		}
 
@@ -974,7 +975,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 		List<MetaExpedientEntity> metaExpedientsPermesos = metaExpedientHelper.findPermesosAccioMassiva(entitatId, rolActual);
 
 		boolean nomesAgafats = true;
-		if (rolActual.equals("IPA_ADMIN") || rolActual.equals("IPA_ORGAN_ADMIN")) {
+		if (RolHelper.isAdminOrAdminOrgan(rolActual)) {
 			nomesAgafats = false;
 		}
 
@@ -1067,7 +1068,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 				text != null ? text : "",
 				rolsCurrentUser == null,
 				rolsCurrentUser,
-				rolActual.equals("IPA_ADMIN") || rolActual.equals("IPA_ORGAN_ADMIN"),
+				RolHelper.isAdminOrAdminOrgan(rolActual),
 				metaExpedient == null,
 				metaExpedient);
 
@@ -1191,7 +1192,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 		boolean hasAnyPermissions = false;
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(entitatId, false, false, false, true, false);
 
-		if (rolActual.equals("IPA_ADMIN")) {
+		if (RolHelper.isAdminEntitat(rolActual)) {
 			hasAnyPermissions = permisosHelper.isGrantedAll(
 					entitatId,
 					EntitatEntity.class,
@@ -1207,7 +1208,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 
 		// Cercam els òrgans amb permisos assignats directament
 		List<Long> organIdPermesos;
-		if (rolActual.equals("IPA_ORGAN_ADMIN")) {
+		if (RolHelper.isAdminOrgan(rolActual)) {
 			organIdPermesos = permisosHelper.getObjectsIdsWithPermission(OrganGestorEntity.class, ExtendedPermission.ADMINISTRATION);
 		} else {
 			organIdPermesos = permisosHelper.getObjectsIdsWithPermission(OrganGestorEntity.class, ExtendedPermission.READ);
@@ -1304,8 +1305,8 @@ public class ExpedientServiceImpl implements ExpedientService {
 
 			ExpedientFiltreCalculat expedientFiltreCalculat = calculateFilter(filtre, expedientId, entitatId, rolActual);
 
-			boolean isAdmin 		= rolActual.equals("IPA_ADMIN") || rolActual.equals("IPA_ADMIN_LECTURA") || rolActual.equals("IPA_SUPER");
-			boolean noFiltreGrups	= rolActual.equals("IPA_ADMIN") || rolActual.equals("IPA_ADMIN_LECTURA") || rolActual.equals("IPA_ORGAN_ADMIN");
+			boolean isAdmin 		= RolHelper.isAdminOrAdminLecturaOrSuper(rolActual);
+			boolean noFiltreGrups	= RolHelper.isAdminOrAdminLecturaOrAdminOrgan(rolActual);
 
 			if (resultEnum == ResultEnumDto.PAGE) {
 
@@ -1519,7 +1520,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 			UsuariEntity agafatPer = null;
 			UsuariEntity agafatPerActual = null;
 
-		if (rolActual.equals("tothom")) {
+		if (RolHelper.isUsuari(rolActual)) {
 				if (filtre.isMeusExpedients()) {
 					agafatPerActual = usuariHelper.getUsuariAutenticat();
 				}
@@ -1695,7 +1696,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 			PaginaDto<ExpedientDto> paginaDto = paginacioHelper.toPaginaDto(
 					paginaExpedientsRelacionats,
 					ExpedientDto.class,
-					"tothom",
+					BaseConfig.ROLE_USER,
 					new ConverterParam<ExpedientEntity, ExpedientDto, String>() {
 						@Override
 						public ExpedientDto convert(ExpedientEntity source, String param) {
@@ -1801,10 +1802,10 @@ public class ExpedientServiceImpl implements ExpedientService {
 	}
 
 	private boolean errorIncorporacioDuplicada() {
-		return	!"LOCAL".equals(configHelper.getConfig(PropertyConfig.ENTORN)) && 
-				!expedientHelper.consultaExpedientsAmbImportacio().isEmpty() && 
+		return	!"LOCAL".equals(configHelper.getConfig(PropertyConfig.ENTORN)) &&
+				!expedientHelper.consultaExpedientsAmbImportacio().isEmpty() &&
 				!configHelper.getAsBoolean(PropertyConfig.INCORPORACIO_ANOTACIO_DUPLICADA);
 	}
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(ExpedientServiceImpl.class);
 }

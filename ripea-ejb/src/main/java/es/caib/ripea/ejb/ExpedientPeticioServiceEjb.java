@@ -1,5 +1,6 @@
 package es.caib.ripea.ejb;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.List;
 
 import javax.annotation.security.RolesAllowed;
@@ -37,7 +38,7 @@ public class ExpedientPeticioServiceEjb extends AbstractServiceEjb<ExpedientPeti
 	}
 
 	@Override
-	@RolesAllowed("IPA_BSTWS")
+	@RolesAllowed(BaseConfig.ROLE_BSTWS)
 	public void crearExpedientPeticion(List<AnotacioRegistreId> anotacioRegistreIds) {
 		delegateService.crearExpedientPeticion(anotacioRegistreIds);
 	}
@@ -175,7 +176,7 @@ public class ExpedientPeticioServiceEjb extends AbstractServiceEjb<ExpedientPeti
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public ResultDto<ExpedientPeticioListDto> findPendentsCanviEstatDistribucio(
 			Long entitatId,
 			ExpedientPeticioFiltreDto filtre,
@@ -190,7 +191,7 @@ public class ExpedientPeticioServiceEjb extends AbstractServiceEjb<ExpedientPeti
 
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public Exception canviarEstatAnotacioDistribucio(Long entitatId, Long id) {
 		return delegateService.canviarEstatAnotacioDistribucio(entitatId, id);
 	}
@@ -236,7 +237,7 @@ public class ExpedientPeticioServiceEjb extends AbstractServiceEjb<ExpedientPeti
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public ResultDto<ExpedientPeticioListDto> findComunicadesAmbFiltre(
 			ExpedientPeticioFiltreDto filtre,
 			PaginacioParamsDto paginacioParams,
@@ -248,7 +249,7 @@ public class ExpedientPeticioServiceEjb extends AbstractServiceEjb<ExpedientPeti
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public void comunicadaReprocessar(
 			Long expedientPeticioId) throws Throwable {
 		delegateService.comunicadaReprocessar(expedientPeticioId);

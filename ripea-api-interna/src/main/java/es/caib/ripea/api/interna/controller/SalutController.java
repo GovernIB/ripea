@@ -1,5 +1,6 @@
 package es.caib.ripea.api.interna.controller;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.io.IOException;
 import java.util.Collections;
 
@@ -35,7 +36,7 @@ public class SalutController extends BaseApiInternaController {
 
 	private final SalutService salutService;
 	private final AplicacioService aplicacioService;
-	
+
     @GetMapping("/info")
 	@Operation(
 			summary = "Consulta de dades bàsiques de l'aplicació.",
@@ -55,7 +56,7 @@ public class SalutController extends BaseApiInternaController {
                 .contexts(salutService.getContexts(getBaseUrl(request)))
                 .versioJboss(MonitorHelper.getApplicationServerInfo());
     }
-    
+
     @GetMapping
     @Operation(summary = "Consulta de dades de salut d'integracions i subsistemes.")
     public SalutInfo health(HttpServletRequest request) throws IOException {
@@ -63,15 +64,15 @@ public class SalutController extends BaseApiInternaController {
         var manifestInfo = getManifestInfo();
         return salutService.checkSalut(manifestInfo.getVersion(), request.getRequestURL().toString() + "Performance");
     }
-    
+
     // ---------------------------------------------------- //
 
     private void autenticaAmbRolTothom() {
-        User user = new User("$comanda_ripea", "comanda_ripea", Collections.singletonList(new SimpleGrantedAuthority("tothom")));
+        User user = new User("$comanda_ripea", "comanda_ripea", Collections.singletonList(new SimpleGrantedAuthority(BaseConfig.ROLE_USER)));
         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
         SecurityContextHolder.getContext().setAuthentication(authentication);
     }
-    
+
     private ManifestInfo manifestInfo;
 	protected ManifestInfo getManifestInfo() throws IOException {
         if (manifestInfo == null) {
@@ -79,7 +80,7 @@ public class SalutController extends BaseApiInternaController {
         }
         return manifestInfo;
     }
-    
+
     public String getBaseUrl(HttpServletRequest request) {
         return ServletUriComponentsBuilder
                 .fromRequestUri(request)

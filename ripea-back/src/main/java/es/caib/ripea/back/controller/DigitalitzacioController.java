@@ -1,9 +1,10 @@
 
 /**
- * 
+ *
  */
 package es.caib.ripea.back.controller;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -45,7 +46,7 @@ import es.caib.ripea.service.intf.utils.Utils;
 
 /**
  * Controlador per al manteniment de documents.
- * 
+ *
  * @author Limit Tecnologies <limit@limit.es>
  */
 @Controller
@@ -55,11 +56,11 @@ public class DigitalitzacioController extends BaseUserController {
 	private static final String SESSION_ATTRIBUTE_RETURN_SCANNED = "DigitalitzacioController.session.scanned";
 	private static final String SESSION_ATTRIBUTE_RETURN_SIGNED = "DigitalitzacioController.session.signed";
 	private static final String SESSION_ATTRIBUTE_RETURN_IDTRANSACCIO = "DigitalitzacioController.session.idTransaccio";
-	
+
 	@Autowired private DigitalitzacioService digitalitzacioService;
 	@Autowired private AplicacioService aplicacioService;
 	@Autowired private EventService eventService;
-	
+
 	@RequestMapping(value = "/perfils", method = RequestMethod.GET)
 	@ResponseBody
 	public List<DigitalitzacioPerfilDto> digitalitzaciGetPerfils(
@@ -69,7 +70,7 @@ public class DigitalitzacioController extends BaseUserController {
 		List<DigitalitzacioPerfilDto> perfils = new ArrayList<DigitalitzacioPerfilDto>();
 		try {
 			perfils = digitalitzacioService.getPerfilsDisponibles();
-			
+
 		} catch (Exception e) {
 			logger.error("Error al initializar digitalitzacio", e);
 			Exception sisExtExc = ExceptionHelper.findExceptionInstance(e, SistemaExternException.class, 3);
@@ -80,7 +81,7 @@ public class DigitalitzacioController extends BaseUserController {
 			}
 		}
 		return perfils;
-		
+
 	}
 	@RequestMapping(value = "/iniciarDigitalitzacio/{codiPerfil}", method = RequestMethod.GET)
 	@ResponseBody
@@ -90,27 +91,27 @@ public class DigitalitzacioController extends BaseUserController {
 			Model model) {
 		RequestSessionHelper.esborrarObjecteSessio(request, SESSION_ATTRIBUTE_RETURN_SCANNED);
 		RequestSessionHelper.esborrarObjecteSessio(request, SESSION_ATTRIBUTE_RETURN_SIGNED);
-		
+
 		String urlReturn = aplicacioService.propertyBaseUrl() + "/digitalitzacio/recuperarResultat/";
 		DigitalitzacioTransaccioRespostaDto transaccioResponse = digitalitzacioService.iniciarDigitalitzacio(
-				codiPerfil, 
+				codiPerfil,
 				urlReturn);
-		
+
 		RequestSessionHelper.actualitzarObjecteSessio(
-				request, 
-				SESSION_ATTRIBUTE_RETURN_SCANNED, 
+				request,
+				SESSION_ATTRIBUTE_RETURN_SCANNED,
 				transaccioResponse.isReturnScannedFile());
 		RequestSessionHelper.actualitzarObjecteSessio(
-				request, 
-				SESSION_ATTRIBUTE_RETURN_SIGNED, 
+				request,
+				SESSION_ATTRIBUTE_RETURN_SIGNED,
 				transaccioResponse.isReturnSignedFile());
 		RequestSessionHelper.actualitzarObjecteSessio(
-				request, 
-				SESSION_ATTRIBUTE_RETURN_IDTRANSACCIO, 
+				request,
+				SESSION_ATTRIBUTE_RETURN_IDTRANSACCIO,
 				transaccioResponse.getIdTransaccio());
 		return transaccioResponse;
 	}
-	
+
 	@RequestMapping(value = "/mock", method = RequestMethod.GET)
 	public String mock(
 			HttpServletRequest request,
@@ -121,19 +122,19 @@ public class DigitalitzacioController extends BaseUserController {
 		model.addAttribute("idTransaccio", idTransaccio);
 		return "mockDigitalitzacio";
 	}
-	
+
 	@RequestMapping(value = "/recuperarResultatMock/{idTransaccio}", method = RequestMethod.GET)
 	public String recuperarResultatMock(
 			HttpServletRequest request,
 			@PathVariable String idTransaccio,
 			Model model) {
 
-		
+
 		DigitalitzacioResultatDto resposta = new DigitalitzacioResultatDto();
-		
+
 		resposta.setNomDocument("Nom document");
 
-		
+
 		if (resposta.isError() && resposta.getEstat() != null) {
 			model.addAttribute(
 						"digitalizacioError",
@@ -161,7 +162,7 @@ public class DigitalitzacioController extends BaseUserController {
 		// Autenticar un usuari simulat si és necessari
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || "anonymousUser".equals(auth.getName())) {
-	        User user = new User("$portafib_ripea", "portafib_ripea", Collections.singletonList(new SimpleGrantedAuthority("tothom")));
+	        User user = new User("$portafib_ripea", "portafib_ripea", Collections.singletonList(new SimpleGrantedAuthority(BaseConfig.ROLE_USER)));
 	        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
 	        SecurityContextHolder.getContext().setAuthentication(authentication);
         }
@@ -174,7 +175,7 @@ public class DigitalitzacioController extends BaseUserController {
 		eventService.notifyScanFinalitzat(sfe);
 		return ResponseEntity.ok().header("Content-Type", "text/plain; charset=UTF-8").body("Escaneig finalitzat.");
 	}
-	
+
 	@RequestMapping(value = "/recuperarResultat/{idTransaccio}", method = RequestMethod.GET)
 	public String recuperarResultat(
 			HttpServletRequest request,
@@ -186,9 +187,9 @@ public class DigitalitzacioController extends BaseUserController {
 		boolean returnSignedFile = (boolean) RequestSessionHelper.obtenirObjecteSessio(
 				request,
 				SESSION_ATTRIBUTE_RETURN_SIGNED);
-		
+
 		DigitalitzacioResultatDto resposta = recuperaResultatEscaneig(idTransaccio, returnScannedFile, returnSignedFile);
-		
+
 		if (resposta.isError() && resposta.getEstat() != null) {
 			model.addAttribute(
 						"digitalizacioError",
@@ -205,20 +206,20 @@ public class DigitalitzacioController extends BaseUserController {
 		}
 		return "digitalitzacioIframeTancar";
 	}
-	
+
 	private DigitalitzacioResultatDto recuperaResultatEscaneig(String idTransaccio, boolean returnScannedFile, boolean returnSignedFile) {
 		DigitalitzacioResultatDto resposta = digitalitzacioService.recuperarResultat(
 				idTransaccio,
 				returnScannedFile,
 				returnSignedFile);
-		
+
 		if (aplicacioService.propertyBooleanFindByKey(PropertyConfig.DIGITALITZACIO_PLUGIN_DEBUG, false)) {
 			logger.info("Recuperar resultat scan: " + ToStringBuilder.reflectionToString(resposta));
 		}
-		
+
 		return resposta;
 	}
-	
+
 	@RequestMapping(value = "/descarregarResultat/{idTransaccio}", method = RequestMethod.GET)
 	public void descarregarResultat(
 			HttpServletRequest request,
@@ -231,7 +232,7 @@ public class DigitalitzacioController extends BaseUserController {
 		boolean returnSignedFile = (boolean) RequestSessionHelper.obtenirObjecteSessio(
 				request,
 				SESSION_ATTRIBUTE_RETURN_SIGNED);
-		
+
 		DigitalitzacioResultatDto resposta = digitalitzacioService.recuperarResultat(
 				idTransaccio,
 				returnScannedFile,
@@ -240,26 +241,26 @@ public class DigitalitzacioController extends BaseUserController {
 				resposta.getNomDocument(),
 				resposta.getContingut(),
 				response);
-	}	
-	
+	}
+
 	@RequestMapping(value = "/tancarTransaccio/{idTransaccio}", method = RequestMethod.GET)
 	@ResponseBody
 	public void tancarTransaccio(
 			HttpServletRequest request,
 			@PathVariable String idTransaccio) throws IOException {
 		RequestSessionHelper.esborrarObjecteSessio(
-				request, 
+				request,
 				SESSION_ATTRIBUTE_RETURN_SCANNED);
 		RequestSessionHelper.esborrarObjecteSessio(
-				request, 
+				request,
 				SESSION_ATTRIBUTE_RETURN_SIGNED);
 		RequestSessionHelper.esborrarObjecteSessio(
-				request, 
+				request,
 				SESSION_ATTRIBUTE_RETURN_IDTRANSACCIO);
-		
+
 		digitalitzacioService.tancarTransaccio(
 				idTransaccio);
-	}	
+	}
 
 	private static final Logger logger = LoggerFactory.getLogger(DigitalitzacioController.class);
 

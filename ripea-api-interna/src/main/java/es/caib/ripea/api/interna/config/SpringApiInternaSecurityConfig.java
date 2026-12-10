@@ -1,5 +1,6 @@
 package es.caib.ripea.api.interna.config;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -41,7 +42,7 @@ import lombok.SneakyThrows;
 
 /**
  * Configuració de Spring Security per a executar l'aplicació amb Spring Boot.
- * 
+ *
  * @author Limit Tecnologies
  */
 @Configuration("apiInternaSpringBootWebSecurityConfig")
@@ -105,7 +106,7 @@ public class SpringApiInternaSecurityConfig extends BaseApiInternaSecurityConfig
 							if (roles != null) {
 								roles.stream().forEach(r -> authorities.add(new SimpleGrantedAuthority((String)r)));
 							}
-							authorities.add(new SimpleGrantedAuthority("tothom"));
+							authorities.add(new SimpleGrantedAuthority(BaseConfig.ROLE_USER));
 						}
 					} else {
 						// Rols a nivell de client
@@ -117,7 +118,7 @@ public class SpringApiInternaSecurityConfig extends BaseApiInternaSecurityConfig
 								if (roles != null) {
 									roles.stream().forEach(r -> authorities.add(new SimpleGrantedAuthority((String)r)));
 								}
-								authorities.add(new SimpleGrantedAuthority("tothom"));
+								authorities.add(new SimpleGrantedAuthority(BaseConfig.ROLE_USER));
 							}
 						}
 					}

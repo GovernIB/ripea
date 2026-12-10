@@ -10,10 +10,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import es.caib.ripea.service.helper.RolHelper;
 import es.caib.ripea.persistence.entity.*;
 import es.caib.ripea.persistence.repository.*;
 import es.caib.ripea.service.helper.*;
-import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.*;
 import es.caib.ripea.service.permission.ExtendedPermission;
 import org.apache.commons.collections4.CollectionUtils;
@@ -176,7 +176,7 @@ public class ExpedientPeticioServiceImpl implements ExpedientPeticioService {
 			String rolActual) {
 		List<GrupEntity> grupsEntities = new ArrayList<GrupEntity>();
 
-		if (rolActual.equals(BaseConfig.ROLE_ADMIN) || rolActual.equals(BaseConfig.ROLE_ADMIN_LECTURA)) {
+		if (RolHelper.isAdminOrAdminLectura(rolActual)) {
 			grupsEntities = grupRepository.findByEntitatId(entitatId);
 		} else {
 			List<Long> idsGrupsPermesos = permisosHelper.getObjectsIdsWithPermission(GrupEntity.class, ExtendedPermission.READ);
@@ -805,15 +805,15 @@ public class ExpedientPeticioServiceImpl implements ExpedientPeticioService {
 
 		long t2 = System.currentTimeMillis();
 		List<MetaExpedientEntity> metaExpedientsPermesos = null;
-		if (rolActual.equals("IPA_ADMIN")) {
+		if (RolHelper.isAdminEntitat(rolActual)) {
 			metaExpedientsPermesos = metaExpedientRepository.findByEntitatOrderByNomAsc(entitat);
-		} else if (rolActual.equals("IPA_ORGAN_ADMIN")) {
+		} else if (RolHelper.isAdminOrgan(rolActual)) {
 			metaExpedientsPermesos = metaExpedientHelper.findProcedimentsDeOrganIDeDescendentsDeOrgan(organActualId);
 			if (organGestorHelper.hasPermisAdminComu(organActualId)) {
 				List<MetaExpedientEntity> procedimentsComuns = metaExpedientRepository.findProcedimentsComunsActive(entitat);
 				metaExpedientsPermesos.addAll(procedimentsComuns);
 			}
-		} else if (rolActual.equals("tothom")) {
+		} else if (RolHelper.isUsuari(rolActual)) {
 			metaExpedientsPermesos = metaExpedientHelper.getCreateWritePermesos(entitat.getId());
 		}
 

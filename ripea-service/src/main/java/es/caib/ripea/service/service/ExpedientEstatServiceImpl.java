@@ -14,6 +14,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.caib.ripea.service.helper.RolHelper;
 import es.caib.ripea.persistence.entity.EntitatEntity;
 import es.caib.ripea.persistence.entity.ExpedientEntity;
 import es.caib.ripea.persistence.entity.ExpedientEstatEntity;
@@ -104,7 +105,7 @@ public class ExpedientEstatServiceImpl implements ExpedientEstatService {
 				ExpedientEstatDto.class);
 		return result;
 	}
-	
+
 	@Transactional(readOnly = true)
 	@Override
 	public List<ExpedientEstatDto> findExpedientEstatsByMetaExpedient(
@@ -117,7 +118,7 @@ public class ExpedientEstatServiceImpl implements ExpedientEstatService {
 				entitatId,
 				false,
 				false,
-				false, 
+				false,
 				true, false);
 		MetaExpedientEntity metaExpedient = null;
 		if (metaExpedientId != null) {
@@ -133,7 +134,7 @@ public class ExpedientEstatServiceImpl implements ExpedientEstatService {
 	@Override
 	public List<ExpedientEstatDto> findExpedientEstats(
 			Long entitatId,
-			Long expedientId, 
+			Long expedientId,
 			String rolActual) {
 		logger.debug("Consultant els estas dels expedients ("
 				+ "entitatId=" + entitatId + ", "
@@ -142,7 +143,7 @@ public class ExpedientEstatServiceImpl implements ExpedientEstatService {
 				entitatId,
 				false,
 				false,
-				false, 
+				false,
 				true, false);
 		ExpedientEntity expedient = entityComprovarHelper.comprovarExpedient(
 				expedientId,
@@ -200,8 +201,8 @@ public class ExpedientEstatServiceImpl implements ExpedientEstatService {
 		} else {
 			expedientEstat.updateInicial(false);
 		}
-		
-		if (rolActual.equals("IPA_ORGAN_ADMIN")) {
+
+		if (RolHelper.isAdminOrgan(rolActual)) {
 			metaExpedientHelper.canviarRevisioADisseny(entitatId, metaExpedient.getId(), organId);
 		}
 		return conversioTipusHelper.convertir(
@@ -215,21 +216,21 @@ public class ExpedientEstatServiceImpl implements ExpedientEstatService {
 			Long entitatId,
 			Long expedientId,
 			Long estatId) {
-		
+
 		boolean throwException = false; // throwException = true;
 		if (throwException) {
 			throw new RuntimeException("Mock exception change estat ");
 		}
-		
+
 		logger.debug("Canviant estat del expedient (" +
 				"entitatId=" + entitatId + ", " +
 				"expedientId=" + expedientId + ", " +
 				"estatId=" + estatId + ")");
 
 		entityComprovarHelper.comprovarEntitatPerMetaExpedients(entitatId);
-		
+
 		ExpedientEntity expedient = expedientEstatHelper.updateEstatAdditional(entitatId, expedientId, estatId);
-		
+
 		return toExpedientDto(expedient,false);
 	}
 
@@ -237,7 +238,7 @@ public class ExpedientEstatServiceImpl implements ExpedientEstatService {
 	@Transactional
 	public ExpedientEstatDto deleteExpedientEstat(
 			Long entitatId,
-			Long expedientEstatId, 
+			Long expedientEstatId,
 			String rolActual, Long organId) throws NotFoundException {
 		logger.debug("Esborrant esta del expedient ("
 				+ "entitatId=" + entitatId + ", "
@@ -250,10 +251,10 @@ public class ExpedientEstatServiceImpl implements ExpedientEstatService {
 		if (metaExpedientTascaRepository.countByEstatCrearTascaOrEstatFinalitzarTasca(entity, entity)>0) {
 			throw new ValidationException("expedient.estat.controller.esborrat.error.restriccio2");
 		}
-		
+
 		expedientEstatRepository.delete(entity);
-		
-		if (rolActual.equals("IPA_ORGAN_ADMIN")) {
+
+		if (RolHelper.isAdminOrgan(rolActual)) {
 			metaExpedientHelper.canviarRevisioADisseny(entitatId, entity.getMetaExpedient().getId(), organId);
 		}
 		return conversioTipusHelper.convertir(
@@ -277,23 +278,23 @@ public class ExpedientEstatServiceImpl implements ExpedientEstatService {
 				expedientEstatHelper.moveTo(entitatId, metaExpedientId, expedientEstatId, posicio, rolActual),
 				ExpedientEstatDto.class);
 	}
-	
+
 	@Transactional(readOnly = true)
 	@Override
 	public ResultDto<ExpedientDto> findExpedientsPerCanviEstatMassiu(
 			Long entitatId,
 			ContingutMassiuFiltreDto filtre,
-			PaginacioParamsDto paginacioParams, 
-			String rolActual, 
+			PaginacioParamsDto paginacioParams,
+			String rolActual,
 			ResultEnumDto resultEnum) throws NotFoundException {
-		
+
 		ResultDto<ExpedientDto> result = new ResultDto<ExpedientDto>();
-		
+
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(
 				entitatId,
 				false,
 				false,
-				false, 
+				false,
 				true, false);
 		MetaExpedientEntity metaExpedient = null;
 		if (filtre.getMetaExpedientId() != null) {
@@ -304,17 +305,17 @@ public class ExpedientEstatServiceImpl implements ExpedientEstatService {
 			expedient = expedientRepository.getOne(filtre.getExpedientId());
 		}
 		boolean nomesAgafats = true;
-		if (rolActual.equals("IPA_ADMIN") || rolActual.equals("IPA_ORGAN_ADMIN")) {
+		if (RolHelper.isAdminOrAdminOrgan(rolActual)) {
 			nomesAgafats = false;
-		} 
-		
+		}
+
 		List<MetaExpedientEntity> metaExpedientsPermesos = metaExpedientHelper.findPermesosAccioMassiva(entitatId, rolActual);
-		
+
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 		UsuariEntity usuariActual = usuariRepository.getOne(auth.getName());
 		Date dataInici = DateHelper.toDateInicialDia(filtre.getDataInici());
 		Date dataFi = DateHelper.toDateFinalDia(filtre.getDataFi());
-		
+
 		// estats
 		ExpedientEstatEnumDto chosenEstatEnum = null;
 		ExpedientEstatEntity chosenEstat = null;
@@ -327,7 +328,7 @@ public class ExpedientEstatServiceImpl implements ExpedientEstatService {
 				chosenEstat = expedientEstatRepository.getOne(estatId);
 			}
 		}
-		
+
 		if (resultEnum == ResultEnumDto.PAGE) {
 			// ================================  RETURNS PAGE (DATATABLE) ==========================================
 			Map<String, String[]> ordenacioMap = new HashMap<String, String[]>();
@@ -335,7 +336,7 @@ public class ExpedientEstatServiceImpl implements ExpedientEstatService {
             ordenacioMap.put("estat", new String[] {"estatAdditional", "estat", "id"});
             ordenacioMap.put("numeroINom", new String[] {"numero", "nom", "id"});
             ordenacioMap.put("metaExpedient.codiSiaINom", new String[] {"metaExpedient.classificacio", "metaExpedient.nom"});
-			
+
 			Page<ExpedientEntity> paginaDocuments = expedientRepositoryCommnand.findExpedientsPerCanviEstatMassiu(
 					entitat,
 					nomesAgafats,
@@ -363,9 +364,9 @@ public class ExpedientEstatServiceImpl implements ExpedientEstatService {
 							return dto;
 						}
 					});
-			
+
 			result.setPagina(paginaDto);
-		
+
 		} else {
 			// ==================================  RETURNS IDS (SELECCIONAR TOTS) ============================================
 			List<Long> idsDocuments = expedientRepositoryCommnand.findIdsExpedientsPerCanviEstatMassiu(
@@ -388,6 +389,6 @@ public class ExpedientEstatServiceImpl implements ExpedientEstatService {
 		ExpedientDto expedientDto = (ExpedientDto) contingutHelper.toContingutDto(expedient, false, false);
 		return expedientDto;
 	}
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(ExpedientEstatServiceImpl.class);
 }

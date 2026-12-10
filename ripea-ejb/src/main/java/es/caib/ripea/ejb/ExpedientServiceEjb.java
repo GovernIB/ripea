@@ -1,5 +1,6 @@
 package es.caib.ripea.ejb;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
@@ -53,7 +54,7 @@ public class ExpedientServiceEjb extends AbstractServiceEjb<ExpedientService> im
 			boolean associarInteressats,
 			Long grupId,
 			String rolActual,
-			Map<Long, Long> anexosIdsMetaDocsIdsMap, 
+			Map<Long, Long> anexosIdsMetaDocsIdsMap,
 			Long justificantIdMetaDoc,
 			Map<String, InteressatAssociacioAccioEnum> interessatsAccionsMap,
 			PrioritatEnumDto prioritat,
@@ -70,14 +71,14 @@ public class ExpedientServiceEjb extends AbstractServiceEjb<ExpedientService> im
 				associarInteressats,
 				grupId,
 				rolActual,
-				anexosIdsMetaDocsIdsMap, 
+				anexosIdsMetaDocsIdsMap,
 				justificantIdMetaDoc,
 				interessatsAccionsMap,
 				prioritat,
 				prioritatMotiu,
 				seguidor);
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public Long checkIfExistsByMetaExpedientAndNom(
@@ -92,7 +93,7 @@ public class ExpedientServiceEjb extends AbstractServiceEjb<ExpedientService> im
 	@RolesAllowed("**")
 	public ExpedientDto findById(
 			Long entitatId,
-			Long id, 
+			Long id,
 			String rolActual) {
 		return delegateService.findById(entitatId, id, rolActual);
 	}
@@ -129,7 +130,7 @@ public class ExpedientServiceEjb extends AbstractServiceEjb<ExpedientService> im
 
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_ORGAN_ADMIN"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_ORGAN_ADMIN})
 	public String agafarAdmin(
 			Long entitatId,
 			Long arxiuId,
@@ -147,7 +148,7 @@ public class ExpedientServiceEjb extends AbstractServiceEjb<ExpedientService> im
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public void alliberarAdmin(
 			Long entitatId,
 			Long id) {
@@ -181,28 +182,28 @@ public class ExpedientServiceEjb extends AbstractServiceEjb<ExpedientService> im
 		delegateService.relacioCreate(
 				entitatId,
 				id,
-				relacionatId, 
+				relacionatId,
 				rolActual);
 	}
 
 	@Override
 	@RolesAllowed("**")
 	public boolean relacioDelete(
-			Long entitatId, 
-			Long expedientId, 
-			Long relacionatId, 
+			Long entitatId,
+			Long expedientId,
+			Long relacionatId,
 			String rolActual) {
 		return delegateService.relacioDelete(
 				entitatId,
 				expedientId,
-				relacionatId, 
+				relacionatId,
 				rolActual);
 	}
 
 	@Override
 	@RolesAllowed("**")
 	public List<ExpedientDto> relacioFindAmbExpedient(
-			Long entitatId, 
+			Long entitatId,
 			Long expedientId) {
 		return delegateService.relacioFindAmbExpedient(entitatId, expedientId);
 	}
@@ -247,14 +248,14 @@ public class ExpedientServiceEjb extends AbstractServiceEjb<ExpedientService> im
 			Long entitatId,
 			ExpedientFiltreDto filtre,
 			Long expedientId,
-			PaginacioParamsDto paginacioParams, 
+			PaginacioParamsDto paginacioParams,
 			String rolActual,
 			Long organActual) {
 		return delegateService.findAmbFiltreNoRelacionat(
 				entitatId,
 				filtre,
 				expedientId,
-				paginacioParams, 
+				paginacioParams,
 				rolActual,
 				organActual);
 	}
@@ -266,7 +267,7 @@ public class ExpedientServiceEjb extends AbstractServiceEjb<ExpedientService> im
 			Long metaExpedientId, String rolActual, Long organActualId) {
 		return delegateService.findByEntitatAndMetaExpedient(
 				entitatId,
-				metaExpedientId, 
+				metaExpedientId,
 				rolActual, organActualId);
 	}
 
@@ -276,7 +277,7 @@ public class ExpedientServiceEjb extends AbstractServiceEjb<ExpedientService> im
 		return delegateService.publicarComentariPerExpedient(
 				entitatId,
 				expedientId,
-				text, 
+				text,
 				rolActual);
 	}
 
@@ -315,12 +316,12 @@ public class ExpedientServiceEjb extends AbstractServiceEjb<ExpedientService> im
 	@RolesAllowed("**")
 	public Exception retryCreateDocFromAnnex(
 			Long registreAnnexId,
-			Long metaDocumentId, 
+			Long metaDocumentId,
 			String rolActual) {
 		return delegateService.retryCreateDocFromAnnex(
-				registreAnnexId, 
-				metaDocumentId, 
-				rolActual);		
+				registreAnnexId,
+				metaDocumentId,
+				rolActual);
 	}
 
 
@@ -330,25 +331,25 @@ public class ExpedientServiceEjb extends AbstractServiceEjb<ExpedientService> im
 			Long entitatId,
 			Long expedientId,
 			Long expedientPeticioId,
-			boolean associarInteressats, 
-			String rolActual, 
+			boolean associarInteressats,
+			String rolActual,
 			Map<Long, Long> anexosIdsMetaDocsIdsMap,
 			Long justificantIdMetaDoc,
 			boolean agafarExpedient,
 			Map<String, InteressatAssociacioAccioEnum> interessatsAccionsMap) {
 		return delegateService.incorporar(
-				entitatId, 
-				expedientId, 
-				expedientPeticioId,  
-				associarInteressats, 
-				rolActual, 
+				entitatId,
+				expedientId,
+				expedientPeticioId,
+				associarInteressats,
+				rolActual,
 				anexosIdsMetaDocsIdsMap,
 				justificantIdMetaDoc,
 				agafarExpedient,
 				interessatsAccionsMap);
-		
+
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public PaginaDto<ExpedientDto> findExpedientsPerTancamentMassiu(
@@ -386,11 +387,11 @@ public class ExpedientServiceEjb extends AbstractServiceEjb<ExpedientService> im
 		return delegateService.consultaExpedientsAmbImportacio();
 	}
 	@Override
-	@RolesAllowed("IPA_ORGAN_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ORGAN_ADMIN)
 	public boolean isOrganGestorPermes (Long expedientId, String rolActual) {
 		return delegateService.isOrganGestorPermes(expedientId, rolActual);
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public Exception guardarExpedientArxiu(Long expId) {
@@ -400,8 +401,8 @@ public class ExpedientServiceEjb extends AbstractServiceEjb<ExpedientService> im
 	@RolesAllowed("**")
 	public List<ExpedientDto> findByText(
 			Long entitatId,
-			String text, 
-			String rolActual, 
+			String text,
+			String rolActual,
 			Long procedimentId,
 			Long organActual){
 		return delegateService.findByText(
@@ -431,19 +432,19 @@ public class ExpedientServiceEjb extends AbstractServiceEjb<ExpedientService> im
 	}
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_ADMIN_LECTURA", "IPA_ORGAN_ADMIN", "IPA_DISSENY"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_ADMIN_LECTURA, BaseConfig.ROLE_ORGAN_ADMIN, BaseConfig.ROLE_DISSENY})
 	public PaginaDto<ExpedientDto> findExpedientMetaExpedientPaginat(Long entitatId, Long metaExpedientId,
 			PaginacioParamsDto paginacioParams) {
 		return delegateService.findExpedientMetaExpedientPaginat(entitatId, metaExpedientId, paginacioParams);
 	}
 	@Override
-	@RolesAllowed({"IPA_ADMIN"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN})
 	public List<CodiValorDto> findByEntitat(
 			Long entitatId) {
 		return delegateService.findByEntitat(entitatId);
 
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public boolean hasReadPermissionsAny(
@@ -451,7 +452,7 @@ public class ExpedientServiceEjb extends AbstractServiceEjb<ExpedientService> im
 			Long entitatId) {
 		return delegateService.hasReadPermissionsAny(rolActual, entitatId);
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public PaginaDto<ExpedientDto> relacioFindAmbExpedientPaginat(
@@ -461,27 +462,27 @@ public class ExpedientServiceEjb extends AbstractServiceEjb<ExpedientService> im
 			PaginacioParamsDto paginacioDtoFromRequest) {
 		return delegateService.relacioFindAmbExpedientPaginat(id, filtre, expedientId, paginacioDtoFromRequest);
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public void importarExpedient(Long entitatId, Long expedientPareId, Long expedientId, String rolActual)
 			throws NotFoundException {
 		delegateService.importarExpedient(entitatId, expedientPareId, expedientId, rolActual);
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public boolean esborrarExpedientFill(Long entitatId, Long expedientPareId, Long expedientId, String rolActual)
 			throws NotFoundException {
 		return delegateService.esborrarExpedientFill(entitatId, expedientPareId, expedientId, rolActual);
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public Exception retryMoverAnnexArxiu(Long registreAnnexId) {
 		return delegateService.retryMoverAnnexArxiu(registreAnnexId);
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public long countByMetaExpedient(
@@ -491,13 +492,13 @@ public class ExpedientServiceEjb extends AbstractServiceEjb<ExpedientService> im
 				entitatId,
 				metaExpedientId);
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public ContingutVistaEnumDto getVistaUsuariActual() {
 		return delegateService.getVistaUsuariActual();
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public void setVistaUsuariActual(
@@ -509,7 +510,7 @@ public class ExpedientServiceEjb extends AbstractServiceEjb<ExpedientService> im
 	public FitxerDto exportarEniExpedient(Long entitatId, Set<Long> expedientIds, boolean ambDocuments) throws IOException {
 		return delegateService.exportarEniExpedient(entitatId, expedientIds, ambDocuments);
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public String getNom(Long id) {
@@ -531,23 +532,23 @@ public class ExpedientServiceEjb extends AbstractServiceEjb<ExpedientService> im
     public void changeExpedientsPrioritat(Long entitatId, Set<Long> expedientsId, PrioritatEnumDto prioritat) {
         delegateService.changeExpedientsPrioritat(entitatId, expedientsId, prioritat);
     }
-    
+
 	@Override
 	@RolesAllowed("**")
 	public MoureDestiVistaEnumDto getVistaMoureUsuariActual() {
 		return delegateService.getVistaMoureUsuariActual();
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public String retornaUser(Long entitatId, Long id) throws NotFoundException {
 		return delegateService.retornaUser(entitatId, id);
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public ExpedientDto findByNumeroExpedient(Long entitatId, String numeroExpedient, String rolActual) {
 		return delegateService.findByNumeroExpedient(entitatId, numeroExpedient, rolActual);
 	}
-	
+
 }

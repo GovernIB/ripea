@@ -85,6 +85,7 @@ import es.caib.plugins.arxiu.api.FirmaTipus;
 import es.caib.plugins.arxiu.api.IArxiuPlugin;
 import es.caib.plugins.arxiu.caib.ArxiuConversioHelper;
 import es.caib.plugins.arxiu.caib.ArxiuPluginCaib;
+import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.persistence.entity.CarpetaEntity;
 import es.caib.ripea.persistence.entity.ContingutEntity;
 import es.caib.ripea.persistence.entity.DispositiuEnviamentEntity;
@@ -4931,7 +4932,7 @@ public class PluginHelper {
 					missatge = "Error no especificado al validar la firma del fichero.";
 				} else if (missatge.indexOf("SignedDataNotProvided")>0) {
 					missatge = "SignedDataNotProvided: Se debe aportar el fichero original.";
-				} else if (!RolHelper.getRolsCurrentUser().contains("IPA_ADMIN")) {
+				} else if (!RolHelper.doesCurrentUserHasAdmin()) {
                     missatge = "Error al detectar firma de document. És possible que el document no es pugui guardar al Arxiu.";
                 }
                 return new SignatureInfoDto(true, true, missatge);
@@ -4967,7 +4968,7 @@ public class PluginHelper {
 						System.currentTimeMillis() - t0);
 				applicationHelper.stopTimer(sample, "METRICS@Integracions.validaFirma", "resultado", "exito", "endpoint", Utils.hasValue(validaSignaturaPlugin.getEndpoint())?validaSignaturaPlugin.getEndpoint():"N/A");
 				String missatge = throwable.getMessage();
-				if (!RolHelper.getRolsCurrentUser().contains("IPA_ADMIN")) {
+				if (!RolHelper.doesCurrentUserHasAdmin()) {
 					missatge = "Error al detectar firma de document. És possible que el document no es pugui guardar al Arxiu.";
 				}
 				return new SignatureInfoDto(true, true, missatge);

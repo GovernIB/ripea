@@ -103,7 +103,6 @@ import es.caib.ripea.service.intf.resourceservice.ExpedientPeticioResourceServic
 import es.caib.ripea.service.intf.utils.RegistreJustificantUtils;
 import es.caib.ripea.service.intf.utils.Utils;
 import es.caib.ripea.service.intf.model.UsuariResource;
-import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.resourcehelper.PerspectivesLotHelper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -225,7 +224,7 @@ public class ExpedientPeticioResourceServiceImpl extends BaseMutableResourceServ
         //Selector d'anotacions del simulador de permisos: el superusuari ha de poder triar qualsevol anotació
         //de qualsevol entitat (no treballa amb entitat actual) sense que hi intervinguin els seus permisos ACL.
         //Per a qualsevol altre rol la named query s'ignora i s'aplica el filtre habitual.
-        if (mapaNamedQueries.containsKey(UsuariResource.SIMULADOR_PERMISOS_NAMED_QUERY) && BaseConfig.ROLE_SUPER.equals(configHelper.getRolActual())) {
+        if (mapaNamedQueries.containsKey(UsuariResource.SIMULADOR_PERMISOS_NAMED_QUERY) && configHelper.isRolActualSuper()) {
         	List<Filter> filtresSimulador = filters.stream().filter(Objects::nonNull).collect(Collectors.toList());
         	return filtresSimulador.isEmpty() ? null : FilterBuilder.and(filtresSimulador).generate();
         }
@@ -637,7 +636,7 @@ public class ExpedientPeticioResourceServiceImpl extends BaseMutableResourceServ
          */
         private void actualitzarAccionsPermeses(AcceptarAnotacioForm target, Long metaExpedientId) {
             String rolActual = configHelper.getRolActual();
-            boolean esAdministrador = RolHelper.isAdminEntitat(rolActual) || RolHelper.isAdminOrgan(rolActual);
+            boolean esAdministrador = RolHelper.isAdminOrAdminOrgan(rolActual);
             boolean potCrear = true;
             boolean potIncorporar = true;
             if (!esAdministrador) {

@@ -21,7 +21,7 @@ import es.caib.ripea.service.intf.exception.NotFoundException;
 
 @Component
 public class ExpedientEstatHelper {
-	
+
 	@Autowired private ExpedientEstatRepository expedientEstatRepository;
 	@Autowired private ConversioTipusHelper conversioTipusHelper;
 	@Autowired private EntityComprovarHelper entityComprovarHelper;
@@ -35,7 +35,7 @@ public class ExpedientEstatHelper {
 	public ExpedientEstatEntity findByMetaExpedientAndCodi(MetaExpedientEntity metaExpedientEntity, String codi) {
 		return expedientEstatRepository.findByMetaExpedientAndCodi(metaExpedientEntity, codi);
 	}
-	
+
 	public ExpedientEstatEntity moveTo(
 			Long entitatId,
 			Long metaExpedientId,
@@ -45,8 +45,8 @@ public class ExpedientEstatHelper {
 
 		List<ExpedientEstatEntity> estats = expedientEstatRepository.findByMetaExpedientOrderByOrdreAsc(
 				estat.getMetaExpedient());
-		
-		int anteriorIndex = -1; 
+
+		int anteriorIndex = -1;
 		for (int i = 0; i < estats.size(); i++) {
 			if (estats.get(i).getId().equals(estat.getId())) {
 				anteriorIndex = i;
@@ -59,12 +59,12 @@ public class ExpedientEstatHelper {
 		for (int i = 0; i < estats.size(); i++) {
 			estats.get(i).updateOrdre(i);
 		}
-		
+
 		return estat;
 	}
-	
+
 	public ExpedientEntity updateEstatAdditional(Long entitatId, Long expedientId, Long estatId) {
-		
+
 		ExpedientEntity expedient = entityComprovarHelper.comprovarExpedient(
 				expedientId,
 				false,
@@ -73,9 +73,9 @@ public class ExpedientEstatHelper {
 				false,
 				false,
 				null);
-		
+
 		entityComprovarHelper.comprovarEstatExpedient(entitatId, expedientId, ExpedientEstatEnumDto.OBERT);
-		
+
 		ExpedientEstatEntity estat;
 		if (estatId != null) {
 			estat = expedientEstatRepository.getOne(estatId);
@@ -106,7 +106,7 @@ public class ExpedientEstatHelper {
 					false,
 					false);
 		}
-		
+
 		// if new state has usuari responsable agafar by this user
 		if (estat != null && estat.getResponsableCodi() != null) {
 			agafarByResponsableEstat(
@@ -159,22 +159,22 @@ public class ExpedientEstatHelper {
 				false,
 				false);
 	}
-	
+
 	public ExpedientEstatEntity updateExpedientEstat(
 			MetaExpedientEntity metaExpedientEntity,
 			ExpedientEstatEntity expEstatEntity,
 			Long entitatId,
-			ExpedientEstatDto estat, 
-			String rolActual, 
+			ExpedientEstatDto estat,
+			String rolActual,
 			Long organId) {
 		expEstatEntity.update(estat.getCodi(), estat.getNom(), estat.getColor(), metaExpedientEntity, estat.getResponsableCodi());
 		return expEstatEntity;
 	}
-	
+
 	public ExpedientEstatDto createExpedientEstat(
 			Long entitatId,
-			ExpedientEstatDto estat, 
-			String rolActual, 
+			ExpedientEstatDto estat,
+			String rolActual,
 			Long organId) {
 		logger.debug("Creant un nou estat d'expedient (" +
 				"entitatId=" + entitatId + ", " +
@@ -202,16 +202,16 @@ public class ExpedientEstatHelper {
 		} else {
 			expedientEstat.updateInicial(false);
 		}
-		
-		if (rolActual.equals("IPA_ORGAN_ADMIN")) {
+
+		if (RolHelper.isAdminOrgan(rolActual)) {
 			metaExpedientHelper.canviarRevisioADisseny(entitatId, metaExpedient.getId(), organId);
 		}
 		return conversioTipusHelper.convertir(
 				expedientEstatRepository.save(expedientEstat),
 				ExpedientEstatDto.class);
 	}
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(ExpedientEstatHelper.class);
-	
+
 
 }

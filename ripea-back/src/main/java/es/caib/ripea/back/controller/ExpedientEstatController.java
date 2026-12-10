@@ -1,8 +1,9 @@
 /**
- * 
+ *
  */
 package es.caib.ripea.back.controller;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.back.command.ExpedientEstatCommand;
 import es.caib.ripea.back.helper.*;
 import es.caib.ripea.back.helper.DatatablesHelper.DatatablesResponse;
@@ -24,7 +25,7 @@ import javax.validation.Valid;
 
 /**
  * Controlador per al llistat d'expedients dels usuaris.
- * 
+ *
  * @author Limit Tecnologies <limit@limit.es>
  */
 @Controller
@@ -35,7 +36,7 @@ public class ExpedientEstatController extends BaseAdminController {
 	private MetaExpedientService metaExpedientService;
 	@Autowired
 	private ExpedientEstatService expedientEstatService;
-	
+
 	@RequestMapping(value = "/{metaExpedientId}", method = RequestMethod.GET)
 	public String getList(
 			HttpServletRequest request,
@@ -43,18 +44,18 @@ public class ExpedientEstatController extends BaseAdminController {
 			Model model) {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		String rolActual = RolHelper.getRolActual(request);
-		model.addAttribute("esRevisor", rolActual.equals("IPA_REVISIO"));		
-		if (!rolActual.equals("IPA_REVISIO")) {
+		model.addAttribute("esRevisor", BaseConfig.ROLE_REVISIO.equals(rolActual));
+		if (!BaseConfig.ROLE_REVISIO.equals(rolActual)) {
 			comprovarAccesMetaExpedient(request, metaExpedientId);
 		}
 		MetaExpedientDto metaExpedient = metaExpedientService.findByIdAmbElements(
 				entitatActual.getId(),
-				metaExpedientId, 
+				metaExpedientId,
 				RolHelper.isRolActualAdministradorOrgan(request) ? EntitatHelper.getOrganGestorActualId(request) : null);
 		model.addAttribute(
 				"metaExpedient",
 				metaExpedient);
-		
+
 		if (metaExpedient != null && metaExpedientService.isRevisioActiva()) { // es tracta d'una modificació
 			if (RolHelper.isRolActualAdministradorOrgan(request)  && metaExpedient.getRevisioEstat() == MetaExpedientRevisioEstatEnumDto.REVISAT){
 				MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.adminOrgan.bloquejada.alerta"));
@@ -67,7 +68,7 @@ public class ExpedientEstatController extends BaseAdminController {
 		}
 
 		return "expedientEstatList";
-		
+
 	}
 
 	@RequestMapping(value = "/{metaExpedientId}/datatable", method = RequestMethod.GET)
@@ -111,7 +112,7 @@ public class ExpedientEstatController extends BaseAdminController {
 			estat = expedientEstatService.findExpedientEstatById(
 					entitatActual.getId(),
 					estatId);
-			model.addAttribute(estat);	
+			model.addAttribute(estat);
 		}
 		ExpedientEstatCommand command = null;
 		if (estat != null) {
@@ -156,10 +157,10 @@ public class ExpedientEstatController extends BaseAdminController {
 		if (command.getId() != null) {
 			expedientEstatService.updateExpedientEstat(
 					entitatActual.getId(),
-					ExpedientEstatCommand.asDto(command), 
+					ExpedientEstatCommand.asDto(command),
 					rolActual, organActual != null ? organActual.getId() : null);
-			
-			if (rolActual.equals("IPA_ORGAN_ADMIN") && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
+
+			if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual) && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
 				MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.alerta"));
 			}
 			return getModalControllerReturnValueSuccess(
@@ -170,10 +171,10 @@ public class ExpedientEstatController extends BaseAdminController {
 		} else {
 			expedientEstatService.createExpedientEstat(
 					entitatActual.getId(),
-					ExpedientEstatCommand.asDto(command), 
+					ExpedientEstatCommand.asDto(command),
 					rolActual, organActual != null ? organActual.getId() : null);
-			
-			if (rolActual.equals("IPA_ORGAN_ADMIN") && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
+
+			if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual) && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
 				MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.alerta"));
 			}
 			return getModalControllerReturnValueSuccess(
@@ -190,13 +191,13 @@ public class ExpedientEstatController extends BaseAdminController {
 			@PathVariable Long metaExpedientId,
 			@PathVariable Long expedientEstatId,
 			@PathVariable int posicio) {
-		
+
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		expedientEstatService.moveTo(
 				entitatActual.getId(),
 				metaExpedientId,
 				expedientEstatId,
-				posicio, 
+				posicio,
 				RolHelper.getRolActual(request));
 		return getAjaxControllerReturnValueSuccess(
 				request,
@@ -209,7 +210,7 @@ public class ExpedientEstatController extends BaseAdminController {
 			HttpServletRequest request,
 			@PathVariable Long metaExpedientId,
 			@PathVariable Long expedientEstatId) {
-		
+
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		String rolActual = RolHelper.getRolActual(request);
 		boolean metaExpedientPendentRevisio = metaExpedientService.isMetaExpedientPendentRevisio(entitatActual.getId(), metaExpedientId);
@@ -218,7 +219,7 @@ public class ExpedientEstatController extends BaseAdminController {
 		try {
 			expedientEstatDto = expedientEstatService.deleteExpedientEstat(
 					entitatActual.getId(),
-					expedientEstatId, 
+					expedientEstatId,
 					rolActual, organActual != null ? organActual.getId() : null);
 		}catch (Exception e) {
 			String missatge = "expedient.estat.controller.esborrat.ko";
@@ -227,8 +228,8 @@ public class ExpedientEstatController extends BaseAdminController {
 			}
 			return getAjaxControllerReturnValueError(request, "redirect:expedientEstat", missatge, e);
 		}
-		
-		if (rolActual.equals("IPA_ORGAN_ADMIN") && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
+
+		if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual) && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
 			MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.alerta"));
 		}
 		return getAjaxControllerReturnValueSuccess(

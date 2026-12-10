@@ -1,5 +1,6 @@
 package es.caib.ripea.service.resourcehelper.inici;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -29,7 +30,7 @@ class CacheIniciTest {
 	private final CacheInici cache = new CacheInici(rellotge);
 
 	private static CacheInici.Clau clau(String usuari, String element) {
-		return new CacheInici.Clau(usuari, "GOIB", "tothom", null, "ca", element);
+		return new CacheInici.Clau(usuari, "GOIB", BaseConfig.ROLE_USER, null, "ca", element);
 	}
 
 	private void avancar(Duration durada) {
@@ -52,7 +53,7 @@ class CacheIniciTest {
 		cache.obtenir(clau("u1", "A"), DOS_MINUTS, calculs::incrementAndGet, null);
 		cache.obtenir(clau("u2", "A"), DOS_MINUTS, calculs::incrementAndGet, null);
 		cache.obtenir(clau("u1", "B"), DOS_MINUTS, calculs::incrementAndGet, null);
-		cache.obtenir(new CacheInici.Clau("u1", "GOIB", "tothom", null, "es", "A"), DOS_MINUTS, calculs::incrementAndGet, null);
+		cache.obtenir(new CacheInici.Clau("u1", "GOIB", BaseConfig.ROLE_USER, null, "es", "A"), DOS_MINUTS, calculs::incrementAndGet, null);
 		assertThat(calculs.get()).isEqualTo(4);
 	}
 

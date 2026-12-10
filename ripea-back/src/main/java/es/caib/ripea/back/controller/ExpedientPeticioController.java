@@ -1,5 +1,6 @@
 package es.caib.ripea.back.controller;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -142,7 +143,7 @@ public class ExpedientPeticioController extends BaseUserOAdminOOrganController {
 			)
 		);
 		model.addAttribute("metaExpedients", metaExpedientsPermesos);
-		model.addAttribute("isRolActualAdmin", rolActual.equals("IPA_ADMIN") || rolActual.equals("IPA_ORGAN_ADMIN"));
+		model.addAttribute("isRolActualAdmin", RolHelper.isAdminOrAdminOrgan(rolActual));
 
 		List<GrupDto> grupsPermesos = expedientPeticioService.findGrupsPermesosPerAnotacions(
 				entitatActual.getId(),

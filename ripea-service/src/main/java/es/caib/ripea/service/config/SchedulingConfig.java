@@ -1,5 +1,6 @@
 package es.caib.ripea.service.config;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.helper.ConfigHelper;
 import es.caib.ripea.service.helper.IncorporacioDocumentsSegonPlaHelper;
 import es.caib.ripea.service.helper.IncorporacioDocumentsSegonPlaHelper.ProcessadorElement;
@@ -206,7 +207,7 @@ public class SchedulingConfig implements SchedulingConfigurer {
     	comprovarUsuariSistema();
     	if(SecurityContextHolder.getContext().getAuthentication()==null) {
 			// Crear un usuario autenticado simulado
-	        User user = new User(UsuariHelper.CODI_USUARI_SISTEMA, "", Collections.singletonList(new SimpleGrantedAuthority("IPA_ADMIN")));
+	        User user = new User(UsuariHelper.CODI_USUARI_SISTEMA, "", Collections.singletonList(new SimpleGrantedAuthority(BaseConfig.ROLE_ADMIN)));
 	        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
 	        SecurityContextHolder.getContext().setAuthentication(authentication);
     	}
@@ -229,7 +230,7 @@ public class SchedulingConfig implements SchedulingConfigurer {
                     + ": es tornarà a intentar a la tasca següent. " + ex.getMessage());
         }
     }
-    
+
     @Override
     public void configureTasks(ScheduledTaskRegistrar taskRegistrar) {
 
@@ -277,7 +278,7 @@ public class SchedulingConfig implements SchedulingConfigurer {
 							aplicacioService.stopTimer(sample, "METRICS@Subsystem_Background.consultarIGuardarAnotacions", "resultado", "error");
 						} finally {
                         	SecurityContextHolder.clearContext();
-                        }                 	
+                        }
                     }
                 },
                 getTrigger(codiConsultarIGuardarAnotacionsPendents)
@@ -298,7 +299,7 @@ public class SchedulingConfig implements SchedulingConfigurer {
 							tractarErrorTascaSegonPla(th, codiCanviarEstatEnDistribucio);
 						} finally {
                         	SecurityContextHolder.clearContext();
-                        }					
+                        }
 					}
 		        },
                 getTrigger(codiCanviarEstatEnDistribucio)
@@ -334,7 +335,7 @@ public class SchedulingConfig implements SchedulingConfigurer {
 							tractarErrorTascaSegonPla(th, codiEnviarEmailsInformantDeNouComentariPerProcediment);
 						} finally {
                         	SecurityContextHolder.clearContext();
-                        }                      
+                        }
                     }
                 },
                 getTrigger(codiEnviarEmailsInformantDeNouComentariPerProcediment)
@@ -357,7 +358,7 @@ public class SchedulingConfig implements SchedulingConfigurer {
                         	}
                         } catch(Throwable th) {
                         	tractarErrorTascaSegonPla(th, codiEnviarEmailsAgrupats);
-                        	aplicacioService.stopTimer(sample, "METRICS@Subsystem_Background.enviarEmailsAgrupats", "resultado", "error");                     	
+                        	aplicacioService.stopTimer(sample, "METRICS@Subsystem_Background.enviarEmailsAgrupats", "resultado", "error");
                         } finally {
                         	SecurityContextHolder.clearContext();
                         }
@@ -454,7 +455,7 @@ public class SchedulingConfig implements SchedulingConfigurer {
                 },
                 getTrigger(codiConsultaDeCanvisAlOrganigrama)
         );
-        
+
         addTask(
                 codiTancarExpedientsEnArxiu,
                 new Runnable() {
@@ -496,7 +497,7 @@ public class SchedulingConfig implements SchedulingConfigurer {
                 },
                 getTrigger(codiGenerarJsonMetriques)
         );
-        
+
         addTask(
         		codiGenerarEstadistiquesDiaries,
                 new Runnable() {
@@ -973,6 +974,6 @@ public class SchedulingConfig implements SchedulingConfigurer {
 		monitorTasquesService.error(codiTasca, errMsg);
 		aplicacioService.excepcioSave(codiTasca, th);
 	}
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(SchedulingConfig.class);
 }

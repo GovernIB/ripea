@@ -1,5 +1,6 @@
 package es.caib.ripea.ejb;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.io.IOException;
 import java.nio.file.NoSuchFileException;
 import java.util.List;
@@ -26,20 +27,20 @@ public class EntitatServiceEjb extends AbstractServiceEjb<EntitatService> implem
 	}
 
 	@Override
-	@RolesAllowed("IPA_SUPER")
+	@RolesAllowed(BaseConfig.ROLE_SUPER)
 	public EntitatDto create(EntitatDto entitat) {
 		return delegateService.create(entitat);
 	}
 
 	@Override
-	@RolesAllowed("IPA_SUPER")
+	@RolesAllowed(BaseConfig.ROLE_SUPER)
 	public EntitatDto update(
 			EntitatDto entitat) {
 		return delegateService.update(entitat);
 	}
 
 	@Override
-	@RolesAllowed("IPA_SUPER")
+	@RolesAllowed(BaseConfig.ROLE_SUPER)
 	public EntitatDto updateActiva(
 			Long id,
 			boolean activa) {
@@ -47,7 +48,7 @@ public class EntitatServiceEjb extends AbstractServiceEjb<EntitatService> implem
 	}
 
 	@Override
-	@RolesAllowed("IPA_SUPER")
+	@RolesAllowed(BaseConfig.ROLE_SUPER)
 	public EntitatDto delete(
 			Long id) {
 		return delegateService.delete(id);
@@ -60,13 +61,13 @@ public class EntitatServiceEjb extends AbstractServiceEjb<EntitatService> implem
 	}
 
 	@Override
-	@RolesAllowed("IPA_SUPER")
+	@RolesAllowed(BaseConfig.ROLE_SUPER)
 	public EntitatDto findByCodi(String codi) {
 		return delegateService.findByCodi(codi);
 	}
 
 	@Override
-	@RolesAllowed("IPA_SUPER")
+	@RolesAllowed(BaseConfig.ROLE_SUPER)
 	public PaginaDto<EntitatDto> findPaginat(PaginacioParamsDto paginacioParams) {
 		return delegateService.findPaginat(paginacioParams);
 	}
@@ -78,13 +79,13 @@ public class EntitatServiceEjb extends AbstractServiceEjb<EntitatService> implem
 	}
 
 	@Override
-	@RolesAllowed("IPA_SUPER")
+	@RolesAllowed(BaseConfig.ROLE_SUPER)
 	public List<PermisDto> findPermisSuper(Long id) {
 		return delegateService.findPermisSuper(id);
 	}
 
 	@Override
-	@RolesAllowed("IPA_SUPER")
+	@RolesAllowed(BaseConfig.ROLE_SUPER)
 	public void updatePermisSuper(
 			Long id,
 			PermisDto permis) {
@@ -93,7 +94,7 @@ public class EntitatServiceEjb extends AbstractServiceEjb<EntitatService> implem
 				permis);
 	}
 	@Override
-	@RolesAllowed("IPA_SUPER")
+	@RolesAllowed(BaseConfig.ROLE_SUPER)
 	public void deletePermisSuper(
 			Long id,
 			Long permisId) {
@@ -103,13 +104,13 @@ public class EntitatServiceEjb extends AbstractServiceEjb<EntitatService> implem
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public List<PermisDto> findPermisAdmin(Long id) {
 		return delegateService.findPermisAdmin(id);
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public void updatePermisAdmin(
 			Long id,
 			PermisDto permis) {
@@ -118,7 +119,7 @@ public class EntitatServiceEjb extends AbstractServiceEjb<EntitatService> implem
 				permis);
 	}
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public void deletePermisAdmin(
 			Long id,
 			Long permisId) {
@@ -146,7 +147,7 @@ public class EntitatServiceEjb extends AbstractServiceEjb<EntitatService> implem
 	}
 
 	@Override
-	@RolesAllowed({"IPA_SUPER", "IPA_ADMIN"})
+	@RolesAllowed({BaseConfig.ROLE_SUPER, BaseConfig.ROLE_ADMIN})
 	public List<EntitatDto> findAll() {
 		return delegateService.findAll();
 	}

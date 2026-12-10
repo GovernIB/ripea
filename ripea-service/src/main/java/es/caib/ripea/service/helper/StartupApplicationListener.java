@@ -19,6 +19,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.persistence.entity.GrupEntity;
 import es.caib.ripea.persistence.entity.ProcesosInicialsEntity;
 import es.caib.ripea.persistence.repository.ExpedientRepository;
@@ -50,15 +51,15 @@ public class StartupApplicationListener implements ApplicationListener<ContextRe
     private Authentication auth;
 
     @Synchronized
-    @Override 
+    @Override
     public void onApplicationEvent(ContextRefreshedEvent event) {
 
     	counter++;
-    	
+
     	log.info("onApplicationEvent: " + counter);
-    	
+
     	if (counter == 1) {
-    		
+
     		log.info("Executant processos inicials.");
             addCustomAuthentication();
             try {
@@ -72,15 +73,15 @@ public class StartupApplicationListener implements ApplicationListener<ContextRe
                             break;
                         case GENERAR_EXPEDIENT_NUMERO:
                         	generateNumeroAllExpedients();
-                          break;          
+                          break;
                         case GENERAR_MISSING_HISTORICS:
                         	generateMissingHistorics();
-                          break;            
+                          break;
                         case ORGANS_DESCARREGAR_NOM_CATALA:
                             organsDescarregarNomCatala();
                         case GRUPS_PERMISOS:
                         	crearPermisosDeGrupsJaCreats();
-                          break;                              
+                          break;
                         default:
                             log.error("Procés inicial no definit");
                             break;
@@ -94,7 +95,7 @@ public class StartupApplicationListener implements ApplicationListener<ContextRe
 	                try (FileInputStream inputStream = new FileInputStream(rutaPropertiesJboss)) {
 	                    // Cargar el archivo de propiedades
 	                    properties.load(inputStream);
-	
+
 	                    // Configurar cada propiedad en el sistema
 	                    properties.forEach((key, value) -> {
 	                        String keyStr = key.toString();
@@ -102,7 +103,7 @@ public class StartupApplicationListener implements ApplicationListener<ContextRe
 	                        System.setProperty(keyStr, valueStr);
 	                        log.info("Propietat carregada al sistema: "+keyStr);
 	                    });
-	
+
 	                } catch (IOException e) {
 	                	log.error("Error al cargar el archivo de propiedades: " + e.getMessage());
 	                }
@@ -110,12 +111,12 @@ public class StartupApplicationListener implements ApplicationListener<ContextRe
 
                 configService.crearPropietatsConfigPerEntitats();
                 configService.actualitzarPropietatsJBossBdd();
-                
+
             } catch (Exception ex) {
                 log.error("Errror executant els processos inicials", ex);
             }
             restoreAuthentication();
-			
+
 		}
     }
 
@@ -128,9 +129,9 @@ public class StartupApplicationListener implements ApplicationListener<ContextRe
             }
         };
         List<GrantedAuthority> rols = new ArrayList<>();
-        rols.add(new SimpleGrantedAuthority("IPA_SUPER"));
-        rols.add(new SimpleGrantedAuthority("IPA_ADMIN"));
-        rols.add(new SimpleGrantedAuthority("tothom"));
+        rols.add(new SimpleGrantedAuthority(BaseConfig.ROLE_SUPER));
+        rols.add(new SimpleGrantedAuthority(BaseConfig.ROLE_ADMIN));
+        rols.add(new SimpleGrantedAuthority(BaseConfig.ROLE_USER));
         Authentication authentication =  new UsernamePasswordAuthenticationToken(principal, "N/A", rols);
         SecurityContextHolder.getContext().setAuthentication(authentication);
     }
@@ -140,46 +141,46 @@ public class StartupApplicationListener implements ApplicationListener<ContextRe
     }
 
 	public void generateMissingHistorics() {
-    	
+
 		try {
-			
+
 	    	log.info("Generating missing logs. Start");
 
 	    	// generating historics for days 15/06/2022 - 13/09/2022
 			Date day_15_06_2022 = DateHelper.getDay(15, 6, 2022);
 			Date day_13_09_2022 = DateHelper.getDay(13, 9, 2022);
 			List<Date> days = DateHelper.getDatesBetween(day_15_06_2022, day_13_09_2022);
-			
+
 			for (Date date : days) {
 				if (historicHelper.checkIfHistoricsExist(date, HistoricTipusEnumDto.DIARI)) {
-					log.info("Historics already exist for day: "  + DateHelper.getDayString(date));                        
+					log.info("Historics already exist for day: "  + DateHelper.getDayString(date));
 				} else {
 					log.info("Generating historics for day: " + DateHelper.getDayString(date));
 					historicHelper.computeData(date, HistoricTipusEnumDto.DIARI);
 				}
 			}
-			
+
 			// generating historics for months 06/2022 - 08/2022
 			Date month_06_2022 = DateHelper.getMonth(6, 2022);
 			Date month_07_2022 = DateHelper.getMonth(7, 2022);
 			Date month_08_2022 = DateHelper.getMonth(8, 2022);
-			
+
 			List<Date> months = Arrays.asList(month_06_2022, month_07_2022, month_08_2022);
 			for (Date month : months) {
 				if (historicHelper.checkIfHistoricsExist(month, HistoricTipusEnumDto.MENSUAL)) {
-					log.info("Historics already exist for month: "  + DateHelper.getMonthString(month));                        
+					log.info("Historics already exist for month: "  + DateHelper.getMonthString(month));
 				} else {
 					log.info("Generating historics for month: " + DateHelper.getMonthString(month));
 					historicHelper.computeData(month, HistoricTipusEnumDto.MENSUAL);
 				}
 			}
-			
+
 	    	log.info("Generating missing logs. End");
 		} catch (Exception e) {
 			log.error("Error on generating missing logs", e);
 		}
     }
-	
+
     private void organsDescarregarNomCatala(){
     	try {
 			organGestorHelper.organsDescarregarNomCatala();
@@ -187,12 +188,12 @@ public class StartupApplicationListener implements ApplicationListener<ContextRe
 			log.error("Error al descarregar noms catalans", e);
 		}
     }
-    
+
     private void crearPermisosDeGrupsJaCreats(){
     	try {
-    		
+
     		List<GrupEntity> grups = grupRepository.findAll();
-    		
+
     		for (GrupEntity grup : grups) {
         		PermisDto dto = new PermisDto();
         		dto.setRead(true);
@@ -200,14 +201,14 @@ public class StartupApplicationListener implements ApplicationListener<ContextRe
         		dto.setPrincipalNom(grup.getRol());
         		grupHelper.crearPermisosDeGrup(grup.getId(), dto);
 			}
-    		
+
 		} catch (Exception e) {
 			log.error("Error al afegir permisos als grups", e);
 		}
     }
-    
+
     private void generateNumeroAllExpedients(){
-    	
+
 		List<Long> ids = expedientRepository.findAllIdsNumeroNotNull();
 		if (ids != null) {
 			int i = 0;

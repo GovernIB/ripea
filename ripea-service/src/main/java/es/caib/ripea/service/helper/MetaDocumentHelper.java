@@ -76,11 +76,11 @@ public class MetaDocumentHelper {
 	@Autowired private ConfigHelper configHelper;
 
 	public void moveTo(Long metaDocumentId, int posicio) throws NotFoundException {
-		
+
 		MetaDocumentEntity metaDocument = metaDocumentRepository.findById(metaDocumentId).get();
 		List<MetaDocumentEntity> metaDocuments = metaDocumentRepository.findByMetaExpedientOrderByOrdreAsc(metaDocument.getMetaExpedient());
 
-		int anteriorIndex = -1; 
+		int anteriorIndex = -1;
 		for (int i = 0; i < metaDocuments.size(); i++) {
 			if (metaDocuments.get(i).getId().equals(metaDocument.getId())) {
 				anteriorIndex = i;
@@ -94,9 +94,9 @@ public class MetaDocumentHelper {
 			metaDocuments.get(i).updateOrdre(i);
 		}
 	}
-	
+
 	public void marcarPerDefecte(
-			Long entitatId, 
+			Long entitatId,
 			Long metaExpedientId,
 			Long metaDocumentId,
 			boolean remove) {
@@ -104,8 +104,8 @@ public class MetaDocumentHelper {
 				entitatId,
 				false,
 				false,
-				false, 
-				false, 
+				false,
+				false,
 				true);
 		MetaDocumentEntity currentMetaDocument = entityComprovarHelper.comprovarMetaDocument(
 				metaDocumentId);
@@ -115,17 +115,17 @@ public class MetaDocumentHelper {
 				metaExpedientId);
 //		Recupera els metadocuments del mateix procediment
 		Set<MetaDocumentEntity> metaDocuments = metaExpedientEntity.getMetaDocuments();
-		
+
 		for (MetaDocumentEntity metaDocumentEntity : metaDocuments) {
 			if (metaDocumentEntity.isPerDefecte()) {
 				metaDocumentEntity.updatePerDefecte(false);
 			}
 		}
-		
+
 		if (!remove) {
 			currentMetaDocument.updatePerDefecte(true);
 		}
-		
+
 		contingutLogHelper.logProcedimentObjecte(
 				metaExpedientEntity.getId(),
 				LogTipusEnumDto.MODIFICACIO,
@@ -135,19 +135,19 @@ public class MetaDocumentHelper {
 				currentMetaDocument.getCodi(),
 				currentMetaDocument.getNom());
 	}
-	
+
 	public MetaDocumentEntity delete(Long entitatId, Long metaExpedientId, Long id, String rolActual, Long organId) {
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(
 				entitatId,
 				false,
 				false,
-				false, 
-				false, 
+				false,
+				false,
 				true);
 
 		MetaExpedientEntity metaExpedientEntity = null;
 		MetaDocumentEntity metaDocumentEntity = null;
-		
+
 		if (metaExpedientId!=null) {
 			metaExpedientEntity = entityComprovarHelper.comprovarMetaExpedient(entitat, metaExpedientId);
 			metaDocumentEntity = entityComprovarHelper.comprovarMetaDocument(entitat, metaExpedientEntity, id);
@@ -161,21 +161,21 @@ public class MetaDocumentHelper {
 		if (docs != null && !docs.isEmpty()) {
 			throw new ExisteixenDocumentsException();
 		}
-		
+
 		//Eliminar les possibles validacions sobre el document
 		List<MetaExpedientTascaValidacioEntity> validacionsDoc = metaExpedientTascaValidacioRepository.findByItemValidacioAndItemId(
 				ItemValidacioTascaEnum.DOCUMENT,
 				id);
-		
+
 		if (validacionsDoc!=null && validacionsDoc.size()>0) {
 			metaExpedientTascaValidacioRepository.deleteAll(validacionsDoc);
 		}
-		
+
 		metaDocumentRepository.delete(metaDocumentEntity);
-		if (rolActual.equals("IPA_ORGAN_ADMIN")) {
+		if (RolHelper.isAdminOrgan(rolActual)) {
 			metaExpedientHelper.canviarRevisioADisseny(entitatId, metaExpedientEntity.getId(), organId);
 		}
-		
+
 		//Hi ha metaDocuments generics (sense procediment)
 		if (metaExpedientEntity!=null) {
 			contingutLogHelper.logProcedimentObjecte(
@@ -187,28 +187,28 @@ public class MetaDocumentHelper {
 					metaDocumentEntity.getCodi(),
 					metaDocumentEntity.getNom());
 		}
-		
+
 		return metaDocumentEntity;
 	}
-	
+
 	public MetaDocumentEntity updateActiu(
 			Long entitatId,
 			Long metaExpedientId,
 			Long metaDocumentId,
 			boolean actiu,
 			String rolActual) {
-		
+
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(
 				entitatId,
 				false,
 				false,
-				false, 
-				false, 
+				false,
+				false,
 				true);
-		
+
 		MetaExpedientEntity metaExpedientEntity = null;
 		MetaDocumentEntity metaDocumentEntity = null;
-		
+
 		if (metaExpedientId!=null) {
 			metaExpedientEntity = entityComprovarHelper.comprovarMetaExpedient(entitat, metaExpedientId);
 			metaDocumentEntity = entityComprovarHelper.comprovarMetaDocument(entitat, metaExpedientEntity, metaDocumentId);
@@ -219,7 +219,7 @@ public class MetaDocumentHelper {
 
 		metaDocumentEntity.updateActiu(actiu);
 
-		if (rolActual.equals("IPA_ORGAN_ADMIN")) {
+		if (RolHelper.isAdminOrgan(rolActual)) {
 			metaExpedientHelper.canviarRevisioADisseny(entitatId, metaExpedientEntity.getId(), null);
 		}
 
@@ -228,7 +228,7 @@ public class MetaDocumentHelper {
 		if (metaDocumentEntity.getMultiplicitat() != null && metaDocumentEntity.getMultiplicitat().esObligatoria()) {
 			evictErrorsValidacioAndNotify(entitat.getId(), metaExpedientEntity!=null?metaExpedientEntity.getId():null, false);
 		}
-		
+
 		//Hi ha metaDocuments generics (sense procediment)
 		if (metaExpedientEntity!=null) {
 			contingutLogHelper.logProcedimentObjecte(
@@ -240,10 +240,10 @@ public class MetaDocumentHelper {
 					metaDocumentEntity.getCodi(),
 					metaDocumentEntity.getNom());
 		}
-		
+
 		return metaDocumentEntity;
 	}
-	
+
 	//Nomes es crida desde els serveis ResourceService.
 	//El evict de validacions dels expedients del procediment es fa en segon pla i després del commit (veure
 	//TransactionAfterCommitUtils i ValidacioCacheEvictHelper). Ja no es notifica per SSE: la validesa es recalcula
@@ -257,7 +257,7 @@ public class MetaDocumentHelper {
 							metaExpId, ExpedientEstatEnumDto.OBERT));
 		}
 	}
-	
+
 	public MetaDocumentEntity update(
 			Long metaExpedientId,
 			MetaDocumentDto metaDocument,
@@ -330,18 +330,18 @@ public class MetaDocumentHelper {
 					metaDocumentEntity.getCodi(),
 					metaDocumentEntity.getNom());
 		}
-		
+
 		return metaDocumentEntity;
 	}
-	
+
 	//Es crida desde el servei de BASEBOOT despres del create
 	public void updateFluxosFirmaMetaDoc(Long metaDocumentEntityId, String[] newFluxos) {
 		metaDocumentRepository.findById(metaDocumentEntityId).get();
 	}
-	
+
 	@Transactional(dontRollbackOn = SistemaExternException.class)
 	private void updateFluxos(MetaDocumentEntity metaDocumentEntity, String[] newFluxos) {
-		
+
 		if (newFluxos!=null && newFluxos.length>0) {
 
 			for (String fluxId : newFluxos) {
@@ -368,15 +368,15 @@ public class MetaDocumentHelper {
 					metaDocumentFluxPortafibRepository.save(metaDocumentFluxPortafibEntity);
 				}
 			}
-			
+
 		}
-		
+
 		//Eliminar els fluxos anteriors que ja no apliquen segons el DTO rebut
-		metaDocumentEntity.getFluxosFirma().removeIf(flux -> 
+		metaDocumentEntity.getFluxosFirma().removeIf(flux ->
 			!Arrays.asList(newFluxos).contains(flux.getPortafirmesFluxId())
 		);
 	}
-	
+
 	public MetaDocumentEntity create(
 			Long entitatId,
 			Long metaExpedientId,
@@ -386,20 +386,20 @@ public class MetaDocumentHelper {
 			byte[] plantillaContingut,
 			String rolActual,
 			Long organId) {
-		
+
 		Timer.Sample sample = Timer.start(applicationHelper.getMeterRegistry());
-		
+
 		try {
-		
+
 			logger.debug("Creant un nou meta-document (entitatId=" + entitatId + ", metaExpedientId=" + metaExpedientId + ", metaDocument=" + metaDocument + ")");
-	
+
 			EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(
 					entitatId,
 					false,
 					false,
-					false, 
+					false,
 					true, false);
-			
+
 			MetaExpedientEntity metaExpedientEntity = null;
 			int ordre = 0;
 			//El Metadocument pot ser generic (sense associar a un procediment)
@@ -408,12 +408,12 @@ public class MetaDocumentHelper {
 				ordre = metaDocumentRepository.countByMetaExpedient(metaExpedientEntity);
 				evictErrorsValidacioAndNotify(entitat.getId(), metaExpedientEntity!=null?metaExpedientEntity.getId():null, false);
 			}
-			
+
 			PinbalServeiEntity pinbalServeiEntity = null;
 			if (metaDocument.getPinbalServei()!=null && metaDocument.getPinbalServei().getId()!=null) {
 				pinbalServeiEntity = pinbalServeiRepository.findById(metaDocument.getPinbalServei().getId()).orElse(null);
 			}
-			
+
 			MetaDocumentEntity newMetaDocumententity = MetaDocumentEntity.getBuilder(
 					entitat,
 					metaDocument.getCodi(),
@@ -439,27 +439,27 @@ public class MetaDocumentHelper {
 					portafirmesFluxTipus(metaDocument.getPortafirmesFluxTipus()).
 					pinbalServei(pinbalServeiEntity).
 					build();
-			
+
 			newMetaDocumententity.updatePerDefecte(metaDocument.isPerDefecte());
 			newMetaDocumententity.setPinbalUtilitzarCifOrgan(metaDocument.isPinbalUtilitzarCifOrgan());
-			
+
 			if (plantillaContingut != null) {
 				newMetaDocumententity.updatePlantilla(
 						plantillaNom,
 						plantillaContentType,
 						plantillaContingut);
 			}
-			
-			if ("IPA_ORGAN_ADMIN".equals(rolActual)) {
+
+			if (RolHelper.isAdminOrgan(rolActual)) {
 				metaExpedientHelper.canviarRevisioADisseny(entitatId, metaExpedientId, organId);
 			}
-	
+
 			newMetaDocumententity = metaDocumentRepository.save(newMetaDocumententity);
-	
+
 			updateFluxos(newMetaDocumententity, metaDocument.getPortafirmesFluxosId());
 
 			applicationHelper.stopTimer(sample, "METRICS@Subsystem_Procediment.metaDoc", "resultado", "exito");
-		
+
 			//Hi ha metaDocuments generics (sense procediment)
 			if (metaExpedientEntity!=null) {
 				contingutLogHelper.logProcedimentObjecte(
@@ -471,15 +471,15 @@ public class MetaDocumentHelper {
 						newMetaDocumententity.getCodi(),
 						newMetaDocumententity.getNom());
 			}
-			
+
 			return newMetaDocumententity;
-			
+
 		} catch (Exception e) {
 			applicationHelper.stopTimer(sample, "METRICS@Subsystem_Procediment.metaDoc", "resultado", "error");
 			throw e;
-		}			
+		}
 	}
-	
+
 	public MetaDocumentEntity findByCodiAndProcediment(MetaExpedientEntity metaExpedientEntity, String codi) {
 		return metaDocumentRepository.findByMetaExpedientAndCodi(metaExpedientEntity, codi);
 	}
@@ -718,7 +718,7 @@ public class MetaDocumentHelper {
 		if (metaDocument == null || !MetaDocumentPerDefecteEnumDto.isCodiPerDefecte(metaDocument.getCodi())) {
 			return true;
 		}
-		return BaseConfig.ROLE_ADMIN.equals(configHelper.getRolActual());
+		return configHelper.isRolActualAdmin();
 	}
 
 	/**
@@ -740,9 +740,9 @@ public class MetaDocumentHelper {
 	}
 
 	public List<MetaDocumentEntity> findActiusPerCreacio(EntitatEntity entitat, Long contingutId, Long metaExpedientId, boolean findAllMarkDisponiblesPerCreacio) {
-		
+
 		List<MetaDocumentEntity> metaDocuments = new ArrayList<>();
-		
+
 		if (contingutId != null) {
 			ContingutEntity contingut = entityComprovarHelper.comprovarContingut(
 					contingutId);
@@ -750,34 +750,34 @@ public class MetaDocumentHelper {
 					contingut,
 					true,
 					false,
-					false, 
+					false,
 					null);
 			metaDocuments = findMetaDocumentsDisponiblesPerCreacio(
 					entitat,
-					expedient, 
-					null, 
+					expedient,
+					null,
 					findAllMarkDisponiblesPerCreacio);
 		} else {
 			MetaExpedientEntity metaExpedient =  metaExpedientRepository.findById(metaExpedientId).get();
 			metaDocuments = findMetaDocumentsDisponiblesPerCreacio(
 					entitat,
-					null, 
-					metaExpedient, 
+					null,
+					metaExpedient,
 					findAllMarkDisponiblesPerCreacio);
 		}
 		return metaDocuments;
 	}
-	
+
 	public List<MetaDocumentEntity> findActiusPerModificacio(EntitatEntity entitat, Long documentId) {
-		
+
 		DocumentEntity document = entityComprovarHelper.comprovarDocument(entitat,null,documentId,false,false,false,false);
 		ExpedientEntity expedientSuperior = contingutHelper.getExpedientSuperior(document, true,false,false, null);
 		// Han de ser els mateixos que per a la creació però afegit el meta-document
 		// del document que es vol modificar
 		List<MetaDocumentEntity> metaDocuments = findMetaDocumentsDisponiblesPerCreacio(
 				entitat,
-				expedientSuperior, 
-				null, 
+				expedientSuperior,
+				null,
 				false);
 		if (document.getMetaDocument() != null && !metaDocuments.contains(document.getMetaDocument())) {
 			metaDocuments.add(document.getMetaDocument());
@@ -791,28 +791,28 @@ public class MetaDocumentHelper {
 		});
 		return metaDocuments;
 	}
-	
+
 	public List<MetaDocumentEntity> findMetaDocumentsDisponiblesPerCreacio(
 			EntitatEntity entitat,
-			ExpedientEntity expedient, 
-			MetaExpedientEntity metaExpedient, 
+			ExpedientEntity expedient,
+			MetaExpedientEntity metaExpedient,
 			boolean findAllMarkDisponiblesPerCreacio) {
-		
+
 		long t1 = System.currentTimeMillis();
-		
+
 		List<MetaDocumentEntity> metaDocuments = new ArrayList<MetaDocumentEntity>();
-		
+
 		// Dels meta-documents actius pel meta-expedient només deixa els que encara es poden afegir segons la multiplicitat.
 		List<MetaDocumentEntity> metaDocumentsDelMetaExpedient = metaDocumentRepository.findByMetaExpedientAndActiuTrue(
 				expedient != null ? expedient.getMetaExpedient() : metaExpedient);
-		
+
 		if (expedient != null) {
-			
+
 			// Nomes retorna els documents que no s'hagin esborrat
 			List<DocumentEntity> documents = documentRepository.findByExpedientAndEsborrat(
 					expedient,
 					0);
-			
+
 			for (MetaDocumentEntity metaDocument: metaDocumentsDelMetaExpedient) {
 				boolean afegir = true;
 				for (DocumentEntity document: documents) {
@@ -842,13 +842,13 @@ public class MetaDocumentHelper {
 			metaDocuments = metaDocumentsDelMetaExpedient;
 		}
 
-		
+
     	if (expedient != null && cacheHelper.mostrarLogsRendiment())
     		logger.info("findMetaDocumentsDisponiblesPerCreacio time (" + expedient.getId() + "):  " + (System.currentTimeMillis() - t1) + " ms");
-		
+
 		return metaDocuments;
 	}
-	
+
 	public List<MetaDocumentEntity> findMetaDocumentsPinbalDisponiblesPerCreacio(ExpedientEntity expedientEntity) {
 		List<MetaDocumentEntity> aux = findMetaDocumentsDisponiblesPerCreacio(null, expedientEntity, null, false);
 		List<MetaDocumentEntity> resultat = new ArrayList<MetaDocumentEntity>();
@@ -861,7 +861,7 @@ public class MetaDocumentHelper {
 		}
 		return resultat;
 	}
-	
+
 	public List<MetaDocumentEntity> findMetaDocumentsPinbalDisponiblesPerCreacio(Long expedientId) {
 		return findMetaDocumentsPinbalDisponiblesPerCreacio(expedientRepository.findById(expedientId).get());
 	}
