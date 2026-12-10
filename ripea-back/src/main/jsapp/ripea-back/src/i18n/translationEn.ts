@@ -935,10 +935,6 @@ const translationEn = {
                 dataBasic: "Basic data",
                 dataInteressat: "Interested party data",
                 dataEspecific: "Specific data",
-                dadesRegistrals: "Registry data",
-                fetRegistral: "Registry fact",
-                naixement: "Birth",
-                dadesAdicionals: "Additional data",
                 dataOther: "Other data",
                 senseTipus: "No type assigned",
                 extensio: "Extension",
@@ -965,6 +961,34 @@ const translationEn = {
                     button: "PINBAL query",
                     title: "New PINBAL query",
                     ok: "Document created from PINBAL query '{{codiServeiPinbal}}'",
+                    formulari: {
+                        carregant: "Loading the PINBAL service specific data...",
+                        error: "The PINBAL service specific data could not be retrieved",
+                        validacio: {
+                            EXPRESSIO_REGULAR: "The characters that can be used in this field are limited: {{expressio}}",
+                            NUM_RANG: "Whole number between {{minim}} and {{maxim}}.",
+                            NUM_MINIM: "Whole number equal to or greater than {{minim}}.",
+                            NUM_MAXIM: "Whole number equal to or less than {{maxim}}.",
+                            DATA_COMPARACIO: {
+                                LT: "Must be earlier than “{{camp}}”.",
+                                LTE: "Must be the same as or earlier than “{{camp}}”.",
+                                GT: "Must be later than “{{camp}}”.",
+                                GTE: "Must be the same as or later than “{{camp}}”.",
+                                EQ: "Must be the same as “{{camp}}”.",
+                                NEQ: "Must be different from “{{camp}}”.",
+                            },
+                            DATA_DIFERENCIA: {
+                                LT: "The difference from “{{camp}}” must be less than {{durada}}.",
+                                LTE: "The difference from “{{camp}}” must be at most {{durada}}.",
+                                GT: "The difference from “{{camp}}” must be more than {{durada}}.",
+                                GTE: "The difference from “{{camp}}” must be at least {{durada}}.",
+                                EQ: "The difference from “{{camp}}” must be exactly {{durada}}.",
+                                NEQ: "The difference from “{{camp}}” cannot be {{durada}}.",
+                            },
+                            unitatSingular: {DIES: "{{n}} day", MESOS: "{{n}} month", ANYS: "{{n}} year"},
+                            unitatPlural: {DIES: "{{n}} days", MESOS: "{{n}} months", ANYS: "{{n}} years"},
+                        },
+                    },
                 },
 				import: {
 					close: {
@@ -2276,6 +2300,9 @@ const translationEn = {
         pinbalServei: {
             title: "Pinbal service",
             action: {
+                new: {
+                    ok: "PINBAL service successfully created",
+                },
                 update: {
                     ok: "Pinbal service successfully updated",
                 },

@@ -937,10 +937,6 @@ const translationCa = {
                 dataBasic: "Dades bàsiques",
                 dataInteressat: "Dades interessat",
                 dataEspecific: "Dades específiques",
-                dadesRegistrals: "Dades registrals",
-                fetRegistral: "Fet registral",
-                naixement: "Naixement",
-                dadesAdicionals: "Dades addicionals",
                 dataOther: "Altres dades",
                 senseTipus: 'Sense tipus assignat',
                 extensio: "Extensio",
@@ -967,6 +963,34 @@ const translationCa = {
                     button: "Consulta",
                     title: "Nova consulta PINBAL",
                     ok: "S'ha creat el document a partir de la consulta pinbal '{{codiServeiPinbal}}'",
+                    formulari: {
+                        carregant: "Carregant les dades específiques del servei PINBAL...",
+                        error: "No s'han pogut obtenir les dades específiques del servei PINBAL",
+                        validacio: {
+                            EXPRESSIO_REGULAR: "Els caràcters que es poden fer servir en aquest camp estan limitats: {{expressio}}",
+                            NUM_RANG: "Nombre enter entre {{minim}} i {{maxim}}.",
+                            NUM_MINIM: "Nombre enter igual o superior a {{minim}}.",
+                            NUM_MAXIM: "Nombre enter igual o inferior a {{maxim}}.",
+                            DATA_COMPARACIO: {
+                                LT: "Ha de ser anterior a «{{camp}}».",
+                                LTE: "Ha de ser igual o anterior a «{{camp}}».",
+                                GT: "Ha de ser posterior a «{{camp}}».",
+                                GTE: "Ha de ser igual o posterior a «{{camp}}».",
+                                EQ: "Ha de coincidir amb «{{camp}}».",
+                                NEQ: "Ha de ser diferent de «{{camp}}».",
+                            },
+                            DATA_DIFERENCIA: {
+                                LT: "La diferència amb «{{camp}}» ha de ser inferior a {{durada}}.",
+                                LTE: "La diferència amb «{{camp}}» ha de ser com a màxim de {{durada}}.",
+                                GT: "La diferència amb «{{camp}}» ha de ser superior a {{durada}}.",
+                                GTE: "La diferència amb «{{camp}}» ha de ser com a mínim de {{durada}}.",
+                                EQ: "La diferència amb «{{camp}}» ha de ser exactament de {{durada}}.",
+                                NEQ: "La diferència amb «{{camp}}» no pot ser de {{durada}}.",
+                            },
+                            unitatSingular: {DIES: "{{n}} dia", MESOS: "{{n}} mes", ANYS: "{{n}} any"},
+                            unitatPlural: {DIES: "{{n}} dies", MESOS: "{{n}} mesos", ANYS: "{{n}} anys"},
+                        },
+                    },
                 },
 				import: {
 					close: {
@@ -2278,6 +2302,9 @@ const translationCa = {
         pinbalServei: {
             title: "Servei pinbal",
             action: {
+                new: {
+                    ok: "Servei PINBAL donat d'alta correctament",
+                },
                 update: {
                     ok: "Servei pinbal modificat correctament",
                 },
