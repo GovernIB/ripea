@@ -1,13 +1,17 @@
 package es.caib.ripea.service.helper;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import javax.mail.Address;
 import javax.mail.Message;
@@ -37,6 +41,7 @@ import es.caib.ripea.persistence.entity.DocumentPortafirmesEntity;
 import es.caib.ripea.persistence.entity.DocumentViaFirmaEntity;
 import es.caib.ripea.persistence.entity.EmailPendentEnviarEntity;
 import es.caib.ripea.persistence.entity.EntitatEntity;
+import es.caib.ripea.persistence.entity.ExecucioMassivaContingutEntity;
 import es.caib.ripea.persistence.entity.ExecucioMassivaEntity;
 import es.caib.ripea.persistence.entity.ExpedientEntity;
 import es.caib.ripea.persistence.entity.ExpedientPeticioEntity;
@@ -58,6 +63,7 @@ import es.caib.ripea.plugin.usuari.DadesUsuari;
 import es.caib.ripea.service.intf.config.PropertyConfig;
 import es.caib.ripea.service.intf.dto.DocumentEnviamentEstatEnumDto;
 import es.caib.ripea.service.intf.dto.DocumentNotificacioEstatEnumDto;
+import es.caib.ripea.service.intf.dto.ElementTipusEnumDto;
 import es.caib.ripea.service.intf.dto.EventTipusEnumDto;
 import es.caib.ripea.service.intf.dto.ExecucioMassivaProcesEstatDto;
 import es.caib.ripea.service.intf.dto.ExpedientErrorTancamentDto;
@@ -76,6 +82,8 @@ import es.caib.ripea.service.permission.ExtendedPermission;
 public class EmailHelper {
 
 	private static final String ROL_TOTHOM = "tothom";
+	/** Els correus es redacten en català, independentment de l'idioma de l'usuari o del fil que els envia. */
+	private static final Locale LOCALE_CORREU = new Locale("ca");
 
 	@Autowired private CacheHelper cacheHelper;
 	@Autowired private PluginHelper pluginHelper;
@@ -93,6 +101,7 @@ public class EmailHelper {
     @Autowired private DocumentHelper documentHelper;
 
     @Autowired private EventService eventService;
+    @Autowired private MessageHelper messageHelper;
 
 	/**
 	 * Executa una tasca d'enviament de correu de forma aïllada: qualsevol error
@@ -159,22 +168,33 @@ public class EmailHelper {
 			logger.debug("Enviant correu electrònic per a execució massiva finalitzada (execucioMassivaId=" + em.getId() + ")");
 
 			boolean cancelada = ExecucioMassivaProcesEstatDto.CANCELADA.equals(em.getEstat());
-			String subject = getPrefixRipea() + (cancelada ? " Execucio massiva cancel·lada: " : " Execucio massiva finalitzada: ") + em.getTipus();
+			String nomTipus = messageHelper.getMessage("accio.massiva.tipus." + em.getTipus(), null, LOCALE_CORREU);
+			String subject = getPrefixRipea() + (cancelada ? " Execucio massiva cancel·lada: " : " Execucio massiva finalitzada: ") + nomTipus;
+
+			// Tipus d'element afectats (expedient, document, interessat...)
+			String tipusElements = em.getContinguts().stream()
+					.map(ExecucioMassivaContingutEntity::getElementTipus)
+					.filter(Objects::nonNull)
+					.distinct()
+					.map(tipus -> messageHelper.getMessage(ElementTipusEnumDto.class.getName() + "." + tipus, null, LOCALE_CORREU))
+					.collect(Collectors.joining(", "));
 
 			String text =
 					(cancelada ? "Execució massiva cancel·lada:\n" : "Execució massiva finalitzada:\n") +
-					"\tId: " + em.getId() + "\n" +
-					"\tTipus: " + em.getTipus() + "\n" +
-					"\tData Inici: " + em.getDataInici() + "\n" +
-					"\tData Fi: " + em.getDataFi() + "\n" +
+					"\tTipus: " + nomTipus + (tipusElements.isEmpty() ? "" : " (" + tipusElements + ")") + "\n" +
+					"\tData Inici: " + formatDataHora(em.getDataInici()) + "\n" +
+					"\tData Fi: " + formatDataHora(em.getDataFi()) + "\n" +
 					"\tContinguts: " + em.getContinguts().size() + "\n" +
-					(cancelada ? "\tCancel·lada per: " + em.getCancelacioUsuari() + " (" + em.getCancelacioData() + ")\n" : "");
+					(cancelada ? "\tCancel·lada per: " + em.getCancelacioUsuari() + " (" + formatDataHora(em.getCancelacioData()) + ")\n" : "");
 
 			sendOrSaveEmail(em.getCreatedBy().get(), subject, text, EventTipusEnumDto.EXEC_MASSIVA_FINALITZADA);
 
 		}, "execucioMassivaFinalitzada execucioMassivaId=" + em.getId());
 	}
 
+	private static String formatDataHora(Date data) {
+		return data != null ? new SimpleDateFormat("dd/MM/yyyy HH:mm:ss").format(data) : "-";
+	}
 
 
 	public void canviEstatRevisioMetaExpedient(
