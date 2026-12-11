@@ -4862,6 +4862,26 @@ public class PluginHelper {
 		}
 	}
 
+	/**
+	 * Indica si l'error retornat pel validador de firmes fa referència a una firma concreta del document
+	 * (i per tant la firma s'ha de considerar errònia), i no a un error de comunicació o del servei.
+	 * Casos coneguts de @firma:
+	 * - "(VALIDATION) Se ha producido un error accediendo a la revisión del diccionario [SignatureN]"
+	 * - "InvalidNotSignerCertificate"
+	 * - "SignatureManagerException: Se ha producido un error procesando los atributos signature-time-stamp
+	 *    de la firma contenida en el diccionario de firma [SignatureN]" (segell de temps que @firma no pot processar)
+	 * Els errors de connexió (p.ex. "Could not send Message") no hi entren: no s'han d'eliminar firmes vàlides
+	 * perquè el validador no estigui disponible.
+	 */
+	static boolean isErrorValidacioFirmaConcreta(String missatge) {
+		if (missatge == null) {
+			return false;
+		}
+		return missatge.contains("(VALIDATION)")
+				|| missatge.contains("InvalidNotSignerCertificate")
+				|| missatge.contains("diccionario de firma [");
+	}
+
 	private boolean isFitxerSignedSenseExcepcio(
 			byte[] contingut,
 			String contentType) {
@@ -4952,11 +4972,11 @@ public class PluginHelper {
 						System.currentTimeMillis() - t0);
 				applicationHelper.stopTimer(sample, "METRICS@Integracions.validaFirma", "resultado", "exito", "endpoint", Utils.hasValue(validaSignaturaPlugin.getEndpoint())?validaSignaturaPlugin.getEndpoint():"N/A");
 				return new SignatureInfoDto(false, false, null);
-			} else if ((throwable.getMessage().contains("(VALIDATION)") || throwable.getMessage().contains("InvalidNotSignerCertificate"))
+			} else if (isErrorValidacioFirmaConcreta(throwable.getMessage())
 					&& isFitxerSignedSenseExcepcio(documentContingut, firmaContentType)) {
 				//Hi ha validadors que retornen la firma invàlida com a excepció en lloc de com a status SIGNATURE_INVALID (-2).
-				//@firma marca amb "(VALIDATION)" els errors en validar un diccionari de firma concret (p.ex. InvalidNotSignerCertificate
-				//o "error accediendo a la revisión del diccionario [SignatureN]"); PortaFIB fallaria igual en firmar sense eliminar-les.
+				//@firma ho fa quan no pot validar o processar una firma concreta del document (veure isErrorValidacioFirmaConcreta);
+				//PortaFIB fallaria igual en firmar en servidor sense eliminar-les.
 				//Només es tracta com a firma invàlida si el fitxer realment conté firmes, igual que el cas del status.
 				integracioHelper.addAccioOk(
 						IntegracioHelper.INTCODI_VALIDASIG,
