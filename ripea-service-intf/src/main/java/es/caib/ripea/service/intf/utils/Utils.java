@@ -822,7 +822,7 @@ public class Utils {
 		}
 		String nums = dni.substring(0, 8);
 		String lletra = dni.substring(8);
-		return lletra.equals(lletraDniONie(new Integer(nums).intValue()));
+		return lletra.equals(lletraDniONie(Integer.parseInt(nums)));
 	}
 
 	private static final Pattern niePattern = Pattern.compile("[XYZ][0-9]{7}[A-Z]");
@@ -832,7 +832,7 @@ public class Utils {
 		}
 		String nums = (char)(nie.charAt(0) - 40) + nie.substring(1, 8);
 		String lletra = nie.substring(8);
-		return lletra.equals(lletraDniONie(new Integer(nums).intValue()));
+		return lletra.equals(lletraDniONie(Integer.parseInt(nums)));
 	}
 	
 	private static final Pattern eidasPattern = Pattern.compile("^[A-Z]{2}/[A-Z]{2}/[A-Za-z0-9]{1,30}$");

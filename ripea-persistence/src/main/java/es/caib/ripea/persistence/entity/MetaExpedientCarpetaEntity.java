@@ -3,7 +3,6 @@ package es.caib.ripea.persistence.entity;
 import es.caib.ripea.service.intf.config.BaseConfig;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -36,8 +35,9 @@ public class MetaExpedientCarpetaEntity extends RipeaAuditable<Long> {
 	protected String nom;
 	
 	@ManyToOne(optional = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "pare_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "metaexpedient_carpeta_pare_fk")
+	@JoinColumn(
+			name = "pare_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "metaexpedient_carpeta_pare_fk"))
 	protected MetaExpedientCarpetaEntity pare;
 	
 	
@@ -48,8 +48,9 @@ public class MetaExpedientCarpetaEntity extends RipeaAuditable<Long> {
 	protected Set<MetaExpedientCarpetaEntity> fills = new HashSet<MetaExpedientCarpetaEntity>();
 	
 	@ManyToOne(optional = false, fetch = FetchType.LAZY)
-	@JoinColumn(name = "meta_expedient_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_metaexpcarp_fk")
+	@JoinColumn(
+			name = "meta_expedient_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_metaexpcarp_fk"))
 	private MetaExpedientEntity metaExpedient;
 	
 	public void update(String nom) {

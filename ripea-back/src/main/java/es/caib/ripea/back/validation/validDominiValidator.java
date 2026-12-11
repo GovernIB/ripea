@@ -41,7 +41,7 @@ public class validDominiValidator implements ConstraintValidator<validDomini, Do
         	validXml = false;
         	context.disableDefaultConstraintViolation();
 			context.buildConstraintViolationWithTemplate(MessageHelper.getInstance().getMessage("domini.form.camp.cadena-validacio"))
-			.addNode("cadena")
+			.addPropertyNode("cadena")
 			.addConstraintViolation();
         }
 		return validXml;

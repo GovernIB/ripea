@@ -7,7 +7,6 @@ import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.ContingutTipusEnumDto;
 import es.caib.ripea.service.intf.dto.ExpedientEstatEnumDto;
 import es.caib.ripea.service.intf.dto.PrioritatEnumDto;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -28,8 +27,9 @@ public class ExpedientEntity extends NodeEntity {
 	@Column(name = "estat", nullable = false)
 	protected ExpedientEstatEnumDto estat;
 	@ManyToOne(optional = false, fetch = FetchType.LAZY)
-	@JoinColumn(name = "metaexpedient_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_expedient_fk")
+	@JoinColumn(
+			name = "metaexpedient_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_expedient_fk"))
 	private MetaExpedientEntity metaExpedient;
 	@Temporal(TemporalType.TIMESTAMP)
 	@Column(name = "tancat_data")
@@ -69,9 +69,9 @@ public class ExpedientEntity extends NodeEntity {
 	@Column(name = "registres_importats", length = 4000)
 	protected String registresImportats;
 	@ManyToOne(optional = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "agafat_per_codi")
-	
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "agafatper_expedient_fk")
+	@JoinColumn(
+			name = "agafat_per_codi",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "agafatper_expedient_fk"))
 	protected UsuariEntity agafatPer;
 	
 	@OneToMany(
@@ -94,8 +94,8 @@ public class ExpedientEntity extends NodeEntity {
 					@JoinColumn(name = "expedient_id", referencedColumnName = "id")},
 			inverseJoinColumns = {
 					@JoinColumn(name = "expedient_rel_id", referencedColumnName = "id")},
-			foreignKey = @javax.persistence.ForeignKey(name = BaseConfig.DB_PREFIX + "exp_rel_expedient_fk"),
-			inverseForeignKey = @javax.persistence.ForeignKey(name = BaseConfig.DB_PREFIX + "exp_rel_exprel_fk"))
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "exp_rel_expedient_fk"),
+			inverseForeignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "exp_rel_exprel_fk"))
 	protected List<ExpedientEntity> relacionatsAmb = new ArrayList<ExpedientEntity>();
 	
 	@ManyToMany(mappedBy = "relacionatsAmb", fetch = FetchType.LAZY)
@@ -117,8 +117,9 @@ public class ExpedientEntity extends NodeEntity {
 	private List<ExpedientComentariEntity> comentaris = new ArrayList<ExpedientComentariEntity>();
 
 	@ManyToOne(optional = true, fetch = FetchType.LAZY)
-	@JoinColumn(name = "expedient_estat_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "expestat_expedient_fk")
+	@JoinColumn(
+			name = "expedient_estat_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "expestat_expedient_fk"))
 	private ExpedientEstatEntity estatAdditional;
 
 	@ManyToMany(fetch = FetchType.LAZY)
@@ -128,18 +129,20 @@ public class ExpedientEntity extends NodeEntity {
 					@JoinColumn(name = "expedient_id", referencedColumnName = "id")},
 			inverseJoinColumns = {
 					@JoinColumn(name = "seguidor_codi", referencedColumnName = "codi")},
-			foreignKey = @javax.persistence.ForeignKey(name = BaseConfig.DB_PREFIX + "exp_seg_expedient_fk"),
-			inverseForeignKey = @javax.persistence.ForeignKey(name = BaseConfig.DB_PREFIX + "exp_seg_usuari_fk"))
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "exp_seg_expedient_fk"),
+			inverseForeignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "exp_seg_usuari_fk"))
 	protected List<UsuariEntity> seguidors = new ArrayList<UsuariEntity>();
 	
 	@ManyToOne(optional = true, fetch = FetchType.LAZY)
-	@JoinColumn(name = "grup_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "grup_expedient_fk")
+	@JoinColumn(
+			name = "grup_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "grup_expedient_fk"))
 	private GrupEntity grup;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "organ_gestor_id")
-    @ForeignKey(name = BaseConfig.DB_PREFIX + "organ_gestor_exp_fk")
+    @JoinColumn(
+            name = "organ_gestor_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "organ_gestor_exp_fk"))
     private OrganGestorEntity organGestor;
 
 	@OneToMany(
@@ -472,7 +475,7 @@ public class ExpedientEntity extends NodeEntity {
 			built.pare = pare;
 			built.entitat = entitat;
 			built.ntiVersion = ntiVersion;
-			built.ntiIdentificador = new Long(System.currentTimeMillis()).toString();
+			built.ntiIdentificador = Long.toString(System.currentTimeMillis());
 			built.ntiOrgano = ntiOrgano;
 			built.ntiFechaApertura = ntiFechaApertura;
 			built.ntiClasificacionSia = ntiClasificacionSia;

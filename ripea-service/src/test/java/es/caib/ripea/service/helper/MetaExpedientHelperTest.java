@@ -318,7 +318,7 @@ class MetaExpedientHelperTest {
     void crearReglaDistribucio_quanDistribucioRetornaOK_actualitzaAProcessat() {
         MetaExpedientEntity metaExpedient = mock(MetaExpedientEntity.class);
         CrearReglaResponseDto resposta = new CrearReglaResponseDto(StatusEnumDto.OK, "ok");
-        when(metaExpedientRepository.getOne(META_EXPEDIENT_ID)).thenReturn(metaExpedient);
+        when(metaExpedientRepository.getReferenceById(META_EXPEDIENT_ID)).thenReturn(metaExpedient);
         when(distribucioReglaHelper.crearRegla(metaExpedient)).thenReturn(resposta);
 
         CrearReglaResponseDto resultat = helper.crearReglaDistribucio(META_EXPEDIENT_ID);
@@ -331,7 +331,7 @@ class MetaExpedientHelperTest {
     void crearReglaDistribucio_quanDistribucioRetornaError_guardaElMissatgeError() {
         MetaExpedientEntity metaExpedient = mock(MetaExpedientEntity.class);
         CrearReglaResponseDto resposta = new CrearReglaResponseDto(StatusEnumDto.ERROR, "falla");
-        when(metaExpedientRepository.getOne(META_EXPEDIENT_ID)).thenReturn(metaExpedient);
+        when(metaExpedientRepository.getReferenceById(META_EXPEDIENT_ID)).thenReturn(metaExpedient);
         when(distribucioReglaHelper.crearRegla(metaExpedient)).thenReturn(resposta);
 
         CrearReglaResponseDto resultat = helper.crearReglaDistribucio(META_EXPEDIENT_ID);
@@ -343,7 +343,7 @@ class MetaExpedientHelperTest {
     @Test
     void crearReglaDistribucio_quanLlancaExcepcio_retornaStatusError() {
         MetaExpedientEntity metaExpedient = mock(MetaExpedientEntity.class);
-        when(metaExpedientRepository.getOne(META_EXPEDIENT_ID)).thenReturn(metaExpedient);
+        when(metaExpedientRepository.getReferenceById(META_EXPEDIENT_ID)).thenReturn(metaExpedient);
         when(distribucioReglaHelper.crearRegla(any())).thenThrow(new RuntimeException("timeout"));
 
         CrearReglaResponseDto resultat = helper.crearReglaDistribucio(META_EXPEDIENT_ID);
@@ -457,7 +457,7 @@ class MetaExpedientHelperTest {
                 eq(ORGAN_ID), eq(OrganGestorEntity.class),
                 any(Permission[].class), any(Authentication.class)))
                 .thenReturn(true);
-        when(organGestorRepository.getOne(ORGAN_ID)).thenReturn(organGestor);
+        when(organGestorRepository.getReferenceById(ORGAN_ID)).thenReturn(organGestor);
         when(organGestor.getAllChildren()).thenReturn(Collections.singletonList(organGestor));
         when(metaExpedientRepository.findByOrgansGestors(any())).thenReturn(Collections.singletonList(99L));
 
@@ -1131,7 +1131,7 @@ class MetaExpedientHelperTest {
         EntitatEntity entitat = mock(EntitatEntity.class);
         OrganGestorEntity organGestor = mock(OrganGestorEntity.class);
         when(entityComprovarHelper.comprovarEntitatPerMetaExpedients(ENTITAT_ID)).thenReturn(entitat);
-        when(organGestorRepository.getOne(ORGAN_ID)).thenReturn(organGestor);
+        when(organGestorRepository.getReferenceById(ORGAN_ID)).thenReturn(organGestor);
         when(metaExpedientRepository.findByOrganGestorAndActiuAndFiltreTrueOrderByNomAsc(
                 any(), anyBoolean(), any(), anyBoolean(), any()))
                 .thenReturn(Collections.emptyList());
@@ -1154,7 +1154,7 @@ class MetaExpedientHelperTest {
         OrganGestorEntity organGestor = mock(OrganGestorEntity.class);
         MetaExpedientEntity proc = mock(MetaExpedientEntity.class);
         when(entityComprovarHelper.comprovarEntitatPerMetaExpedients(ENTITAT_ID)).thenReturn(entitat);
-        when(organGestorRepository.getOne(ORGAN_ID)).thenReturn(organGestor);
+        when(organGestorRepository.getReferenceById(ORGAN_ID)).thenReturn(organGestor);
         when(metaExpedientRepository.findByOrganGestorAndActiuAndFiltreTrueOrderByNomAsc(
                 any(), anyBoolean(), any(), anyBoolean(), any()))
                 .thenReturn(Collections.singletonList(proc));
@@ -1179,7 +1179,7 @@ class MetaExpedientHelperTest {
         OrganGestorEntity organGestor = mock(OrganGestorEntity.class);
         PermisDto permisOrgan = mock(PermisDto.class);
 
-        when(metaNodeRepository.getOne(META_EXPEDIENT_ID)).thenReturn(metaExpedient);
+        when(metaNodeRepository.getReferenceById(META_EXPEDIENT_ID)).thenReturn(metaExpedient);
         when(metaExpedientOrganGestorRepository.findByMetaExpedient(metaExpedient))
                 .thenReturn(Collections.singletonList(organGestorRelacio));
         when(organGestorRelacio.getId()).thenReturn(5L);
@@ -1220,7 +1220,7 @@ class MetaExpedientHelperTest {
         PaginacioParamsDto paginacio = new PaginacioParamsDto();
         org.springframework.data.domain.PageImpl<MetaExpedientEntity> page =
                 new org.springframework.data.domain.PageImpl<>(Collections.emptyList());
-        when(organGestorRepository.getOne(ORGAN_ID)).thenReturn(organGestor);
+        when(organGestorRepository.getReferenceById(ORGAN_ID)).thenReturn(organGestor);
         when(paginacioHelper.toSpringDataPageable(any(), any()))
                 .thenReturn(org.springframework.data.domain.PageRequest.of(0, 10));
         when(metaExpedientRepository.findByEntitat(
@@ -1234,7 +1234,7 @@ class MetaExpedientHelperTest {
                 helper.findByEntitat(entitat, filtre, paginacio, Collections.emptyMap());
 
         assertThat(resultat).isNotNull();
-        verify(organGestorRepository).getOne(ORGAN_ID);
+        verify(organGestorRepository).getReferenceById(ORGAN_ID);
     }
 
     // =========================================================================
@@ -1328,7 +1328,7 @@ class MetaExpedientHelperTest {
         OrganGestorEntity organ = mock(OrganGestorEntity.class);
         EntitatEntity entitat = mock(EntitatEntity.class);
         MetaExpedientEntity proc = mock(MetaExpedientEntity.class);
-        when(organGestorRepository.getOne(ORGAN_ID)).thenReturn(organ);
+        when(organGestorRepository.getReferenceById(ORGAN_ID)).thenReturn(organ);
         when(organ.getEntitat()).thenReturn(entitat);
         when(entitat.getCodi()).thenReturn("ENT_TEST");
         when(organGestorHelper.findCodisDescendents("ENT_TEST", ORGAN_ID))

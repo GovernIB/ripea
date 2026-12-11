@@ -377,7 +377,7 @@ public class SeguimentServiceImpl implements SeguimentService {
 		ordenacioMap.remove("responsable");
 
 		UsuariEntity responsable = filtre.getResponsableCodi() != null ? usuariHelper.getUsuariByCodi(filtre.getResponsableCodi()) : null;
-		MetaExpedientTascaEntity metaExpedientTascaEntity = filtre.getMetaExpedientTascaId() != null ? metaExpedientTascaRepository.getOne(filtre.getMetaExpedientTascaId()) : null;
+		MetaExpedientTascaEntity metaExpedientTascaEntity = filtre.getMetaExpedientTascaId() != null ? metaExpedientTascaRepository.getReferenceById(filtre.getMetaExpedientTascaId()) : null;
 
 		Page<ExpedientTascaEntity> docsEnvs = expedientTascaRepository.findAmbFiltrePaginat(
 				entitat,
@@ -413,7 +413,7 @@ public class SeguimentServiceImpl implements SeguimentService {
 		boolean senseMetaExpedientInformat = false;
 		if (filtre.getMetaExpedientId() != null) {
 			if (filtre.getMetaExpedientId()>0l) {
-				metaExpedientFiltre = metaExpedientRepository.getOne(filtre.getMetaExpedientId());
+				metaExpedientFiltre = metaExpedientRepository.getReferenceById(filtre.getMetaExpedientId());
 			} else {
 				senseMetaExpedientInformat = true;
 			}

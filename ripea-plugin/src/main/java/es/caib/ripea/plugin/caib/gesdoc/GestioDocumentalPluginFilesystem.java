@@ -38,14 +38,14 @@ public class GestioDocumentalPluginFilesystem extends RipeaAbstractPluginPropert
 			String agrupacio,
 			InputStream contingut) throws SistemaExternException {
 		try {
-			String id = new Long(System.currentTimeMillis()).toString();
+			String id = Long.toString(System.currentTimeMillis());
 			File fContent = new File(getBaseDir(agrupacio) + "/" + id);
 			fContent.getParentFile().mkdirs();
 			while (fContent.exists()) {
 				try {
 					Thread.sleep(1);
 				} catch (Exception ignored) {}
-				id = new Long(System.currentTimeMillis()).toString();
+				id = Long.toString(System.currentTimeMillis());
 				fContent = new File(getBaseDir(agrupacio) + "/" + id);
 			}
 			FileOutputStream outContent = new FileOutputStream(fContent);

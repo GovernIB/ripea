@@ -401,15 +401,15 @@ public class ExecucioMassivaHelper {
 			String elementName = null;
 
 			if (elementTipus == ElementTipusEnumDto.EXPEDIENT || elementTipus == ElementTipusEnumDto.DOCUMENT) {
-				elementName = contingutRepository.getOne(contingutId).getNom();
+				elementName = contingutRepository.getReferenceById(contingutId).getNom();
 			} else if (elementTipus == ElementTipusEnumDto.INTERESSAT) {
-				elementName = interessatRepository.getOne(contingutId).getNom();
+				elementName = interessatRepository.getReferenceById(contingutId).getNom();
 			} else if (elementTipus == ElementTipusEnumDto.ANOTACIO) {
-				elementName = expedientPeticioRepository.getOne(contingutId).getIdentificador();
+				elementName = expedientPeticioRepository.getReferenceById(contingutId).getIdentificador();
 			} else if (elementTipus == ElementTipusEnumDto.ANNEX) {
-				elementName = registreAnnexRepository.getOne(contingutId).getNom();
+				elementName = registreAnnexRepository.getReferenceById(contingutId).getNom();
 			} else if (elementTipus == ElementTipusEnumDto.NOTIFICACIO) {
-				elementName = documentNotificacioRepository.getOne(contingutId).getAssumpte();
+				elementName = documentNotificacioRepository.getReferenceById(contingutId).getAssumpte();
 			} else if (elementTipus == ElementTipusEnumDto.ACCIO) {
 				elementName = "Element #"+contingutId;
 			}
@@ -465,13 +465,13 @@ public class ExecucioMassivaHelper {
 			ElementTipusEnumDto elementTipusContingut = elementTipus;
 
 			if (elementTipus == ElementTipusEnumDto.EXPEDIENT || elementTipus == ElementTipusEnumDto.DOCUMENT) {
-				elementName = contingutRepository.getOne(execElement.getElementId()).getNom();
+				elementName = contingutRepository.getReferenceById(execElement.getElementId()).getNom();
 			} else if (elementTipus == ElementTipusEnumDto.INTERESSAT) {
-				elementName = interessatRepository.getOne(execElement.getElementId()).getNom();
+				elementName = interessatRepository.getReferenceById(execElement.getElementId()).getNom();
 			} else if (elementTipus == ElementTipusEnumDto.ANOTACIO) {
-				elementName = expedientPeticioRepository.getOne(execElement.getElementId()).getIdentificador();
+				elementName = expedientPeticioRepository.getReferenceById(execElement.getElementId()).getIdentificador();
 			} else if (elementTipus == ElementTipusEnumDto.ANNEX) {
-				elementName = registreAnnexRepository.getOne(execElement.getElementId()).getNom();
+				elementName = registreAnnexRepository.getReferenceById(execElement.getElementId()).getNom();
 			} else if (elementTipus == ElementTipusEnumDto.ACCIO) {
 				elementName = execElement.getElementNom();
 				elementTipusContingut = execElement.getElementTipus(); // Acció especifica

@@ -24,7 +24,6 @@ import es.caib.ripea.persistence.entity.config.ConfigGroupEntity;
 import es.caib.ripea.persistence.repository.OrganGestorRepository;
 import es.caib.ripea.persistence.repository.config.ConfigGroupRepository;
 import es.caib.ripea.persistence.repository.config.ConfigRepository;
-import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.config.PropertyConfig;
 import es.caib.ripea.service.intf.dto.EntitatDto;
 import es.caib.ripea.service.intf.dto.config.ConfigDto;

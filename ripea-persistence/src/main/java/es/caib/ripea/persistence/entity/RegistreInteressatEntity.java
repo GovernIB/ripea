@@ -7,7 +7,6 @@ package es.caib.ripea.persistence.entity;
 import es.caib.distribucio.rest.client.integracio.domini.DocumentTipus;
 import es.caib.distribucio.rest.client.integracio.domini.InteressatTipus;
 import es.caib.ripea.service.intf.config.BaseConfig;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -65,12 +64,14 @@ public class RegistreInteressatEntity extends RipeaAuditable<Long> {
 	@Column(name = "tipus", length = 40, nullable = false)
 	private InteressatTipus tipus;
 	@ManyToOne(cascade = CascadeType.ALL)
-	@JoinColumn(name = "representant_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "interessat_representant_fk")
+	@JoinColumn(
+			name = "representant_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "interessat_representant_fk"))
 	private RegistreInteressatEntity representant;
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "registre_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "interessat_registre_fk")
+	@JoinColumn(
+			name = "registre_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "interessat_registre_fk"))
 	private RegistreEntity registre;
 	@Column(name = "organ_codi", length = 9)
 	private String organCodi;

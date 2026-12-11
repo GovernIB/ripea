@@ -2,7 +2,6 @@ package es.caib.ripea.service.intf.resourcevalidation;
 
 import es.caib.ripea.service.intf.model.ExpedientResource;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
 
 import javax.validation.ConstraintValidator;

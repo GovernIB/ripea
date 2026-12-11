@@ -88,12 +88,12 @@ public class GrupServiceImpl implements GrupService {
 				false,
 				true);
 
-		GrupEntity grupEntity = grupRepository.getOne(grupDto.getId());
+		GrupEntity grupEntity = grupRepository.getReferenceById(grupDto.getId());
 
 		grupEntity.update(
 				grupDto.getCodi(),
 				grupDto.getDescripcio(),
-				grupDto.getOrganGestorId() != null ? organGestorRepository.getOne(grupDto.getOrganGestorId()) : null);
+				grupDto.getOrganGestorId() != null ? organGestorRepository.getReferenceById(grupDto.getOrganGestorId()) : null);
 
 		GrupDto dto = conversioTipusHelper.convertir(
 				grupEntity,
@@ -117,7 +117,7 @@ public class GrupServiceImpl implements GrupService {
 				false,
 				true);
 
-		GrupEntity grupEntity = grupRepository.getOne(id);
+		GrupEntity grupEntity = grupRepository.getReferenceById(id);
 
 		// Els permisos del grup (ACL) no s'esborren en cascada amb el grup
 		permisosHelper.deleteAcl(id, GrupEntity.class);
@@ -134,7 +134,7 @@ public class GrupServiceImpl implements GrupService {
 	public GrupDto findById(Long id) throws NotFoundException {
 		logger.debug("Consultant el tipus documental per l'entitat (" +
 				"grupId=" + id + ")");
-		GrupEntity entity = grupRepository.getOne(id);
+		GrupEntity entity = grupRepository.getReferenceById(id);
 
 		GrupDto dto = conversioTipusHelper.convertir(
 				entity,
@@ -160,7 +160,7 @@ public class GrupServiceImpl implements GrupService {
 				false, false, false);
 
 		if (organId != null) {
-			OrganGestorEntity organ = organGestorRepository.getOne(organId);
+			OrganGestorEntity organ = organGestorRepository.getReferenceById(organId);
 //			codisOrgansFills = organGestorCacheHelper.getCodisOrgansFills(entitat.getCodi(), organ.getCodi());
 		}
 
@@ -174,7 +174,7 @@ public class GrupServiceImpl implements GrupService {
 
 		PaginaDto<GrupDto> pageDto = null;
 		if (metaExpedientId != null) {
-			GrupEntity grupPerDefecte = metaExpedientRepository.getOne(metaExpedientId).getGrupPerDefecte();
+			GrupEntity grupPerDefecte = metaExpedientRepository.getReferenceById(metaExpedientId).getGrupPerDefecte();
 			pageDto = paginacioHelper.toPaginaDto(
 					page,
 					GrupDto.class);
@@ -223,7 +223,7 @@ public class GrupServiceImpl implements GrupService {
 
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(entitatId);
 		if (organId != null) {
-			OrganGestorEntity organ = organGestorRepository.getOne(organId);
+			OrganGestorEntity organ = organGestorRepository.getReferenceById(organId);
 			codisOrgansFills = organGestorCacheHelper.getCodisOrgansFills(entitat.getCodi(), organ.getCodi());
 		}
 
@@ -241,7 +241,7 @@ public class GrupServiceImpl implements GrupService {
 
 			PaginaDto<GrupDto> pageDto = null;
 			if (metaExpedientId != null) {
-				GrupEntity grupPerDefecte = metaExpedientRepository.getOne(metaExpedientId).getGrupPerDefecte();
+				GrupEntity grupPerDefecte = metaExpedientRepository.getReferenceById(metaExpedientId).getGrupPerDefecte();
 				pageDto = paginacioHelper.toPaginaDto(
 						page,
 						GrupDto.class);
@@ -365,7 +365,7 @@ public class GrupServiceImpl implements GrupService {
 				entitat,
 				procedimentId);
 
-		metaExpedientEntity.setGrupPerDefecte(grupRepository.getOne(grupId));
+		metaExpedientEntity.setGrupPerDefecte(grupRepository.getReferenceById(grupId));
 	}
 
 	@Transactional
@@ -393,7 +393,7 @@ public class GrupServiceImpl implements GrupService {
 	@Transactional
 	@Override
 	public boolean checkIfHasGrupPerDefecte(Long procedimentId) throws NotFoundException {
-		MetaExpedientEntity metaExpedientEntity = metaExpedientRepository.getOne(procedimentId);
+		MetaExpedientEntity metaExpedientEntity = metaExpedientRepository.getReferenceById(procedimentId);
 		return metaExpedientEntity.getGrupPerDefecte() != null;
 	}
 
@@ -439,7 +439,7 @@ public class GrupServiceImpl implements GrupService {
 
 		GrupEntity grup = null;
 
-		MetaExpedientEntity metaExpedient = metaExpedientRepository.getOne(procedimentId);
+		MetaExpedientEntity metaExpedient = metaExpedientRepository.getReferenceById(procedimentId);
 
 		if (cacheHelper.mostrarLogsGrups())
 			logger.info("findGrupByExpedientPeticioAndProcedimentId start (metaExpedient=" + metaExpedient.getId() + ", " + metaExpedient.getCodi());
@@ -451,7 +451,7 @@ public class GrupServiceImpl implements GrupService {
 			if (cacheHelper.mostrarLogsGrups())
 				logger.info("grups");
 
-			ExpedientPeticioEntity exPet = expedientPeticioRepository.getOne(expedientPeticioId);
+			ExpedientPeticioEntity exPet = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 
 			if (cacheHelper.mostrarLogsGrups())
 				logger.info("exPet=" + exPet.getId() + ", " + exPet.getIdentificador());

@@ -50,7 +50,7 @@ public class NomCarpetaNoRepetitValidator implements ConstraintValidator<NomCarp
 						if (id == null || id != contingut.getId()) {
 							context.disableDefaultConstraintViolation();
 							context.buildConstraintViolationWithTemplate(MessageHelper.getInstance().getMessage("NomDocumentNoRepetit"))
-								.addNode("nom")
+								.addPropertyNode("nom")
 								.addConstraintViolation();
 							valid = false;
 							break;

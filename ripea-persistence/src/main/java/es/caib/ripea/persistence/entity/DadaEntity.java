@@ -5,7 +5,6 @@ package es.caib.ripea.persistence.entity;
 
 import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.MetaDadaTipusEnumDto;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -30,12 +29,14 @@ import java.util.Date;
 public class DadaEntity extends RipeaAuditable<Long> {
 
 	@ManyToOne(optional = false, fetch = FetchType.EAGER)
-	@JoinColumn(name = "metadada_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "metadada_dada_fk")
+	@JoinColumn(
+			name = "metadada_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "metadada_dada_fk"))
 	protected MetaDadaEntity metaDada;
 	@ManyToOne(optional = false, fetch = FetchType.EAGER)
-	@JoinColumn(name = "node_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "node_dada_fk")
+	@JoinColumn(
+			name = "node_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "node_dada_fk"))
 	protected NodeEntity node;
 	@Column(name = "valor", length = 256, nullable = false)
 	protected String valor;
@@ -215,13 +216,13 @@ public class DadaEntity extends RipeaAuditable<Long> {
 					throw new RuntimeException(ex);
 				}
 			} else if (metaDada.getTipus().equals(MetaDadaTipusEnumDto.SENCER)) {
-				return new Long(valor);
+				return Long.valueOf(valor);
 			} else if (metaDada.getTipus().equals(MetaDadaTipusEnumDto.FLOTANT)) {
-				return new Double(valor);
+				return Double.valueOf(valor);
 			} else if (metaDada.getTipus().equals(MetaDadaTipusEnumDto.IMPORT)) {
 				return new BigDecimal(valor);
 			} else if (metaDada.getTipus().equals(MetaDadaTipusEnumDto.BOOLEA)) {
-				return new Boolean(valor);
+				return Boolean.valueOf(valor);
 			}
 			throw new RuntimeException();
 		}

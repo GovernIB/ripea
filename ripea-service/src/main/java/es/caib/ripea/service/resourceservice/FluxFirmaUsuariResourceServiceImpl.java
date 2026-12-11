@@ -199,7 +199,7 @@ public class FluxFirmaUsuariResourceServiceImpl extends BaseMutableResourceServi
 	}
 
 	private String getIdiomaUsuariActual() {
-		String idioma = usuariRepository.getOne(getUsuariActualCodi()).getIdioma();
+		String idioma = usuariRepository.getReferenceById(getUsuariActualCodi()).getIdioma();
 		return idioma != null ? idioma : "ca";
 	}
 

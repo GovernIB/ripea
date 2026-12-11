@@ -843,7 +843,7 @@ public class ExpedientPeticioResourceServiceImpl extends BaseMutableResourceServ
 						}
 					}
 
-					ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
+					ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 					try {
 						expedientHelper.notificarICanviEstatToProcessatNotificat(expedientPeticioEntity);
 					} catch (Exception e) {
@@ -1059,7 +1059,7 @@ public class ExpedientPeticioResourceServiceImpl extends BaseMutableResourceServ
          * Un error aquí no desfà la incorporació del justificant, que ja s'ha fet.
          */
         private void notificarDistribucioSiPendent(Long expedientPeticioId) {
-            ExpedientPeticioEntity peticio = expedientPeticioRepository.getOne(expedientPeticioId);
+            ExpedientPeticioEntity peticio = expedientPeticioRepository.getReferenceById(expedientPeticioId);
             if (!ExpedientPeticioEstatEnumDto.PROCESSAT_PENDENT.equals(peticio.getEstat())
                     || registreAnnexResourceRepository.countAnnexosAmbErrorByRegistreId(peticio.getRegistre().getId()) > 0) {
                 return;

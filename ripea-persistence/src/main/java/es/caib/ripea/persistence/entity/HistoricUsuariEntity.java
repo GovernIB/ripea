@@ -3,7 +3,6 @@ package es.caib.ripea.persistence.entity;
 import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.historic.HistoricTipusEnumDto;
 import lombok.Data;
-import org.hibernate.annotations.ForeignKey;
 
 import javax.persistence.*;
 import java.util.Date;
@@ -14,8 +13,9 @@ import java.util.Date;
 public class HistoricUsuariEntity extends HistoricEntity {
 
 	@ManyToOne(optional = false, fetch = FetchType.EAGER)
-	@JoinColumn(name = "usuari_codi")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "hist_exp_usuari_usuari_fk")
+	@JoinColumn(
+			name = "usuari_codi",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "hist_exp_usuari_usuari_fk"))
 	private UsuariEntity usuari;
 	
 	@Column(name = "n_tasques_tramitades")

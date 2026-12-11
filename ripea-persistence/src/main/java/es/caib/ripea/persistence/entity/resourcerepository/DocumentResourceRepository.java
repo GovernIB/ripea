@@ -3,8 +3,6 @@ package es.caib.ripea.persistence.entity.resourcerepository;
 import java.util.List;
 
 import es.caib.ripea.persistence.base.repository.BaseRepository;
-import es.caib.ripea.persistence.entity.DocumentEntity;
-import es.caib.ripea.persistence.entity.ExpedientEntity;
 import es.caib.ripea.persistence.entity.resourceentity.DocumentResourceEntity;
 import es.caib.ripea.persistence.entity.resourceentity.ExpedientResourceEntity;
 import org.springframework.data.jpa.repository.Query;

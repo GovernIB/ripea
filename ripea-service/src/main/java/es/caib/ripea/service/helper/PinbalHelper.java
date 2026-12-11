@@ -341,10 +341,10 @@ public class PinbalHelper {
 					true,
 					true);
 			
-			DocumentEntity doc = documentRepository.getOne(docum.getId());
+			DocumentEntity doc = documentRepository.getReferenceById(docum.getId());
 			
 			consultaPinbalBuilder
-			.entitat(entitatRepository.getOne(entitatId))
+			.entitat(entitatRepository.getReferenceById(entitatId))
 			.servei(metaDocument.getPinbalServei().getCodi())
 			.estat(ConsultaPinbalEstatEnumDto.TRAMITADA)
 			.pinbalIdpeticion(idPeticion)
@@ -388,12 +388,12 @@ public class PinbalHelper {
 			Long metaExpedientId) {
 		consultaPinbalRepository.save(
 				ConsultaPinbalEntity.builder()
-				.entitat(entitatRepository.getOne(entitatId))
+				.entitat(entitatRepository.getReferenceById(entitatId))
 				.servei(serveiCodi)
 				.estat(ConsultaPinbalEstatEnumDto.ERROR)
 				.error(error)
-				.expedient(expedientRepository.getOne(expedientId))
-				.metaExpedient(metaExpedientRepository.getOne(metaExpedientId))
+				.expedient(expedientRepository.getReferenceById(expedientId))
+				.metaExpedient(metaExpedientRepository.getReferenceById(metaExpedientId))
 				.build());
 	}
 	

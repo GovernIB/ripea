@@ -18,7 +18,7 @@ import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
-import org.hibernate.annotations.ForeignKey;
+import javax.persistence.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import es.caib.ripea.service.intf.config.BaseConfig;
@@ -37,8 +37,9 @@ import lombok.Getter;
 public class CarpetaEntity extends ContingutEntity {
  
 	@ManyToOne(optional = true, fetch = FetchType.LAZY)
-	@JoinColumn(name = "expedient_relacionat")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "carpeta_exprel_fk")
+	@JoinColumn(
+			name = "expedient_relacionat",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "carpeta_exprel_fk"))
 	private ExpedientEntity expedientRelacionat;
 	
 	@Column(name = "restringida", nullable = false)

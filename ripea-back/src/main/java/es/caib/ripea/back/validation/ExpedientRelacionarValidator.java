@@ -39,7 +39,7 @@ public class ExpedientRelacionarValidator implements ConstraintValidator<Expedie
 			context.buildConstraintViolationWithTemplate(
 					MessageHelper.getInstance().getMessage(
 							"contingut.expedient.relacionar.validacio.mateix"))
-			.addNode("relacionatId")
+			.addPropertyNode("relacionatId")
 			.addConstraintViolation();				
 			valid = false;
 		}
@@ -51,7 +51,7 @@ public class ExpedientRelacionarValidator implements ConstraintValidator<Expedie
 				context.buildConstraintViolationWithTemplate(
 						MessageHelper.getInstance().getMessage(
 								"contingut.expedient.relacionar.validacio.repetida")).
-				addNode("relacionatId").
+				addPropertyNode("relacionatId").
 				addConstraintViolation();				
 				valid = false;
 				break;

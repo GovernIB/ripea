@@ -1,8 +1,5 @@
 package es.caib.ripea.persistence.entity.resourceentity;
 
-import java.util.Date;
-import java.util.List;
-
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
@@ -13,13 +10,6 @@ import javax.persistence.ForeignKey;
 
 import es.caib.ripea.persistence.base.entity.BaseAuditableEntity;
 import es.caib.ripea.service.intf.config.BaseConfig;
-import es.caib.ripea.service.intf.dto.ArxiuEstatEnumDto;
-import es.caib.ripea.service.intf.dto.DocumentEstatEnumDto;
-import es.caib.ripea.service.intf.dto.DocumentFirmaTipusEnumDto;
-import es.caib.ripea.service.intf.dto.DocumentNtiEstadoElaboracionEnumDto;
-import es.caib.ripea.service.intf.dto.DocumentNtiTipoFirmaEnumDto;
-import es.caib.ripea.service.intf.dto.DocumentTipusEnumDto;
-import es.caib.ripea.service.intf.dto.NtiOrigenEnumDto;
 import es.caib.ripea.service.intf.model.DominiResource;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

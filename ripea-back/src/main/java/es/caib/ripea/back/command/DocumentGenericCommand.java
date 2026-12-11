@@ -135,7 +135,7 @@ public class DocumentGenericCommand extends ContenidorCommand {
 			dto.setFitxerContingut(command.getFitxerContingut());
 			dto.setFitxerNom(command.getFitxerNom());
 			dto.setFitxerContentType(command.getFitxerContentType());	
-			dto.setFitxerTamany(new Long(command.getFitxerContingut().length));
+			dto.setFitxerTamany(Long.valueOf(command.getFitxerContingut().length));
 		}
 
 		if (command.getMetaNodeId() != null) {

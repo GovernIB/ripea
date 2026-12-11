@@ -44,7 +44,7 @@ public class DocumentIdentitatValidator implements ConstraintValidator<DocumentI
 		}
 		String nums = dni.substring(0, 8);
 		String lletra = dni.substring(8);
-		return lletra.equals(lletraNif(new Integer(nums).intValue()));
+		return lletra.equals(lletraNif(Integer.parseInt(nums)));
 	}
 	// Validació del NIE
 	private static final Pattern niePattern = Pattern.compile("[XYZ][0-9]{7}[A-Z]");
@@ -54,7 +54,7 @@ public class DocumentIdentitatValidator implements ConstraintValidator<DocumentI
 		}
 		String nums = nie.substring(1, 8);
 		String lletra = nie.substring(8);
-		return lletra.equals(lletraNif(new Integer(nums).intValue()));
+		return lletra.equals(lletraNif(Integer.parseInt(nums)));
 	}
 	// Validació del NIF
 	// Només s'admeten nombres com a caràcter de control

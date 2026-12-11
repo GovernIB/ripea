@@ -42,7 +42,6 @@ import es.caib.ripea.service.intf.dto.ExecucioMassivaTipusDto;
 import es.caib.ripea.service.intf.dto.ExpedientEstatEnumDto;
 import es.caib.ripea.service.intf.dto.LogTipusEnumDto;
 import es.caib.ripea.service.intf.dto.MetaExpedientTascaValidacioDto;
-import es.caib.ripea.service.intf.dto.MultiplicitatEnumDto;
 import es.caib.ripea.service.intf.dto.TascaEstatEnumDto;
 import es.caib.ripea.service.intf.dto.ValidacioErrorDto;
 import es.caib.ripea.service.intf.exception.FirmaServidorException;
@@ -77,7 +76,7 @@ public class ExpedientHelper2 {
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void checkIfExpedientCanBeClosed(Long entitatId, Long expedientId, Long[] documentsPerFirmar) {
 
-		ExpedientEntity expedient = expedientRepository.getOne(expedientId);
+		ExpedientEntity expedient = expedientRepository.getReferenceById(expedientId);
 		expedientHelper.concurrencyCheckExpedientJaTancat(expedient);
 		// Un altre tancament (o un altre procés en segon pla) en curs sobre el mateix expedient. El propi procés de
 		// tancament també passa per aquí, i n'està exempt.
@@ -140,7 +139,7 @@ public class ExpedientHelper2 {
 	
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void deleteDocumentsEsborranysArxiu(Long expedientId) {
-		ExpedientEntity expedient = expedientRepository.getOne(expedientId);
+		ExpedientEntity expedient = expedientRepository.getReferenceById(expedientId);
 		// remove eborranys in arxiu
 		List<ContingutArxiu> contingutsArxiu = pluginHelper.arxiuExpedientConsultarPerUuid(expedient.getArxiuUuid()).getContinguts();
 		for (ContingutArxiu contingutArxiu : contingutsArxiu) {
@@ -172,7 +171,7 @@ public class ExpedientHelper2 {
 	
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void closeExpedientDbAndArxiu(Long expedientId, String motiu) {
-		ExpedientEntity expedient = expedientRepository.getOne(expedientId);
+		ExpedientEntity expedient = expedientRepository.getReferenceById(expedientId);
 		
 		if (! isTancamentLogicActiu()) {
 			expedient.updateEstat(ExpedientEstatEnumDto.TANCAT, motiu);
@@ -214,7 +213,7 @@ public class ExpedientHelper2 {
 	
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void actualitzaEstatNotificacionsCaducades(Long expedientId) {
-		ExpedientEntity expedient = expedientRepository.getOne(expedientId);
+		ExpedientEntity expedient = expedientRepository.getReferenceById(expedientId);
 		List<DocumentEntity> documents = documentRepository.findByExpedientAndEsborrat(expedient, 0);
 		// Per al registre de progrés: notificacions caducades tractades
 		int numNotificacions = 0;
@@ -252,7 +251,7 @@ public class ExpedientHelper2 {
 	
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void markAllDocumentsEsborranysAsDefinitiusArxiu(Long expedientId) {
-		ExpedientEntity expedient = expedientRepository.getOne(expedientId);
+		ExpedientEntity expedient = expedientRepository.getReferenceById(expedientId);
 		// Marquem esborannys firmats com a definitius
 		List<DocumentEntity> esborranysArxiu = documentRepository.findByExpedientAndArxiuEstat(
 				expedient,
@@ -289,7 +288,7 @@ public class ExpedientHelper2 {
 	public List<Long> reprocessarAnnexesAnotacionsAmbError(Long expedientId) {
 		
 		List<Long> documentsClonar = new ArrayList<Long>();
-		ExpedientEntity expedient = expedientRepository.getOne(expedientId);
+		ExpedientEntity expedient = expedientRepository.getReferenceById(expedientId);
 		List<RegistreAnnexEntity> annexesReprocessar = registreAnnexRepository.findDocumentsDeAnotacionesNoMogutsASerieFinal(expedient);
 		// Per al registre de progrés: annexos amb error tractats i moguts a l'arxiu
 		int numAnnexos = 0;
@@ -355,7 +354,7 @@ public class ExpedientHelper2 {
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void clonarDocumentsAmbFirmaInvalida(Long expedientId, List<DocumentEntity> documentsClonar, Long[] documentsPerFirmar) {
 		if (documentsClonar!=null) {
-			ExpedientEntity expedient = expedientRepository.getOne(expedientId);
+			ExpedientEntity expedient = expedientRepository.getReferenceById(expedientId);
 			for (DocumentEntity document: documentsClonar) {
 				
 				//Cream un document igual al anterior, pero sense les firmes.

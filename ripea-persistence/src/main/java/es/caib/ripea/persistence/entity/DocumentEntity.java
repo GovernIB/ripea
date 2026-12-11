@@ -24,7 +24,7 @@ import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 import javax.persistence.Transient;
 
-import org.hibernate.annotations.ForeignKey;
+import javax.persistence.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import es.caib.ripea.service.intf.config.BaseConfig;
@@ -50,8 +50,9 @@ public class DocumentEntity extends NodeEntity {
 	//Caldria deixar-ne una sola font (p.ex. mapejar aquest camp insertable=false/updatable=false o derivar-lo
 	//de metaNode) i retirar la columna amb Liquibase, tocant també DocumentResourceEntity.
 	@ManyToOne(optional = false, fetch = FetchType.LAZY)
-	@JoinColumn(name = "metaDocument_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "doc_metadoc_fk")
+	@JoinColumn(
+			name = "metaDocument_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "doc_metadoc_fk"))
 	private MetaDocumentEntity metaDocument;
 	
 	@Column(name = "tipus", nullable = false)
@@ -163,8 +164,9 @@ public class DocumentEntity extends NodeEntity {
 	private DocumentFirmaTipusEnumDto documentFirmaTipus;
 	
 	@ManyToOne(optional = true, fetch = FetchType.LAZY)
-	@JoinColumn(name = "expedient_estat_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "expestat_document_fk")
+	@JoinColumn(
+			name = "expedient_estat_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "expestat_document_fk"))
 	private ExpedientEstatEntity expedientEstatAdditional;
 	
 	/**
@@ -551,7 +553,7 @@ public class DocumentEntity extends NodeEntity {
 			built.dataCaptura = dataCaptura;
 			built.ntiIdDocumentoOrigen = ntiIdDocumentoOrigen;
 			built.ntiVersion = ntiVersion;
-			built.ntiIdentificador = new Long(System.currentTimeMillis()).toString();
+			built.ntiIdentificador = Long.toString(System.currentTimeMillis());
 			built.ntiOrgano = ntiOrgano;
 			built.ntiOrigen = ntiOrigen;
 			built.ntiEstadoElaboracion = ntiEstadoElaboracion;

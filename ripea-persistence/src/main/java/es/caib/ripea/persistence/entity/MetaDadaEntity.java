@@ -7,7 +7,6 @@ import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.MetaDadaDto;
 import es.caib.ripea.service.intf.dto.MetaDadaTipusEnumDto;
 import es.caib.ripea.service.intf.dto.MultiplicitatEnumDto;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -46,8 +45,9 @@ public class MetaDadaEntity extends RipeaAuditable<Long> {
 	@Column(name = "ordre")
 	private int ordre;
 	@ManyToOne(optional = false, fetch = FetchType.LAZY)
-	@JoinColumn(name = "meta_node_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "metanode_metadada_fk")
+	@JoinColumn(
+			name = "meta_node_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "metanode_metadada_fk"))
 	private MetaNodeEntity metaNode;
 	@Column(name = "no_aplica")
 	private boolean noAplica;

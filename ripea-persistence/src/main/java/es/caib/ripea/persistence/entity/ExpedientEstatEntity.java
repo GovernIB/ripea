@@ -2,7 +2,6 @@ package es.caib.ripea.persistence.entity;
 
 import es.caib.ripea.service.intf.config.BaseConfig;
 import lombok.Getter;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -27,8 +26,9 @@ public class ExpedientEstatEntity extends RipeaAuditable<Long>{
 	@Column(name = "responsable_codi")
 	private String responsableCodi;
 	@ManyToOne(optional = false, fetch = FetchType.LAZY)
-	@JoinColumn(name = "metaexpedient_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_expedientestat_fk")
+	@JoinColumn(
+			name = "metaexpedient_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_expedientestat_fk"))
 	private MetaExpedientEntity metaExpedient;
 	@OneToMany(
 			mappedBy = "estatAdditional",

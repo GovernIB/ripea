@@ -84,7 +84,7 @@ public class DominiServiceImpl implements DominiService {
 				"entitatId=" + entitatId +
 				"dominiId=" + id + ")");
 
-		DominiEntity entity = dominiRepository.getOne(id);
+		DominiEntity entity = dominiRepository.getReferenceById(id);
 
 		dominiRepository.delete(entity);
 
@@ -102,7 +102,7 @@ public class DominiServiceImpl implements DominiService {
 		logger.debug("Consultant el domini per l'entitat (" +
 				"entitatId=" + entitatId +
 				"dominiId=" + id + ")");
-		DominiEntity entity = dominiRepository.getOne(id);
+		DominiEntity entity = dominiRepository.getReferenceById(id);
 		entity.setContrasenya(dominiHelper.desxifrarContrasenya(entity.getContrasenya()));
 		
 		DominiDto dominiDto = conversioTipusHelper.convertir(

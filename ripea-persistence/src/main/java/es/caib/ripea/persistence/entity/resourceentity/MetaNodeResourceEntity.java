@@ -6,7 +6,6 @@ package es.caib.ripea.persistence.entity.resourceentity;
 import es.caib.ripea.persistence.base.entity.BaseAuditableEntity;
 import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.MetaNodeTipusEnum;
-import es.caib.ripea.service.intf.model.MetaDadaResource;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;

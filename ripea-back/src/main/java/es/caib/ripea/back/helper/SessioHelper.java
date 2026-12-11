@@ -62,7 +62,7 @@ public class SessioHelper {
 					// oberta abans de la baixa continua fins que caduca.
 					return request.getContextPath() + URL_USUARI_INACTIU;
 				}
-				request.getSession().setAttribute(SESSION_ATTRIBUTE_AUTH_PROCESSADA, new Boolean(true));
+				request.getSession().setAttribute(SESSION_ATTRIBUTE_AUTH_PROCESSADA, Boolean.TRUE);
 				request.getSession().setAttribute(SESSION_ATTRIBUTE_USUARI_ACTUAL, usuariActual);
 				// Forçam el refresc de l'entitat actual i dels permisos d'administració d'òrgan
 				entitatActual = EntitatHelper.getEntitatActual(request, entitatService);
@@ -161,7 +161,7 @@ public class SessioHelper {
 	}
 
 	public static void marcatLlegit(HttpServletRequest request) {
-		request.getSession().setAttribute(SESSION_ATTRIBUTE_PIPELLA_ANOT_REG, new Boolean(true));
+		request.getSession().setAttribute(SESSION_ATTRIBUTE_PIPELLA_ANOT_REG, Boolean.TRUE);
 	}
 
 	public static boolean desmarcarLlegit(HttpServletRequest request) {

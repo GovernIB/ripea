@@ -536,7 +536,7 @@ public class IndexBatchHelper {
 		while (contingutActual != null && contingutActual.getPare() != null) {
 			if (path == null)
 				path = new ArrayList<ContingutEntity>();
-			ContingutEntity c = contingutRepository.getOne(contingutActual.getPare().getId());
+			ContingutEntity c = contingutRepository.getReferenceById(contingutActual.getPare().getId());
 			path.add(c);
 			contingutActual = c;
 		}

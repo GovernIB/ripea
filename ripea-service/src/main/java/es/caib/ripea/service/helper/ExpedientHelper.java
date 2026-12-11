@@ -313,7 +313,7 @@ public class ExpedientHelper {
 			}
 
 			if (expedientPeticioId != null) {
-				expedientPeticio = expedientPeticioRepository.getOne(expedientPeticioId);
+				expedientPeticio = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 				if (expedientPeticio.getExpedient() != null) {
 	 				throw new ValidationException(
 							"<creacio>",
@@ -345,7 +345,7 @@ public class ExpedientHelper {
 					grupId,
 					rolActual);
 
-			MetaExpedientEntity metaExpedient = metaExpedientRepository.getOne(metaExpedientId);
+			MetaExpedientEntity metaExpedient = metaExpedientRepository.getReferenceById(metaExpedientId);
 
 			OrganGestorEntity organGestor = getOrganGestorForExpedient(
 					metaExpedient,
@@ -453,7 +453,7 @@ public class ExpedientHelper {
 	 */
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void crearCarpetesMetaExpedientNewTransaction(Long entitatId, Long expedientId) {
-		ExpedientEntity expedient = expedientRepository.getOne(expedientId);
+		ExpedientEntity expedient = expedientRepository.getReferenceById(expedientId);
 		crearCarpetesMetaExpedient(entitatId, expedient.getMetaExpedient(), expedient);
 	}
 
@@ -462,7 +462,7 @@ public class ExpedientHelper {
 		if (cacheHelper.mostrarLogsCreacioContingut())
 			logger.info("Expedient crear ARXIU Helper START(expedientId=" + expedientId + ")");
 
-		ExpedientEntity expedient = expedientRepository.getOne(expedientId);
+		ExpedientEntity expedient = expedientRepository.getReferenceById(expedientId);
 		Exception exception = expedientInteressatHelper.arxiuPropagarInteressats(expedient, null);
 		expedient.updateArxiuIntent(true);
 
@@ -892,7 +892,7 @@ public class ExpedientHelper {
 			boolean agafarExpedient,
 			boolean mourePeticio) {
 
-		ExpedientPeticioEntity expedientPeticio = expedientPeticioRepository.getOne(expedientPeticioId);
+		ExpedientPeticioEntity expedientPeticio = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 		if (!mourePeticio && expedientPeticio.getExpedient() != null) {
 			throw new ValidationException(
 					"<creacio>",
@@ -936,13 +936,13 @@ public class ExpedientHelper {
 
 	@Transactional
 	public void updateNotificarError(Long expedientPeticioId, String error) {
-		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
+		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 		expedientPeticioEntity.updateNotificaDistError(error);
 	}
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void updateRegistreAnnexError(Long registreAnnexId, String error) {
-		RegistreAnnexEntity registreAnnexEntity = registreAnnexRepository.getOne(registreAnnexId);
+		RegistreAnnexEntity registreAnnexEntity = registreAnnexRepository.getReferenceById(registreAnnexId);
 		registreAnnexEntity.updateError(error);
 
 	}
@@ -958,7 +958,7 @@ public class ExpedientHelper {
 	 */
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void updateRegistreJustificantErrorNewTransaction(Long expedientPeticioId, String error) {
-		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
+		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 		expedientPeticioEntity.getRegistre().updateJustificantError(error);
 	}
 
@@ -977,7 +977,7 @@ public class ExpedientHelper {
 		synchronized (locks.get(registreAnnexId)) {
 
 			try {
-				RegistreAnnexEntity registreAnnexEntity = registreAnnexRepository.getOne(registreAnnexId);
+				RegistreAnnexEntity registreAnnexEntity = registreAnnexRepository.getReferenceById(registreAnnexId);
 				ExpedientPeticioEntity expedientPeticioEntity = registreAnnexEntity.getRegistre().getExpedientPeticions().get(0);
 				if (expedientPeticioEntity.getExpedient() == null) {
 					throw new RuntimeException("Anotació pendent amb id: " + expedientPeticioEntity.getId() + " no té expedient associat en la base de dades.");
@@ -992,7 +992,7 @@ public class ExpedientHelper {
 			}
 
 
-			RegistreAnnexEntity registreAnnexEntity = registreAnnexRepository.getOne(registreAnnexId);
+			RegistreAnnexEntity registreAnnexEntity = registreAnnexRepository.getReferenceById(registreAnnexId);
 			ExpedientPeticioEntity expedientPeticioEntity = registreAnnexEntity.getRegistre().getExpedientPeticions().get(0);
 
 			boolean allOk = true;
@@ -1021,7 +1021,7 @@ public class ExpedientHelper {
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public Exception retryCreateDocFromAnnex(Long registreAnnexId, Long metaDocumentId, String rolActual, boolean actualitzarTipusDocumentExistent) {
 		if (actualitzarTipusDocumentExistent && metaDocumentId != null) {
-			RegistreAnnexEntity registreAnnexEntity = registreAnnexRepository.getOne(registreAnnexId);
+			RegistreAnnexEntity registreAnnexEntity = registreAnnexRepository.getReferenceById(registreAnnexId);
 			DocumentEntity document = registreAnnexEntity.getDocument();
 			if (document != null
 					&& (document.getMetaDocument() == null || !metaDocumentId.equals(document.getMetaDocument().getId()))) {
@@ -1050,9 +1050,9 @@ public class ExpedientHelper {
 	public Exception crearDocFromAnnex(Long expedientId, Long registreAnnexId, Long expedientPeticioId, Long metaDocumentId, String rolActual) {
 
 		CarpetaEntity carpetaEntity = null;
-		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
-		ExpedientEntity expedientEntity = expedientRepository.getOne(expedientId);
-		RegistreAnnexEntity registreAnnexEntity = registreAnnexRepository.getOne(registreAnnexId);
+		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
+		ExpedientEntity expedientEntity = expedientRepository.getReferenceById(expedientId);
+		RegistreAnnexEntity registreAnnexEntity = registreAnnexRepository.getReferenceById(registreAnnexId);
 		EntitatEntity entitat = expedientPeticioEntity.getRegistre().getEntitat();
 
 		if (expedientEntity.getArxiuUuid() == null) {
@@ -1074,7 +1074,7 @@ public class ExpedientHelper {
 					entitat.getId(),
 					"Registre entrada: " + expedientPeticioEntity.getRegistre().getIdentificador(),
 					rolActual);
-			carpetaEntity = carpetaRepository.getOne(carpetaId);
+			carpetaEntity = carpetaRepository.getReferenceById(carpetaId);
 
 			carpetaEntity.updateNumeroRegistre(expedientPeticioEntity.getIdentificador());
 
@@ -1158,7 +1158,7 @@ public class ExpedientHelper {
 
 	public Exception moveAnnexArxiu(Long registreAnnexId) {
 		organGestorHelper.actualitzarOrganCodi(organGestorHelper.getOrganCodiFromAnnexId(registreAnnexId));
-		RegistreAnnexEntity registreAnnexEntity = registreAnnexRepository.getOne(registreAnnexId);
+		RegistreAnnexEntity registreAnnexEntity = registreAnnexRepository.getReferenceById(registreAnnexId);
 		DocumentEntity docEntity = registreAnnexEntity.getDocument();
 		ContingutEntity pare = docEntity.getPare();
 		ExpedientEntity expedientEntity = docEntity.getExpedient();
@@ -1252,8 +1252,8 @@ public class ExpedientHelper {
 		ExpedientEntity expedientEntity;
 		EntitatEntity entitat;
 		CarpetaEntity carpetaEntity = null;
-		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
-		expedientEntity = expedientRepository.getOne(expedientId);
+		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
+		expedientEntity = expedientRepository.getReferenceById(expedientId);
 		Document documentDetalls;
 		try {
 			documentDetalls = pluginHelper.arxiuDocumentConsultar(
@@ -1288,7 +1288,7 @@ public class ExpedientHelper {
 						entitat.getId(),
 						getNomCarpetaRegistre(expedientPeticioEntity.getRegistre()),
 						null);
-		carpetaEntity = carpetaRepository.getOne(carpetaId);
+		carpetaEntity = carpetaRepository.getReferenceById(carpetaId);
 		CarpetaEntity carpetaInforme = carpetaEntity;
 		FilaInformeJustificantRegistre.actualitzar(fila -> fila.setCarpeta(carpetaInforme));
 
@@ -1424,7 +1424,7 @@ public class ExpedientHelper {
 	public void updateRegistresImportats(
 			Long expedientId,
 			String numeroRegistre) {
-		ExpedientEntity expedientEntity = expedientRepository.getOne(expedientId);
+		ExpedientEntity expedientEntity = expedientRepository.getReferenceById(expedientId);
 
 		expedientEntity.updateRegistresImportats(numeroRegistre);
 	}
@@ -1496,7 +1496,7 @@ public class ExpedientHelper {
 		}
 		expedient = updateOrganGestor(expedient, organGestorId, rolActual);
 		if (grupId != null) {
-			expedient.setGrup(grupRepository.getOne(grupId));
+			expedient.setGrup(grupRepository.getReferenceById(grupId));
 		}
 		expedient = updatePrioritat(expedient, prioritat, prioritatMotiu);
 		return expedient;
@@ -1543,7 +1543,7 @@ public class ExpedientHelper {
 	public Long checkIfExistsByMetaExpedientAndNom(
 			Long metaExpedientId,
 			String nom) {
-		MetaExpedientEntity metaExpedient = metaExpedientRepository.getOne(metaExpedientId);
+		MetaExpedientEntity metaExpedient = metaExpedientRepository.getReferenceById(metaExpedientId);
 		ExpedientEntity expedient = expedientRepository.findByMetaExpedientAndPareAndNomAndEsborrat(
 				metaExpedient,
 				null,
@@ -1710,7 +1710,7 @@ public class ExpedientHelper {
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void generateNumeroExpedient(Long id) {
-		ExpedientEntity expedientEntity = expedientRepository.getOne(id);
+		ExpedientEntity expedientEntity = expedientRepository.getReferenceById(id);
 		String numero = calcularNumero(expedientEntity);
 		expedientEntity.updateNumero(numero);
 	}
@@ -1824,7 +1824,7 @@ public class ExpedientHelper {
 		logger.info("Guardar expedient arxiu (id=" + expId + ", entitatCodi=" + configHelper.getEntitatActualCodi() + ")");
 		Exception exception = null;
 
-		ExpedientEntity expedient = expedientRepository.getOne(expId);
+		ExpedientEntity expedient = expedientRepository.getReferenceById(expId);
 
         if (expedient.getArxiuUuid() != null && expedient.isArxiuPropagat()) { // concurrency check
 			throw new ArxiuJaGuardatException("L'expedient ja s'ha guardat en arxiu per otra persona o el process en segon pla");
@@ -2552,7 +2552,7 @@ public class ExpedientHelper {
 						MetaExpedientEntity.class,
 						"La creació/modificació d'un expedient de tipus (metaExpedientId=" + metaExpedient.getId() + ") requereix especificar un òrgan gestor");
 			}
-			organGestor = organGestorRepository.getOne(organGestorId);
+			organGestor = organGestorRepository.getReferenceById(organGestorId);
 			if (!organGestorHelper.isOrganGestorPermes(metaExpedient, organGestor, permis, rolActual)) {
 				throw new ValidationException(
 						metaExpedient.getId(),
@@ -3253,7 +3253,7 @@ public class ExpedientHelper {
 				: "la carpeta \"" + justificant.getPare().getNom() + "\"";
 		boolean carpetaNova = carpeta == null;
 		CarpetaEntity desti = carpetaNova
-				? carpetaRepository.getOne(createCarpetaForDocFromAnnex(
+				? carpetaRepository.getReferenceById(createCarpetaForDocFromAnnex(
 						expedient,
 						entitatId,
 						getNomCarpetaRegistre(peticio.getRegistre()),
@@ -3351,7 +3351,7 @@ public class ExpedientHelper {
 				null,
 				false,
 				rolActual, true);
-		CarpetaEntity expedientFillImportedEntity = carpetaRepository.getOne(expedientFillImported.getId());
+		CarpetaEntity expedientFillImportedEntity = carpetaRepository.getReferenceById(expedientFillImported.getId());
 		expedientFillImportedEntity.updateExpedientRelacionat(expedientFill);
 	}
 

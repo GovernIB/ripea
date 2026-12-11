@@ -35,7 +35,7 @@ public class DocumentNotificacioHelper {
 		boolean isAnyAdministracio = false;
 		if (interessatsIds != null) {
 			for (Long id : interessatsIds) {
-				InteressatEntity inter = interessatRepository.getOne(id);
+				InteressatEntity inter = interessatRepository.getReferenceById(id);
 				if (inter instanceof InteressatAdministracioEntity) {
 					isAnyAdministracio = true;
 					break;
@@ -153,7 +153,7 @@ public class DocumentNotificacioHelper {
 	}
 		
 	public DocumentEnviamentInteressatEntity findDocumentEnviamentInteressatById(Long id) {
-		return documentEnviamentInteressatRepository.getOne(id);
+		return documentEnviamentInteressatRepository.getReferenceById(id);
 	}
 	
 	public DocumentNotificacioDto findAmbId(

@@ -44,8 +44,8 @@ public class CodiMetaDadaNoRepetitValidator implements ConstraintValidator<CodiM
 		try {
 			final String id = BeanUtils.getProperty(value, campId);
 			final String codi = BeanUtils.getProperty(value, campCodi);
-			final Long entitatId = new Long(BeanUtils.getSimpleProperty(value, campEntitatId));
-			final Long metaNodeId = new Long(BeanUtils.getSimpleProperty(value, campMetaNodeId));
+			final Long entitatId = Long.valueOf(BeanUtils.getSimpleProperty(value, campEntitatId));
+			final Long metaNodeId = Long.valueOf(BeanUtils.getSimpleProperty(value, campMetaNodeId));
 			MetaDadaDto metaDada = metaDadaService.findByCodi(
 					entitatId,
 					metaNodeId,

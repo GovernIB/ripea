@@ -9,7 +9,6 @@ import es.caib.ripea.service.intf.service.AvisService;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * Utilitat per obtenir els avisos de sessió..

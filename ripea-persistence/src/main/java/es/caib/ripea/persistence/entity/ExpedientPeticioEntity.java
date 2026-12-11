@@ -9,7 +9,6 @@ import es.caib.ripea.service.intf.dto.ExpedientPeticioEstatEnumDto;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.StringUtils;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -42,8 +41,9 @@ public class ExpedientPeticioEntity extends RipeaAuditable<Long> {
 	private Date dataActualitzacio;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "usuari_actualitzacio")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "usuari_actual_exp_pet_fk")
+	@JoinColumn(
+			name = "usuari_actualitzacio",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "usuari_actual_exp_pet_fk"))
 	private UsuariEntity usuariActualitzacio;
 	
 	@Column(name = "observacions", length = 4000)
@@ -63,8 +63,9 @@ public class ExpedientPeticioEntity extends RipeaAuditable<Long> {
 	
 	
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "metaexpedient_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "exp_pet_metaexp_fk")
+	@JoinColumn(
+			name = "metaexpedient_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "exp_pet_metaexp_fk"))
 	private MetaExpedientEntity metaExpedient;
 	
 	@Enumerated(EnumType.STRING)
@@ -76,8 +77,9 @@ public class ExpedientPeticioEntity extends RipeaAuditable<Long> {
 	protected RegistreEntity registre;
 	
 	@ManyToOne(optional = true, fetch = FetchType.LAZY)
-	@JoinColumn(name = "expedient_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_registre_fk")
+	@JoinColumn(
+			name = "expedient_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_registre_fk"))
 	private ExpedientEntity expedient;
 
 	@Column(name = "pendent_canvi_estat_dis")
@@ -86,8 +88,9 @@ public class ExpedientPeticioEntity extends RipeaAuditable<Long> {
 	private int reintentsCanviEstatDistribucio;
 	
 	@ManyToOne(optional = true, fetch = FetchType.LAZY)
-	@JoinColumn(name = "grup_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "grup_exp_pet_fk")
+	@JoinColumn(
+			name = "grup_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "grup_exp_pet_fk"))
 	private GrupEntity grup;
 	
 	

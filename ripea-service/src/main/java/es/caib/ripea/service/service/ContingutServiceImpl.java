@@ -315,7 +315,7 @@ public class ContingutServiceImpl implements ContingutService {
 	@Transactional
 	@Override
 	public boolean isDeleted(Long contingutId) {
-		ContingutEntity contingut = contingutRepository.getOne(contingutId);
+		ContingutEntity contingut = contingutRepository.getReferenceById(contingutId);
 		return contingut.getEsborrat() != 0;
 	}
 
@@ -371,14 +371,14 @@ public class ContingutServiceImpl implements ContingutService {
 	@Transactional(readOnly = true)
 	@Override
 	public Long getPareId(Long contingutId) {
-		ContingutEntity contingut = contingutRepository.getOne(contingutId);
+		ContingutEntity contingut = contingutRepository.getReferenceById(contingutId);
 		return contingut.getPare() != null ? contingut.getPare().getId() : null;
 	}
 	
 	@Transactional(readOnly = true)
 	@Override
 	public Long getExpedientId(Long contingutId) {
-		ContingutEntity contingut = contingutRepository.getOne(contingutId);
+		ContingutEntity contingut = contingutRepository.getReferenceById(contingutId);
 		return contingut.getExpedientPare().getId();
 	}	
 
@@ -404,7 +404,7 @@ public class ContingutServiceImpl implements ContingutService {
 	@Transactional(readOnly = true)
 	public ContingutDto getBasicInfo(Long contingutId, boolean checkPermissions)  {
 		
-		ContingutEntity contingut = contingutRepository.getOne(contingutId);
+		ContingutEntity contingut = contingutRepository.getReferenceById(contingutId);
 		if (checkPermissions) {
 			contingutHelper.comprovarContingutDinsExpedientAccessible(
 					contingut.getEntitat().getId(),
@@ -425,7 +425,7 @@ public class ContingutServiceImpl implements ContingutService {
 				+ "contingutId=" + contingutId + ", "
 				+ "ambFills=onlyCarpetes, "
 				+ "ambVersions=false)");
-		ContingutEntity contingut = contingutRepository.getOne(contingutId);
+		ContingutEntity contingut = contingutRepository.getReferenceById(contingutId);
 
 		if (cacheHelper.mostrarLogsRendiment())
 			logger.info("findAmbIdUserPerMoureCopiarVincular time (" + contingut.getId() + "):  " + (System.currentTimeMillis() - t0) + " ms");
@@ -482,7 +482,7 @@ public class ContingutServiceImpl implements ContingutService {
 					true,
 					false);
 		} else {
-			contingut = contingutRepository.getOne(contingutId);
+			contingut = contingutRepository.getReferenceById(contingutId);
 		}
 		// ** #979 -> Es comprova cada camp dins documentEntity
 		// Comprovar si hi ha notificacions del document

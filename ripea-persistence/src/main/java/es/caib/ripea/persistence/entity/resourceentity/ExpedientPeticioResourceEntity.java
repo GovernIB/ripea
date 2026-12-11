@@ -34,8 +34,9 @@ public class ExpedientPeticioResourceEntity extends BaseAuditableEntity<Expedien
     private Date dataActualitzacio;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "usuari_actualitzacio")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "usuari_actual_exp_pet_fk")
+    @JoinColumn(
+            name = "usuari_actualitzacio",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "usuari_actual_exp_pet_fk"))
     private UsuariResourceEntity usuariActualitzacio;
 
     @Column(name = "observacions", length = 4000)
@@ -55,8 +56,9 @@ public class ExpedientPeticioResourceEntity extends BaseAuditableEntity<Expedien
 
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "metaexpedient_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "exp_pet_metaexp_fk")
+    @JoinColumn(
+            name = "metaexpedient_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "exp_pet_metaexp_fk"))
     private MetaExpedientResourceEntity metaExpedient;
 
     @Enumerated(EnumType.STRING)
@@ -68,8 +70,9 @@ public class ExpedientPeticioResourceEntity extends BaseAuditableEntity<Expedien
     protected RegistreResourceEntity registre;
 
     @ManyToOne(optional = true, fetch = FetchType.LAZY)
-    @JoinColumn(name = "expedient_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_registre_fk")
+    @JoinColumn(
+            name = "expedient_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_registre_fk"))
     private ExpedientResourceEntity expedient;
 
     @Column(name = "pendent_canvi_estat_dis")
@@ -78,7 +81,8 @@ public class ExpedientPeticioResourceEntity extends BaseAuditableEntity<Expedien
     private int reintentsCanviEstatDistribucio;
 
     @ManyToOne(optional = true, fetch = FetchType.LAZY)
-    @JoinColumn(name = "grup_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "grup_exp_pet_fk")
+    @JoinColumn(
+            name = "grup_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "grup_exp_pet_fk"))
     private GrupResourceEntity grup;
 }

@@ -159,7 +159,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 			String prioritatMotiu,
 			SiNoEnumDto seguidor) {
 
-		organGestorHelper.actualitzarOrganCodi(organGestorRepository.getOne(organGestorId).getCodi());
+		organGestorHelper.actualitzarOrganCodi(organGestorRepository.getReferenceById(organGestorId).getCodi());
 		logger.info(
 				"Creant nou expedient Service(" +
 						"entitatId=" + entitatId + ", " +
@@ -202,7 +202,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 			}
 		}
 
-		ExpedientEntity expedient = expedientRepository.getOne(expedientId);
+		ExpedientEntity expedient = expedientRepository.getReferenceById(expedientId);
 		if (cacheHelper.mostrarLogsCreacioContingut())
 			logger.info(
 					"Expedient crear Service Middle(" +
@@ -217,7 +217,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 		ExpedientPeticioEntity expedientPeticioEntity = null;
 		if (expedientPeticioId != null) {
 
-			expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
+			expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 			if (expCreatArxiuOk) {
 				expedientDto.setExpCreatArxiuOk(true);
 
@@ -244,7 +244,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 					String justificantArxiuUuid = expedientPeticioEntity.getRegistre().getJustificantArxiuUuid();
 					if (justificantArxiuUuid != null && isIncorporacioJustificantActiva()) {
 						try {
-							expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
+							expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 							//Mateix nom i títol que el procés automàtic i que l'acceptació des de REACT.
 							String registreIdentificador = expedientPeticioEntity.getRegistre().getIdentificador();
 							expedientHelper.crearDocFromJustificantRegistreUuid(
@@ -337,7 +337,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 					agafarExpedient,
 					false);
 		}
-		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
+		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 		expedientHelper.inicialitzarExpedientsWithImportacio();
 		boolean processatOk = true;
 
@@ -402,7 +402,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 	}
 
 	public void notificarICanviEstatToProcessatNotificat(Long expedientPeticioId) {
-		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
+		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 		try {
 			expedientHelper.notificarICanviEstatToProcessatNotificat(expedientPeticioEntity);
 		} catch (Exception e) {
@@ -492,7 +492,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 	@Transactional(readOnly = true)
 	@Override
 	public String getNom(Long id) {
-		ExpedientEntity expedient = expedientRepository.getOne(id);
+		ExpedientEntity expedient = expedientRepository.getReferenceById(id);
 		return expedient.getNom();
 	}
 
@@ -568,7 +568,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 //						+ "usuari=" + auth.getName() + ")");
 //			}
 //		}
-		ExpedientEntity expedient = expedientRepository.getOne(expedientId);
+		ExpedientEntity expedient = expedientRepository.getReferenceById(expedientId);
 		boolean granted = permisosHelper.isGrantedAll(
 				expedient.getMetaExpedient().getId(),
 				MetaNodeEntity.class,
@@ -690,7 +690,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(entitatId, false, false, false, true, false);
 		MetaExpedientEntity metaExpedient = null;
 		if (metaExpedientId != null) {
-			metaExpedient = metaExpedientRepository.getOne(metaExpedientId);
+			metaExpedient = metaExpedientRepository.getReferenceById(metaExpedientId);
 		}
 		List<MetaExpedientEntity> metaExpedientsPermesos = metaExpedientHelper.findPermesosAccioMassiva(entitatId, rolActual);
 //		List<MetaExpedientEntity> metaExpedientsPermesos = metaExpedientRepository.findByEntitatOrderByNomAsc(entitat);
@@ -800,7 +800,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 		logger.debug(
 				"Agafant l'expedient com a administrador (" + "entitatId=" + entitatId + ", " + "arxiuId=" + arxiuId +
 						", " + "id=" + id + ", " + "usuariCodi=" + usuariCodi + ")");
-		ExpedientEntity expedient = expedientRepository.getOne(id);
+		ExpedientEntity expedient = expedientRepository.getReferenceById(id);
 
 		return expedientHelper.agafar(expedient, usuariCodi, "Agafar");
 	}
@@ -846,7 +846,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 	public void alliberarAdmin(Long entitatId, Long id) {
 		logger.debug(
 				"Alliberant l'expedient com a administrador (" + "entitatId=" + entitatId + ", " + "id=" + id + ")");
-		ExpedientEntity expedient = expedientRepository.getOne(id);
+		ExpedientEntity expedient = expedientRepository.getReferenceById(id);
 		expedientHelper.alliberar(expedient);
 	}
 
@@ -899,7 +899,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 
 		MetaExpedientEntity metaExpedient = null;
 		if (filtre.getMetaExpedientId() != null) {
-			metaExpedient = metaExpedientRepository.getOne(filtre.getMetaExpedientId());
+			metaExpedient = metaExpedientRepository.getReferenceById(filtre.getMetaExpedientId());
 		}
 
 		ExpedientEstatEnumDto chosenEstatEnum = null;
@@ -910,7 +910,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 				int estatIdInt = -estatId.intValue();
 				chosenEstatEnum = ExpedientEstatEnumDto.values()[estatIdInt];
 			} else { // given estat is estat from database
-				chosenEstat = expedientEstatRepository.getOne(estatId);
+				chosenEstat = expedientEstatRepository.getReferenceById(estatId);
 			}
 		}
 
@@ -918,7 +918,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 
 		if (!metaExpedientsPermesos.isEmpty()) {
 			Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-			UsuariEntity usuariActual = usuariRepository.getOne(auth.getName());
+			UsuariEntity usuariActual = usuariRepository.getReferenceById(auth.getName());
 			Date dataInici = DateHelper.toDateInicialDia(filtre.getDataInici());
 			Date dataFi = DateHelper.toDateFinalDia(filtre.getDataFi());
 			Map<String, String[]> ordenacioMap = new HashMap<String, String[]>();
@@ -970,7 +970,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 				false, false, false);
 		MetaExpedientEntity metaExpedient = null;
 		if (filtre.getMetaExpedientId() != null) {
-			metaExpedient = metaExpedientRepository.getOne(filtre.getMetaExpedientId());
+			metaExpedient = metaExpedientRepository.getReferenceById(filtre.getMetaExpedientId());
 		}
 		List<MetaExpedientEntity> metaExpedientsPermesos = metaExpedientHelper.findPermesosAccioMassiva(entitatId, rolActual);
 
@@ -981,7 +981,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 
 		if (!metaExpedientsPermesos.isEmpty()) {
 			Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-			UsuariEntity usuariActual = usuariRepository.getOne(auth.getName());
+			UsuariEntity usuariActual = usuariRepository.getReferenceById(auth.getName());
 			Date dataInici = DateHelper.toDateInicialDia(filtre.getDataInici());
 			Date dataFi = DateHelper.toDateFinalDia(filtre.getDataFi());
 			List<Long> idsDocuments = expedientRepositoryCommnand.findIdsExpedientsPerTancamentMassiu(
@@ -1043,7 +1043,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 
 		MetaExpedientEntity metaExpedient = null;
 		if (procedimentId != null) {
-			metaExpedient = metaExpedientRepository.getOne(procedimentId);
+			metaExpedient = metaExpedientRepository.getReferenceById(procedimentId);
 		}
 
 		List<String> rolsCurrentUser = RolHelper.getRolsCurrentUser();
@@ -1179,7 +1179,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 	@Override
 	@Transactional
 	public boolean isOrganGestorPermes (Long expedientId, String rolActual) {
-		ExpedientEntity expediente = expedientRepository.getOne(expedientId);
+		ExpedientEntity expediente = expedientRepository.getReferenceById(expedientId);
 
 		return organGestorHelper.isOrganGestorPermes(expediente.getMetaExpedient(),
 				expediente.getOrganGestor(),
@@ -1495,12 +1495,12 @@ public class ExpedientServiceImpl implements ExpedientService {
 		MetaExpedientEntity metaExpedientFiltre = null;
 		long t2 = System.currentTimeMillis();
 		if (filtre.getMetaExpedientId() != null) {
-			metaExpedientFiltre = metaExpedientRepository.getOne(filtre.getMetaExpedientId());
+			metaExpedientFiltre = metaExpedientRepository.getReferenceById(filtre.getMetaExpedientId());
 		}
 		expedientFiltreCalculat.setMetaExpedientFiltre(metaExpedientFiltre);
 
 		if (filtre.getGrupId() != null) {
-			expedientFiltreCalculat.setGrup(grupRepository.getOne(filtre.getGrupId()));
+			expedientFiltreCalculat.setGrup(grupRepository.getReferenceById(filtre.getGrupId()));
 		}
 
 		if (cacheHelper.mostrarLogsRendiment())
@@ -1509,7 +1509,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 		long t3 = System.currentTimeMillis();
 		OrganGestorEntity organGestorFiltre = null;
 		if (filtre.getOrganGestorId() != null) {
-			organGestorFiltre = organGestorRepository.getOne(filtre.getOrganGestorId());
+			organGestorFiltre = organGestorRepository.getReferenceById(filtre.getOrganGestorId());
 		}
 		expedientFiltreCalculat.setOrganGestorFiltre(organGestorFiltre);
 		if (cacheHelper.mostrarLogsRendiment())
@@ -1554,7 +1554,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 					int estatIdInt = -estatId.intValue();
 					chosenEstatEnum = ExpedientEstatEnumDto.values()[estatIdInt];
 				} else { // given estat is estat from database
-					chosenEstat = expedientEstatRepository.getOne(estatId);
+					chosenEstat = expedientEstatRepository.getReferenceById(estatId);
 				}
 			}
 			expedientFiltreCalculat.setChosenEstat(chosenEstat);
@@ -1662,7 +1662,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 			MetaExpedientEntity metaExpedientFiltre = null;
 			if (filtre.getMetaExpedientId() != null) {
 				long t2 = System.currentTimeMillis();
-				metaExpedientFiltre = metaExpedientRepository.getOne(filtre.getMetaExpedientId());
+				metaExpedientFiltre = metaExpedientRepository.getReferenceById(filtre.getMetaExpedientId());
 				logger.trace("comprovarMetaExpedientPerExpedient time:  " + (System.currentTimeMillis() - t2) + " ms");
 			}
 			// estats
@@ -1675,7 +1675,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 					int estatIdInt = -estatId.intValue();
 					chosenEstatEnum = ExpedientEstatEnumDto.values()[estatIdInt];
 				} else { // given estat is estat from database
-					chosenEstat = expedientEstatRepository.getOne(estatId);
+					chosenEstat = expedientEstatRepository.getReferenceById(estatId);
 				}
 				logger.trace("getEstat time:  " + (System.currentTimeMillis() - t3) + " ms");
 			}
@@ -1745,7 +1745,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 	@Override
 	public ContingutVistaEnumDto getVistaUsuariActual() {
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-		UsuariEntity usuari = usuariRepository.getOne(auth.getName());
+		UsuariEntity usuari = usuariRepository.getReferenceById(auth.getName());
 		return usuari.getVistaActual();
 	}
 
@@ -1753,7 +1753,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 	@Override
 	public void setVistaUsuariActual(ContingutVistaEnumDto vistaActual) {
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-		UsuariEntity usuari = usuariRepository.getOne(auth.getName());
+		UsuariEntity usuari = usuariRepository.getReferenceById(auth.getName());
 		usuari.updateVistaActual(vistaActual);
 	}
 
@@ -1761,7 +1761,7 @@ public class ExpedientServiceImpl implements ExpedientService {
 	@Override
 	public MoureDestiVistaEnumDto getVistaMoureUsuariActual() {
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-		UsuariEntity usuari = usuariRepository.getOne(auth.getName());
+		UsuariEntity usuari = usuariRepository.getReferenceById(auth.getName());
 		return usuari.getVistaMoureActual();
 	}
 

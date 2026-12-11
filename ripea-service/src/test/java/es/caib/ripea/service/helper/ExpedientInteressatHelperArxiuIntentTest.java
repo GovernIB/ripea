@@ -110,7 +110,7 @@ class ExpedientInteressatHelperArxiuIntentTest {
 
 	@Test
 	void guardarInteressatsAmbErrorDeLArxiuIncrementaElsPendents() {
-		when(expedientRepository.getOne(EXPEDIENT_ID)).thenReturn(expedient);
+		when(expedientRepository.getReferenceById(EXPEDIENT_ID)).thenReturn(expedient);
 		when(expedient.getArxiuUuid()).thenReturn("uuid-expedient");
 		RuntimeException errorArxiu = new RuntimeException("[HTTP_500, COD_021] Exception in Transaction.");
 		doThrow(errorArxiu).when(contingutHelper).arxiuPropagarModificacio(expedient);
@@ -125,7 +125,7 @@ class ExpedientInteressatHelperArxiuIntentTest {
 
 	@Test
 	void guardarInteressatsAmbExpedientSenseArxiuIncrementaElsPendents() {
-		when(expedientRepository.getOne(EXPEDIENT_ID)).thenReturn(expedient);
+		when(expedientRepository.getReferenceById(EXPEDIENT_ID)).thenReturn(expedient);
 		when(expedient.getArxiuUuid()).thenReturn(null);
 
 		Exception resultat = helper.guardarInteressatsArxiu(EXPEDIENT_ID);
@@ -137,7 +137,7 @@ class ExpedientInteressatHelperArxiuIntentTest {
 
 	@Test
 	void guardarInteressatsAmbExpedientTancatIncrementaElsPendents() {
-		when(expedientRepository.getOne(EXPEDIENT_ID)).thenReturn(expedient);
+		when(expedientRepository.getReferenceById(EXPEDIENT_ID)).thenReturn(expedient);
 		doThrow(new RuntimeException("Expedient tancat")).when(expedientHelper).concurrencyCheckExpedientJaTancat(expedient);
 
 		Exception resultat = helper.guardarInteressatsArxiu(EXPEDIENT_ID);
@@ -149,7 +149,7 @@ class ExpedientInteressatHelperArxiuIntentTest {
 
 	@Test
 	void guardarInteressatsAmbExitMarcaTotsElsInteressatsPropagats() {
-		when(expedientRepository.getOne(EXPEDIENT_ID)).thenReturn(expedient);
+		when(expedientRepository.getReferenceById(EXPEDIENT_ID)).thenReturn(expedient);
 		when(expedient.getArxiuUuid()).thenReturn("uuid-expedient");
 
 		Exception resultat = helper.guardarInteressatsArxiu(EXPEDIENT_ID);

@@ -3,7 +3,6 @@ package es.caib.ripea.service.intf.dto;
 import es.caib.ripea.service.intf.config.BaseConfig;
 import java.io.Serializable;
 
-import lombok.AllArgsConstructor;
 import lombok.Data;
 
 @Data

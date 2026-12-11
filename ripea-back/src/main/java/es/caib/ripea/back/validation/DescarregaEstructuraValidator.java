@@ -48,7 +48,7 @@ public class DescarregaEstructuraValidator implements ConstraintValidator<Descar
 				
 				if (listCarpetesSelected == null || listCarpetesSelected.isEmpty()) {
 					context.buildConstraintViolationWithTemplate(MessageHelper.getInstance().getMessage("NotEmpty", null, new RequestContext(request).getLocale()))
-					.addNode("estructuraCarpetesJson")
+					.addPropertyNode("estructuraCarpetesJson")
 					.addConstraintViolation();
 					valid = false;
 				}

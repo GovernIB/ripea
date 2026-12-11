@@ -174,7 +174,7 @@ public class HistoricServiceImpl implements HistoricService {
 		Map<OrganGestorDto, List<HistoricExpedientDto>> results = new HashMap<>();
 		List<OrganGestorDto> organGestors = new ArrayList<>();
 		for (Long organId : organGestorIds) {
-			OrganGestorEntity organGestor = organGestorRepository.getOne(organId);
+			OrganGestorEntity organGestor = organGestorRepository.getReferenceById(organId);
 			List<HistoricExpedientAggregation> historics = historicExpedientRepository.findByOrganGestorAndDateRangeGroupedByDate(
 					organGestor,
 					filtre.getTipusAgrupament(),
@@ -344,7 +344,7 @@ public class HistoricServiceImpl implements HistoricService {
 				HistoricTipusEnumDto.DIARI);
 		Map<OrganGestorDto, HistoricExpedientDto> results = new HashMap<>();
 		for (Long organId : organGestors) {
-			OrganGestorEntity organGestor = organGestorRepository.getOne(organId);
+			OrganGestorEntity organGestor = organGestorRepository.getReferenceById(organId);
 			HistoricExpedientDto sumatori = new HistoricExpedientDto(
 					null,
 					(new LocalDate()).toDateTimeAtCurrentTime().toDate());

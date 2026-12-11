@@ -18,8 +18,9 @@ import javax.persistence.*;
 public class ConsultaPinbalResourceEntity extends BaseAuditableEntity<ConsultaPinbalResource> {
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "entitat_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "entitat_pinbal_fk")
+    @JoinColumn(
+            name = "entitat_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "entitat_pinbal_fk"))
     protected EntitatResourceEntity entitat;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
@@ -39,17 +40,20 @@ public class ConsultaPinbalResourceEntity extends BaseAuditableEntity<ConsultaPi
     private String error;
 
     @ManyToOne(optional = true, fetch = FetchType.LAZY)
-    @JoinColumn(name = "expedient_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_pinbal_fk")
+    @JoinColumn(
+            name = "expedient_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_pinbal_fk"))
     private ExpedientResourceEntity expedient;
 
     @ManyToOne(optional = true, fetch = FetchType.LAZY)
-    @JoinColumn(name = "metaexpedient_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_pinbal_fk")
+    @JoinColumn(
+            name = "metaexpedient_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_pinbal_fk"))
     private MetaExpedientResourceEntity metaExpedient;
 
     @ManyToOne(optional = true, fetch = FetchType.LAZY)
-    @JoinColumn(name = "document_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "document_pinbal_fk")
+    @JoinColumn(
+            name = "document_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "document_pinbal_fk"))
     private DocumentResourceEntity document;
 }

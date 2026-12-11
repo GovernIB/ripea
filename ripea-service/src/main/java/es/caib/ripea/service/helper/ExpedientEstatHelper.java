@@ -41,7 +41,7 @@ public class ExpedientEstatHelper {
 			Long metaExpedientId,
 			Long expedientEstatId,
 			int posicio, String rolActual) throws NotFoundException {
-		ExpedientEstatEntity estat = expedientEstatRepository.getOne(expedientEstatId);
+		ExpedientEstatEntity estat = expedientEstatRepository.getReferenceById(expedientEstatId);
 
 		List<ExpedientEstatEntity> estats = expedientEstatRepository.findByMetaExpedientOrderByOrdreAsc(
 				estat.getMetaExpedient());
@@ -78,7 +78,7 @@ public class ExpedientEstatHelper {
 
 		ExpedientEstatEntity estat;
 		if (estatId != null) {
-			estat = expedientEstatRepository.getOne(estatId);
+			estat = expedientEstatRepository.getReferenceById(estatId);
 		} else { // if it is null it means that "OBERT" state was choosen
 			estat = null;
 		}
@@ -135,7 +135,7 @@ public class ExpedientEstatHelper {
 				+ "entitatId=" + entitatId + ", "
 				+ "expedientId=" + expedientId + ", "
 				+ "usuari=" + codi + ")");
-		ExpedientEntity expedient = expedientRepository.getOne(expedientId);
+		ExpedientEntity expedient = expedientRepository.getReferenceById(expedientId);
 
 		// Agafa l'expedient. Si l'expedient pertany a un altre usuari li pren
 		UsuariEntity usuariOriginal = expedient.getAgafatPer();

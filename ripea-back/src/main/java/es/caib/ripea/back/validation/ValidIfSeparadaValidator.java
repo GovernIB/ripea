@@ -40,7 +40,7 @@ public class ValidIfSeparadaValidator implements ConstraintValidator<ValidIfSepa
 				if (!valid) {
 					context.buildConstraintViolationWithTemplate(
 							MessageHelper.getInstance().getMessage("FirmaNoBuida", null, new RequestContext(request).getLocale()))
-					.addNode("firma")
+					.addPropertyNode("firma")
 					.addConstraintViolation();
 				}
 			}

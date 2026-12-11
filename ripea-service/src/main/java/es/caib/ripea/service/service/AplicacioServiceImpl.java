@@ -321,7 +321,7 @@ public class AplicacioServiceImpl implements AplicacioService {
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 		logger.debug("Obtenint usuari actual");
 		return toUsuariDtoAmbRols(
-				usuariRepository.getOne(auth.getName()));
+				usuariRepository.getReferenceById(auth.getName()));
 	}
 
 	// Sense @Transactional: es crida a cada petició i, mentre no passen els 5 minuts del llindar, el helper
@@ -338,7 +338,7 @@ public class AplicacioServiceImpl implements AplicacioService {
 		try {
 			Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 			logger.debug("Actualitzant rol de usuari actual");
-			UsuariEntity usuari = usuariRepository.getOne(auth.getName());
+			UsuariEntity usuari = usuariRepository.getReferenceById(auth.getName());
 			usuari.updateRolActual(rolActual);
 			cacheHelper.evictCountAnotacionsPendents(usuari.getCodi());
 		} catch (Exception ex) {
@@ -353,7 +353,7 @@ public class AplicacioServiceImpl implements AplicacioService {
 		try {
 			Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 			logger.debug("Actualitzant informacio_expedient_expandit de usuari actual");
-			UsuariEntity usuari = usuariRepository.getOne(auth.getName());
+			UsuariEntity usuari = usuariRepository.getReferenceById(auth.getName());
 			usuari.updateInformacioExpedientExpandit(informacioExpedientExpandit);
 		} catch (Exception ex) {
 			logger.error("Error actualitzant expedient expandit", ex);
@@ -368,11 +368,11 @@ public class AplicacioServiceImpl implements AplicacioService {
 			Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 			logger.debug("Actualitzant entitat actual de l'usuari: " + auth.getName());
 
-			UsuariEntity usuari = usuariRepository.getOne(auth.getName());
+			UsuariEntity usuari = usuariRepository.getReferenceById(auth.getName());
 
 			// Lògica d'actualització
 			if (entitatId != null) {
-				EntitatEntity entitat = entitatRepository.getOne(entitatId);
+				EntitatEntity entitat = entitatRepository.getReferenceById(entitatId);
 				usuari.updateEntitatActual(entitat);
 			} else {
 				usuari.updateEntitatActual(null);
@@ -389,7 +389,7 @@ public class AplicacioServiceImpl implements AplicacioService {
 	@Override
 	public UsuariDto updateUsuariActual(UsuariDto dto) {
 		logger.debug("Actualitzant configuració de usuari actual");
-		UsuariEntity usuari = usuariRepository.getOne(dto.getCodi());
+		UsuariEntity usuari = usuariRepository.getReferenceById(dto.getCodi());
 
 		usuari.update(
 				dto.getEmailAlternatiu(),
@@ -404,10 +404,10 @@ public class AplicacioServiceImpl implements AplicacioService {
 				dto.isExpedientListInteressats(),
 				dto.isExpedientListComentaris(),
 				dto.isExpedientListGrup(),
-				dto.getProcedimentId() != null ? metaExpedientRepository.getOne(dto.getProcedimentId()) : null,
+				dto.getProcedimentId() != null ? metaExpedientRepository.getReferenceById(dto.getProcedimentId()) : null,
 				dto.getVistaActual(),
 				dto.isExpedientExpandit(),
-				dto.getEntitatPerDefecteId() != null ? entitatRepository.getOne(dto.getEntitatPerDefecteId()) : null,
+				dto.getEntitatPerDefecteId() != null ? entitatRepository.getReferenceById(dto.getEntitatPerDefecteId()) : null,
 				dto.getVistaMoureActual(),
 				dto.getInterficieUsuari());
 
@@ -643,7 +643,7 @@ public class AplicacioServiceImpl implements AplicacioService {
 	public Long getProcedimentPerDefecte(Long entitatId, String rolActual) {
 
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-		UsuariEntity usuari = usuariRepository.getOne(auth.getName());
+		UsuariEntity usuari = usuariRepository.getReferenceById(auth.getName());
 
 		Long procId = null;
 		if (usuari.getProcediment() != null) {

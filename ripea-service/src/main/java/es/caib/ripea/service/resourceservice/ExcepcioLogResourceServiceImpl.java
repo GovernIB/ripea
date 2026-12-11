@@ -1,6 +1,5 @@
 package es.caib.ripea.service.resourceservice;
 
-import java.util.Map;
 import java.util.function.Function;
 
 import org.springframework.data.jpa.domain.Specification;

@@ -6,7 +6,6 @@ import java.util.Map;
 import javax.annotation.PostConstruct;
 
 import es.caib.ripea.persistence.entity.EntitatEntity;
-import es.caib.ripea.persistence.entity.resourceentity.MetaExpedientEstatResourceEntity;
 import es.caib.ripea.service.helper.EntityComprovarHelper;
 import es.caib.ripea.service.helper.TascaHelper;
 import es.caib.ripea.service.intf.base.exception.ActionExecutionException;

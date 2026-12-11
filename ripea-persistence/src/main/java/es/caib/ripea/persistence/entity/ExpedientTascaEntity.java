@@ -25,7 +25,7 @@ import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
-import org.hibernate.annotations.ForeignKey;
+import javax.persistence.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import es.caib.ripea.service.intf.config.BaseConfig;
@@ -44,18 +44,21 @@ import es.caib.ripea.service.intf.dto.TascaEstatEnumDto;
 public class ExpedientTascaEntity extends RipeaAuditable<Long> {
 
 	@ManyToOne(optional = false, fetch = FetchType.LAZY)
-	@JoinColumn(name = "expedient_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "exp_exptasc_fk")
+	@JoinColumn(
+			name = "expedient_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "exp_exptasc_fk"))
 	private ExpedientEntity expedient;
 
 	@ManyToOne(optional = false, fetch = FetchType.LAZY)
-	@JoinColumn(name = "metaexp_tasca_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "metaexptasca_exptasc_fk")
+	@JoinColumn(
+			name = "metaexp_tasca_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "metaexptasca_exptasc_fk"))
 	private MetaExpedientTascaEntity metaExpedientTasca;
 
 	@ManyToOne(optional = false, fetch = FetchType.LAZY)
-	@JoinColumn(name = "responsable_actual_codi")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "usuari_exptasc_fk")
+	@JoinColumn(
+			name = "responsable_actual_codi",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "usuari_exptasc_fk"))
 	private UsuariEntity responsableActual;
 
 	@ManyToMany(fetch = FetchType.LAZY)
@@ -63,8 +66,8 @@ public class ExpedientTascaEntity extends RipeaAuditable<Long> {
 			name = BaseConfig.DB_PREFIX + "expedient_tasca_resp",
 			joinColumns = {@JoinColumn(name = "tasca_id", referencedColumnName="id")},
 			inverseJoinColumns = {@JoinColumn(name = "responsable_codi")},
-			foreignKey = @javax.persistence.ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_tasca_fk"),
-			inverseForeignKey = @javax.persistence.ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_tascaresp_fk"))
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_tasca_fk"),
+			inverseForeignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_tascaresp_fk"))
 	private List<UsuariEntity> responsables = new ArrayList<UsuariEntity>();
 
 	@OneToOne
@@ -76,8 +79,8 @@ public class ExpedientTascaEntity extends RipeaAuditable<Long> {
 			name = BaseConfig.DB_PREFIX + "expedient_tasca_obse",
 			joinColumns = {@JoinColumn(name = "tasca_id", referencedColumnName="id")},
 			inverseJoinColumns = {@JoinColumn(name = "observador_codi")},
-			foreignKey = @javax.persistence.ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_obse_tasca_fk"),
-			inverseForeignKey = @javax.persistence.ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_tascaobse_fk"))
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_obse_tasca_fk"),
+			inverseForeignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_tascaobse_fk"))
 	private List<UsuariEntity> observadors = new ArrayList<UsuariEntity>();
 
 	@Temporal(TemporalType.TIMESTAMP)

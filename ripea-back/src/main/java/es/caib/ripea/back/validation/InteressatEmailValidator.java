@@ -39,7 +39,7 @@ public class InteressatEmailValidator implements ConstraintValidator<InteressatE
 				context
 					.buildConstraintViolationWithTemplate(
 							MessageHelper.getInstance().getMessage("interessat.form.valid.email", null, new RequestContext(request).getLocale()))
-					.addNode("email")
+					.addPropertyNode("email")
 					.addConstraintViolation();
 				valid = false;
 			}

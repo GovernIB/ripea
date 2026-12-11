@@ -137,7 +137,7 @@ public class PortafirmesFluxServiceImpl implements PortafirmesFluxService {
 		boolean resposta = pluginHelper.portafirmesEsborrarPlantillaFirma(idioma, plantillaFluxId);
 		
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-		UsuariEntity usuari = usuariRepository.getOne(auth.getName());
+		UsuariEntity usuari = usuariRepository.getReferenceById(auth.getName());
 		FluxFirmaUsuariEntity entity = fluxFirmaUsuariRepository.findByUsuariAndPortafirmesFluxId(usuari, plantillaFluxId);
 		
 		if (entity != null) {

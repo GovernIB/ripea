@@ -46,14 +46,14 @@ public class DestiNotEmptyValidator implements ConstraintValidator<DestiNotEmpty
 		
 		if (isVistaDesplegable && moureEntreExpedients && command.getExpedientDestiId() == null) {
 			context.buildConstraintViolationWithTemplate(MessageHelper.getInstance().getMessage("contingut.moure.camp.desti.obligatori", null, new RequestContext(request).getLocale()))
-			.addNode("expedientDestiId")
+			.addPropertyNode("expedientDestiId")
 			.addConstraintViolation();
 			valid = false;
 		}
 		
 		if (!isVistaDesplegable && command.getDestiId() == null) {
 			context.buildConstraintViolationWithTemplate(MessageHelper.getInstance().getMessage("contingut.moure.camp.desti.obligatori", null, new RequestContext(request).getLocale()))
-			.addNode("destiId")
+			.addPropertyNode("destiId")
 			.addConstraintViolation();
 			valid = false;
 		}
@@ -64,7 +64,7 @@ public class DestiNotEmptyValidator implements ConstraintValidator<DestiNotEmpty
 			
 			if ("COPIAR".equals(command.getAccio()) && origen.isCarpeta()) {
 				context.buildConstraintViolationWithTemplate(MessageHelper.getInstance().getMessage("MateixDesti", null, new RequestContext(request).getLocale()))
-				.addNode(isVistaDesplegable ? "expedientDestiId" : "destiId")
+				.addPropertyNode(isVistaDesplegable ? "expedientDestiId" : "destiId")
 				.addConstraintViolation();
 				valid = false;
 			}
@@ -73,7 +73,7 @@ public class DestiNotEmptyValidator implements ConstraintValidator<DestiNotEmpty
 			
 			if (pareIdContingutOrigen!=null && (pareIdContingutOrigen.equals(command.getDestiId()) || pareIdContingutOrigen.equals(command.getExpedientDestiId()) || pareIdContingutOrigen.equals(command.getCarpetaDestiId()))) {
 				context.buildConstraintViolationWithTemplate(MessageHelper.getInstance().getMessage("MateixDesti", null, new RequestContext(request).getLocale()))
-				.addNode(isVistaDesplegable ? "expedientDestiId" : "destiId")
+				.addPropertyNode(isVistaDesplegable ? "expedientDestiId" : "destiId")
 				.addConstraintViolation();
 				valid = false;
 			}
@@ -85,7 +85,7 @@ public class DestiNotEmptyValidator implements ConstraintValidator<DestiNotEmpty
 						if (contingut.getNom().equals(origen.getNom())) {
 							if (command.getOrigenId() == null || !command.getOrigenId().equals(contingut.getId())) {
 								context.buildConstraintViolationWithTemplate(MessageHelper.getInstance().getMessage("NomDocumentNoRepetit", null, new RequestContext(request).getLocale()))
-								.addNode(isVistaDesplegable ? "expedientDestiId" : "destiId")
+								.addPropertyNode(isVistaDesplegable ? "expedientDestiId" : "destiId")
 								.addConstraintViolation();
 								valid = false;
 								break;

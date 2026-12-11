@@ -1338,7 +1338,7 @@ public class DocumentHelper {
 	}
 
     public FitxerDto getFitxerAssociat(Long documentId, String versio) {
-        DocumentEntity document = documentRepository.getOne(documentId);
+        DocumentEntity document = documentRepository.getReferenceById(documentId);
         return getFitxerAssociat(document, versio);
     }
 
@@ -1773,7 +1773,7 @@ public class DocumentHelper {
 			logger.info("Guardar document arxiu (id=" + docId + ", entitatCodi=" + configHelper.getEntitatActualCodi() + ")");
 		Exception exception = null;
 
- 		DocumentEntity documentEntity = documentRepository.getOne(docId);
+ 		DocumentEntity documentEntity = documentRepository.getReferenceById(docId);
 		if (documentEntity.getExpedient().getArxiuUuid() != null) {
 			
 			if (documentEntity.getArxiuUuid() != null) { // concurrency check
@@ -2105,7 +2105,7 @@ public class DocumentHelper {
 			Long documentId, 
 			Long tascaId, 
 			String rolActual) throws IOException {
-		DocumentEntity document = documentRepository.getOne(documentId);
+		DocumentEntity document = documentRepository.getReferenceById(documentId);
 		
 		if (tascaId == null) {
 			contingutHelper.checkIfPermitted(

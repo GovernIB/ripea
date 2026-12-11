@@ -2,7 +2,6 @@ package es.caib.ripea.persistence.entity;
 
 import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.*;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.util.ArrayList;
@@ -87,13 +86,15 @@ public class MetaDocumentEntity extends MetaNodeEntity {
 	// El servei PINBAL només s'informa si el tipus de document té PINBAL actiu: la columna
 	// és nullable a l'esquema i a MetaDocumentResourceEntity, per això optional = true.
 	@ManyToOne(optional = true, fetch = FetchType.LAZY)
-	@JoinColumn(name = "pinbal_servei")
-	@ForeignKey(name = "PINBAL_SERVEI_FK")
+	@JoinColumn(
+			name = "pinbal_servei",
+			foreignKey = @ForeignKey(name = "PINBAL_SERVEI_FK"))
 	private PinbalServeiEntity pinbalServei;
 	
 	@ManyToOne(optional = false, fetch = FetchType.LAZY)
-	@JoinColumn(name = "meta_expedient_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_metadoc_fk")
+	@JoinColumn(
+			name = "meta_expedient_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_metadoc_fk"))
 	private MetaExpedientEntity metaExpedient;
 	
 	@OneToMany(mappedBy = "metaDocument", cascade = CascadeType.ALL, orphanRemoval = true)

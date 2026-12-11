@@ -18,13 +18,15 @@ import javax.validation.constraints.NotNull;
 public class DadaResourceEntity extends BaseAuditableEntity<DadaResource> {
 
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
-    @JoinColumn(name = "metadada_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "metadada_dada_fk")
+    @JoinColumn(
+            name = "metadada_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "metadada_dada_fk"))
     protected MetaDadaResourceEntity metaDada;
 
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
-    @JoinColumn(name = "node_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "node_dada_fk")
+    @JoinColumn(
+            name = "node_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "node_dada_fk"))
     protected NodeResourceEntity node;
 
     @Column(name = "valor", length = 256, nullable = false)

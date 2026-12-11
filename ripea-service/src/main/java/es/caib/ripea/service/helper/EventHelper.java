@@ -222,7 +222,7 @@ public class EventHelper {
 				if (usuariCodi.getOrganId()!=null)
 					organGestorEntity = organGestorRepository.findById(usuariCodi.getOrganId()).orElse(null);
 
-				UsuariEntity usuari = usuariRepository.getOne(usuariCodi.getCodi());
+				UsuariEntity usuari = usuariRepository.getReferenceById(usuariCodi.getCodi());
 				// ROL_ACTUAL (BD) és el rol seleccionat per l'usuari (es persisteix a cada canvi i en iniciar
 				// sessió). Només és null si l'usuari no ha iniciat sessió des que SessioHelper el sincronitza;
 				// en aquest cas s'usa el del DTO per no petar a findPermisosPerAnotacions (rolActual.equals).

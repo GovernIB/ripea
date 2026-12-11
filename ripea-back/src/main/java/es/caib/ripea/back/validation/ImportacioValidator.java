@@ -39,13 +39,13 @@ public class ImportacioValidator implements ConstraintValidator<Importacio, Impo
 			String dataRegistre = command.getDataPresentacio();
 			if (numeroRegistre == null || dataRegistre.isEmpty()) {
 				context.buildConstraintViolationWithTemplate(MessageHelper.getInstance().getMessage("NotEmpty", null, new RequestContext(request).getLocale()))
-				.addNode("numeroRegistre")
+				.addPropertyNode("numeroRegistre")
 				.addConstraintViolation();
 				valid = false;
 			}
 			if (dataRegistre == null || dataRegistre.isEmpty()) {
 				context.buildConstraintViolationWithTemplate(MessageHelper.getInstance().getMessage("NotEmpty", null, new RequestContext(request).getLocale()))
-				.addNode("dataPresentacio")
+				.addPropertyNode("dataPresentacio")
 				.addConstraintViolation();
 				valid = false;
 			}
@@ -53,13 +53,13 @@ public class ImportacioValidator implements ConstraintValidator<Importacio, Impo
 			String codiEni = command.getCodiEni();
 			if (codiEni == null || codiEni.isEmpty()) {
 				context.buildConstraintViolationWithTemplate(MessageHelper.getInstance().getMessage("NotEmpty", null, new RequestContext(request).getLocale()))
-				.addNode("codiEni")
+				.addPropertyNode("codiEni")
 				.addConstraintViolation();
 				valid = false;
 			}
 			if (codiEni != null && !isValid(codiEni)) {
 				context.buildConstraintViolationWithTemplate(MessageHelper.getInstance().getMessage("contingut.importacio.form.camp.eni.notvalid", null, new RequestContext(request).getLocale()))
-				.addNode("codiEni")
+				.addPropertyNode("codiEni")
 				.addConstraintViolation();
 				valid = false;
 			}
@@ -67,7 +67,7 @@ public class ImportacioValidator implements ConstraintValidator<Importacio, Impo
 				
 		if (command.getDestiId() == null || command.getDestiId().isEmpty()) {
 			context.buildConstraintViolationWithTemplate(MessageHelper.getInstance().getMessage("NotEmpty", null, new RequestContext(request).getLocale()))
-			.addNode("estructuraCarpetesJson")
+			.addPropertyNode("estructuraCarpetesJson")
 			.addConstraintViolation();
 			valid = false;
 		}

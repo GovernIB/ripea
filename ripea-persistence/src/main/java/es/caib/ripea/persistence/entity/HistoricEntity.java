@@ -5,7 +5,6 @@ import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.historic.HistoricTipusEnumDto;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -30,18 +29,21 @@ public class HistoricEntity extends RipeaAuditable<Long> {
 	private int version;
 
 	@ManyToOne(optional = false, fetch = FetchType.LAZY)
-	@JoinColumn(name = "entitat_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "historic_entitat_fk")
+	@JoinColumn(
+			name = "entitat_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "historic_entitat_fk"))
 	protected EntitatEntity entitat;
 
 	@ManyToOne(optional = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "organ_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "historic_organ_fk")
+	@JoinColumn(
+			name = "organ_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "historic_organ_fk"))
 	protected OrganGestorEntity organGestor;
 
 	@ManyToOne(optional = false, fetch = FetchType.EAGER)
-	@JoinColumn(name = "metaexpedient_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "historic_metaexp_fk")
+	@JoinColumn(
+			name = "metaexpedient_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "historic_metaexp_fk"))
 	protected MetaExpedientEntity metaExpedient;
 
 	@Column(name = "tipus", nullable = false)

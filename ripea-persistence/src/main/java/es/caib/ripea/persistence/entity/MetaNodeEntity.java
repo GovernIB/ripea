@@ -7,7 +7,6 @@ import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.MetaNodeTipusEnum;
 
 import org.apache.commons.lang3.StringUtils;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -40,8 +39,9 @@ public abstract class MetaNodeEntity extends RipeaAuditable<Long> {
 	@Column(name = "actiu")
 	protected boolean actiu = true;
 	@ManyToOne(optional = false, fetch = FetchType.EAGER)
-	@JoinColumn(name = "entitat_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "entitat_metanode_fk")
+	@JoinColumn(
+			name = "entitat_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "entitat_metanode_fk"))
 	protected EntitatEntity entitat;
 	@OneToMany(
 			mappedBy = "metaNode",

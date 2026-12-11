@@ -5,7 +5,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -33,7 +32,6 @@ import es.caib.ripea.persistence.entity.UsuariEntity;
 import es.caib.ripea.persistence.repository.ExpedientEstatRepository;
 import es.caib.ripea.persistence.repository.ExpedientRepository;
 import es.caib.ripea.service.intf.dto.ExpedientEstatDto;
-import es.caib.ripea.service.intf.dto.ExpedientEstatEnumDto;
 import es.caib.ripea.service.intf.dto.LogTipusEnumDto;
 
 /**
@@ -106,7 +104,7 @@ class ExpedientEstatHelperTest {
         when(estat2.getId()).thenReturn(EXPEDIENT_ESTAT_ID);
         when(estat2.getMetaExpedient()).thenReturn(metaExpedient);
 
-        when(expedientEstatRepository.getOne(EXPEDIENT_ESTAT_ID)).thenReturn(estat2);
+        when(expedientEstatRepository.getReferenceById(EXPEDIENT_ESTAT_ID)).thenReturn(estat2);
         List<ExpedientEstatEntity> llista = new ArrayList<>(Arrays.asList(estat0, estat1, estat2));
         when(expedientEstatRepository.findByMetaExpedientOrderByOrdreAsc(metaExpedient)).thenReturn(llista);
 
@@ -124,7 +122,7 @@ class ExpedientEstatHelperTest {
         when(estat.getId()).thenReturn(EXPEDIENT_ESTAT_ID);
         when(estat.getMetaExpedient()).thenReturn(metaExpedient);
 
-        when(expedientEstatRepository.getOne(EXPEDIENT_ESTAT_ID)).thenReturn(estat);
+        when(expedientEstatRepository.getReferenceById(EXPEDIENT_ESTAT_ID)).thenReturn(estat);
         when(expedientEstatRepository.findByMetaExpedientOrderByOrdreAsc(metaExpedient))
                 .thenReturn(new ArrayList<>(Collections.singletonList(estat)));
 
@@ -140,7 +138,7 @@ class ExpedientEstatHelperTest {
         when(estat.getId()).thenReturn(EXPEDIENT_ESTAT_ID);
         when(estat.getMetaExpedient()).thenReturn(metaExpedient);
 
-        when(expedientEstatRepository.getOne(EXPEDIENT_ESTAT_ID)).thenReturn(estat);
+        when(expedientEstatRepository.getReferenceById(EXPEDIENT_ESTAT_ID)).thenReturn(estat);
         when(expedientEstatRepository.findByMetaExpedientOrderByOrdreAsc(metaExpedient))
                 .thenReturn(new ArrayList<>(Collections.singletonList(estat)));
 
@@ -198,7 +196,7 @@ class ExpedientEstatHelperTest {
         ExpedientEstatEntity estatNou = mock(ExpedientEstatEntity.class);
         when(entityComprovarHelper.comprovarExpedient(EXPEDIENT_ID, false, false, true, false, false, null))
                 .thenReturn(expedient);
-        when(expedientEstatRepository.getOne(EXPEDIENT_ESTAT_ID)).thenReturn(estatNou);
+        when(expedientEstatRepository.getReferenceById(EXPEDIENT_ESTAT_ID)).thenReturn(estatNou);
         when(expedient.getEstatAdditional()).thenReturn(null);
         when(estatNou.getCodi()).thenReturn("NOU");
         when(messageHelper.getMessage("expedient.estat.enum.OBERT")).thenReturn("OBERT");
@@ -220,7 +218,7 @@ class ExpedientEstatHelperTest {
 
         when(entityComprovarHelper.comprovarExpedient(EXPEDIENT_ID, false, false, true, false, false, null))
                 .thenReturn(expedient);
-        when(expedientEstatRepository.getOne(EXPEDIENT_ESTAT_ID)).thenReturn(estatNou);
+        when(expedientEstatRepository.getReferenceById(EXPEDIENT_ESTAT_ID)).thenReturn(estatNou);
         when(expedient.getEstatAdditional())
                 .thenReturn(estatAnterior)  // null-check before update
                 .thenReturn(estatAnterior)  // getCodi() before update
@@ -247,7 +245,7 @@ class ExpedientEstatHelperTest {
 
         when(entityComprovarHelper.comprovarExpedient(EXPEDIENT_ID, false, false, true, false, false, null))
                 .thenReturn(expedient);
-        when(expedientEstatRepository.getOne(EXPEDIENT_ESTAT_ID)).thenReturn(estatActual);
+        when(expedientEstatRepository.getReferenceById(EXPEDIENT_ESTAT_ID)).thenReturn(estatActual);
         when(expedient.getEstatAdditional()).thenReturn(estatActual);
 
         helper.updateEstatAdditional(ENTITAT_ID, EXPEDIENT_ID, EXPEDIENT_ESTAT_ID);
@@ -266,10 +264,10 @@ class ExpedientEstatHelperTest {
 
         when(entityComprovarHelper.comprovarExpedient(EXPEDIENT_ID, false, false, true, false, false, null))
                 .thenReturn(expedient);
-        when(expedientEstatRepository.getOne(EXPEDIENT_ESTAT_ID)).thenReturn(estatNou);
+        when(expedientEstatRepository.getReferenceById(EXPEDIENT_ESTAT_ID)).thenReturn(estatNou);
         when(expedient.getEstatAdditional()).thenReturn(null);
         when(messageHelper.getMessage("expedient.estat.enum.OBERT")).thenReturn("OBERT");
-        when(expedientRepository.getOne(EXPEDIENT_ID)).thenReturn(expedient);
+        when(expedientRepository.getReferenceById(EXPEDIENT_ID)).thenReturn(expedient);
         when(usuariHelper.getUsuariByCodi("USR001")).thenReturn(usuariNou);
         when(expedient.getAgafatPer()).thenReturn(null);
 
@@ -290,10 +288,10 @@ class ExpedientEstatHelperTest {
 
         when(entityComprovarHelper.comprovarExpedient(EXPEDIENT_ID, false, false, true, false, false, null))
                 .thenReturn(expedient);
-        when(expedientEstatRepository.getOne(EXPEDIENT_ESTAT_ID)).thenReturn(estatNou);
+        when(expedientEstatRepository.getReferenceById(EXPEDIENT_ESTAT_ID)).thenReturn(estatNou);
         when(expedient.getEstatAdditional()).thenReturn(null);
         when(messageHelper.getMessage("expedient.estat.enum.OBERT")).thenReturn("OBERT");
-        when(expedientRepository.getOne(EXPEDIENT_ID)).thenReturn(expedient);
+        when(expedientRepository.getReferenceById(EXPEDIENT_ID)).thenReturn(expedient);
         when(usuariHelper.getUsuariByCodi("USR001")).thenReturn(usuariNou);
         when(expedient.getAgafatPer()).thenReturn(null);
 
@@ -320,10 +318,10 @@ class ExpedientEstatHelperTest {
 
         when(entityComprovarHelper.comprovarExpedient(EXPEDIENT_ID, false, false, true, false, false, null))
                 .thenReturn(expedient);
-        when(expedientEstatRepository.getOne(EXPEDIENT_ESTAT_ID)).thenReturn(estatNou);
+        when(expedientEstatRepository.getReferenceById(EXPEDIENT_ESTAT_ID)).thenReturn(estatNou);
         when(expedient.getEstatAdditional()).thenReturn(null);
         when(messageHelper.getMessage("expedient.estat.enum.OBERT")).thenReturn("OBERT");
-        when(expedientRepository.getOne(EXPEDIENT_ID)).thenReturn(expedient);
+        when(expedientRepository.getReferenceById(EXPEDIENT_ID)).thenReturn(expedient);
         when(usuariHelper.getUsuariByCodi("USR001")).thenReturn(usuariNou);
         when(expedient.getAgafatPer()).thenReturn(usuariOriginal);
 

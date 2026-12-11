@@ -491,7 +491,7 @@ public class ExecucioMassivaServiceImpl implements ExecucioMassivaService {
 
 			for (ExecucioMassivaContingutEntity execucioMassivaContingutEntity : execucioMassiva.getContinguts()) {
 
-				ExpedientEntity expedient = expedientRepository.getOne(execucioMassivaContingutEntity.getElementId());
+				ExpedientEntity expedient = expedientRepository.getReferenceById(execucioMassivaContingutEntity.getElementId());
 				execMassivaItem = execucioMassivaContingutEntity;
 				docsExp.addAll(
 						execucioMassivaHelper.getDocumentsForExportacioZip(

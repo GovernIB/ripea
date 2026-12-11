@@ -8,7 +8,6 @@ import es.caib.ripea.service.intf.dto.DocumentEnviamentEstatEnumDto;
 import es.caib.ripea.service.intf.dto.ViaFirmaCallbackEstatEnumDto;
 import es.caib.ripea.service.intf.dto.ViaFirmaTipusDestinatariEnum;
 
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -57,8 +56,9 @@ public class DocumentViaFirmaEntity extends DocumentEnviamentEntity {
 	private String validateCode;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "vf_viafirma_dispositiu")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "document_enviament_dis_fk")
+	@JoinColumn(
+			name = "vf_viafirma_dispositiu",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "document_enviament_dis_fk"))
 	protected DispositiuEnviamentEntity dispositiuEnviament;
 	
 	@Column(name = "vf_rebre_correu")

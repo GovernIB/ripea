@@ -10,7 +10,6 @@ import es.caib.ripea.service.intf.dto.ArxiuEstatEnumDto;
 import es.caib.ripea.service.intf.dto.RegistreAnnexEstatEnumDto;
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -91,13 +90,15 @@ public class RegistreAnnexEntity extends RipeaAuditable<Long> {
 	private ArxiuEstatEnumDto annexArxiuEstat;
 
 	@ManyToOne(optional = false, fetch = FetchType.EAGER)
-	@JoinColumn(name = "registre_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "annex_registre_fk")
+	@JoinColumn(
+			name = "registre_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "annex_registre_fk"))
 	private RegistreEntity registre;
 		
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "document_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "annex_document_fk")
+	@JoinColumn(
+			name = "document_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "annex_document_fk"))
 	private DocumentEntity document;
 
 	public static Builder getBuilder(

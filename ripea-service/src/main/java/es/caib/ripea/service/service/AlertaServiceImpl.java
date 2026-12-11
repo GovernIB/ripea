@@ -51,7 +51,7 @@ public class AlertaServiceImpl implements AlertaService {
 		if (entity == null) {
 			throw new NotFoundException(alerta.getId(), AlertaEntity.class);
 		}
-		ContingutEntity contingut = contingutRepository.getOne(
+		ContingutEntity contingut = contingutRepository.getReferenceById(
 				alerta.getContingutId());
 		entity.update(
 				alerta.getText(),
@@ -82,7 +82,7 @@ public class AlertaServiceImpl implements AlertaService {
 	public AlertaDto find(
 			Long id) {
 		logger.debug("Cercant alerta (id=" + id +  ")");
-		AlertaEntity entity = alertaRepository.getOne(id);
+		AlertaEntity entity = alertaRepository.getReferenceById(id);
 		return conversioTipusHelper.convertir(
 				entity,
 				AlertaDto.class);

@@ -47,19 +47,19 @@ public abstract class RipeaAbstractPluginProperties {
 	}
 	
 	public boolean getAsBoolean(String key) {
-		return new Boolean(getProperty(key)).booleanValue();
+		return Boolean.parseBoolean(getProperty(key));
 	}
 	public int getAsInt(String key) {
-		return new Integer(getProperty(key)).intValue();
+		return Integer.parseInt(getProperty(key));
 	}
 	public long getAsLong(String key) {
-		return new Long(getProperty(key)).longValue();
+		return Long.parseLong(getProperty(key));
 	}
 	public float getAsFloat(String key) {
-		return new Float(getProperty(key)).floatValue();
+		return Float.parseFloat(getProperty(key));
 	}
 	public double getAsDouble(String key) {
-		return new Double(getProperty(key)).doubleValue();
+		return Double.parseDouble(getProperty(key));
 	}
 
 	public final Properties getPluginProperties() {

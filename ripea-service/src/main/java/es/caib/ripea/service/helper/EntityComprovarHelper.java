@@ -271,7 +271,7 @@ public class EntityComprovarHelper {
 				auth)) {
 			return new ArrayList<OrganGestorEntity>();
 		}
-		OrganGestorEntity organGestor = organGestorRepository.getOne(organGestorId);
+		OrganGestorEntity organGestor = organGestorRepository.getReferenceById(organGestorId);
 		List<OrganGestorEntity> organGestorsCanditats = organGestor.getAllChildren();
 
 		// if there are 1000+ values in IN clause, exception is thrown ORA-01795: el número máximo de expresiones en una lista es 1000
@@ -422,7 +422,7 @@ public class EntityComprovarHelper {
 				List<String> codisOrgansFills = null;
 
 				if (organGestorId != null) {
-					OrganGestorEntity organ = organGestorRepository.getOne(organGestorId);
+					OrganGestorEntity organ = organGestorRepository.getReferenceById(organGestorId);
 					codisOrgansFills = organGestorCacheHelper.getCodisOrgansFills(entitat.getCodi(), organ.getCodi());
 				}
 
@@ -1283,7 +1283,7 @@ public class EntityComprovarHelper {
 		if (cacheHelper.mostrarLogsPermisos())
 			logger.info("isAdminEntitat( procedimentId=" + procedimentId + ")");
 
-		MetaExpedientEntity procediment = metaExpedientRepository.getOne(procedimentId);
+		MetaExpedientEntity procediment = metaExpedientRepository.getReferenceById(procedimentId);
 
 		boolean isAdminEntitat = false;
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -1299,7 +1299,7 @@ public class EntityComprovarHelper {
 		if (cacheHelper.mostrarLogsPermisos())
 			logger.info("isAdminEntitat( procedimentId=" + procedimentId + ")");
 
-		MetaExpedientEntity procediment = metaExpedientRepository.getOne(procedimentId);
+		MetaExpedientEntity procediment = metaExpedientRepository.getReferenceById(procedimentId);
 
 		boolean isAdminEntitat = false;
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -1493,7 +1493,7 @@ public class EntityComprovarHelper {
 		if (cacheHelper.mostrarLogsPermisos())
 			logger.info("comprovarPermisMetaExpedient (procedimentId=" + procedimentId + ", permissionName=" + permissionName + ", rolActual=" + rolActual + ", user=" + SecurityContextHolder.getContext().getAuthentication().getName());
 
-		OrganGestorEntity organ = metaExpedientRepository.getOne(procedimentId).getOrganGestor();
+		OrganGestorEntity organ = metaExpedientRepository.getReferenceById(procedimentId).getOrganGestor();
 		Long organId = organ != null ? organ.getId() : null;
 
 		if (!isAdminEntitat(procedimentId)) {

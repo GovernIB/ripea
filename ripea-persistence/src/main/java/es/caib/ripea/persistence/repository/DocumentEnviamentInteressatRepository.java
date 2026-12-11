@@ -1,6 +1,5 @@
 package es.caib.ripea.persistence.repository;
 
-import es.caib.ripea.persistence.entity.DocumentNotificacioEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

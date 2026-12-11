@@ -180,7 +180,7 @@ public class DocumentServiceImpl implements DocumentService {
 					tascaId,
 					pareId);
 
-			ExpedientTascaEntity expedientTascaEntity = expedientTascaRepository.getOne(tascaId);
+			ExpedientTascaEntity expedientTascaEntity = expedientTascaRepository.getReferenceById(tascaId);
 			if (expedientTascaEntity.getEstat() == TascaEstatEnumDto.PENDENT) {
 				Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 				expedientTascaEntity.updateEstat(TascaEstatEnumDto.INICIADA);
@@ -389,7 +389,7 @@ public class DocumentServiceImpl implements DocumentService {
 	public Long getAndSaveFitxerTamanyFromArxiu(Long documentId) {
 		DocumentEntity documentEntity = null;
 		try {
-			documentEntity = documentRepository.getOne(documentId);
+			documentEntity = documentRepository.getReferenceById(documentId);
 			Document documentArxiu = pluginHelper.arxiuDocumentConsultar(documentEntity.getArxiuUuid());
 			long tamany = documentArxiu.getContingut().getTamany();
 			documentEntity.updateFitxerTamany(tamany);
@@ -1395,7 +1395,7 @@ public class DocumentServiceImpl implements DocumentService {
 			}
 		}
 
-		ContingutEntity contingut = documentRepository.getOne(documentId);
+		ContingutEntity contingut = documentRepository.getReferenceById(documentId);
 		ContingutDto contingutDto = contingutHelper.toContingutDto(
 				contingut,
 				false,
@@ -1470,7 +1470,7 @@ public class DocumentServiceImpl implements DocumentService {
 	@Override
 	@Transactional
 	public RespostaJustificantEnviamentNotibDto notificacioDescarregarJustificantEnviamentNotib(Long notificacioId) {
-		DocumentNotificacioEntity documentNotificacioEntity = documentNotificacioRepository.getOne(notificacioId);
+		DocumentNotificacioEntity documentNotificacioEntity = documentNotificacioRepository.getReferenceById(notificacioId);
 		//Abans de demanar el justificant a NOTIB s'ha de comprovar el permís de lectura sobre l'expedient de la notificació
 		entityComprovarHelper.comprovarExpedient(
 				documentNotificacioEntity.getExpedient().getId(),

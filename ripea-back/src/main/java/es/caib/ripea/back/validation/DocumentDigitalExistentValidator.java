@@ -33,7 +33,7 @@ public class DocumentDigitalExistentValidator implements ConstraintValidator<Doc
 				if (!valid) {
 					context.buildConstraintViolationWithTemplate(
 							MessageHelper.getInstance().getMessage("ArxiuNoBuit"))
-					.addNode("arxiu")
+					.addPropertyNode("arxiu")
 					.addConstraintViolation();
 				}
 			}

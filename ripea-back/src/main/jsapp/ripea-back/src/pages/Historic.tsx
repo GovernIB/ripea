@@ -1,15 +1,15 @@
-import {useEffect, useState} from "react";
-import {Box, Grid} from "@mui/material";
-import {BasePage, MuiDialog, useResourceApiService} from "reactlib";
-import {useTranslation} from "react-i18next";
-import TabComponent from "../components/TabComponent.tsx";
-import {formatDate} from "../util/dateUtils.ts";
-import StyledMuiGrid from "../components/StyledMuiGrid.tsx";
-import * as builder from "../util/springFilterUtils.ts";
-import {DetailCard, DetailCardContent} from "../components/CardData.tsx";
-import Load from "../components/Load.tsx";
-import { useCloseDialogButtons } from "@src/util/buttonsOverride.tsx";
-import {UsuariCell} from '@src/components/PersonaCell.tsx';
+import { useEffect, useState } from 'react';
+import { Box, Grid } from '@mui/material';
+import { BasePage, MuiDialog, useResourceApiService } from 'reactlib';
+import { useTranslation } from 'react-i18next';
+import TabComponent from '../components/TabComponent.tsx';
+import { formatDate } from '../util/dateUtils.ts';
+import StyledMuiGrid from '../components/StyledMuiGrid.tsx';
+import * as builder from '../util/springFilterUtils.ts';
+import { DetailCard, DetailCardContent } from '../components/CardData.tsx';
+import Load from '../components/Load.tsx';
+import { useCloseDialogButtons } from '@src/util/buttonsOverride.tsx';
+import { UsuariCell } from '@src/components/PersonaCell.tsx';
 
 const columnsAccions = [
     {
@@ -25,16 +25,16 @@ const columnsAccions = [
     {
         field: 'tipus',
         flex: 0.5,
-        renderCell: (params: any) => params?.row?.secundari ?params?.row?.mssg :params?.formattedValue,
+        renderCell: (params: any) => (params?.row?.secundari ? params?.row?.mssg : params?.formattedValue),
     },
-]
+];
 
-const sortModel:any = [{ field: 'createdDate', sort: 'asc' }];
-const Accions = (props:any) => {
+const sortModel: any = [{ field: 'createdDate', sort: 'asc' }];
+const Accions = (props: any) => {
     const { id, onRowCountChange, contingutTipus } = props;
     const { t } = useTranslation();
 
-    const {handleOpen, dialog} = useAccioDialog()
+    const { handleOpen, dialog } = useAccioDialog();
 
     const actions = [
         {
@@ -42,8 +42,8 @@ const Accions = (props:any) => {
             icon: 'info',
             showInMenu: false,
             onClick: handleOpen,
-        }
-    ]
+        },
+    ];
 
     return (
         <BasePage>
@@ -61,69 +61,82 @@ const Accions = (props:any) => {
             {dialog}
         </BasePage>
     );
-}
+};
 const useAccioDialog = () => {
     const { t } = useTranslation();
     const [open, setOpen] = useState(false);
     const [entity, setEntity] = useState<any>();
 
-    const handleOpen = (_id:any, row:any) => {
+    const handleOpen = (_id: any, row: any) => {
         // console.log(id, row);
         setEntity(row);
         setOpen(true);
-    }
+    };
 
     const handleClose = (reason?: string) => {
-        if(reason !== 'backdropClick') {
+        if (reason !== 'backdropClick') {
             setEntity(undefined);
             setOpen(false);
         }
     };
 
     const closeButtons = useCloseDialogButtons('close');
-    const dialog =
-    <MuiDialog
-        open={open}
-        title={t('page.contingut.action.history.detail')}
-        closeCallback={handleClose}
-        componentProps={{ fullWidth: true, maxWidth: 'md'}}
-        buttons={closeButtons}
-        buttonCallback={(value :any) :void=>{
-            if (value=='close') {
-                handleClose();
-            }
-        }}
-    >
-        <Grid container columnSpacing={1} rowSpacing={1}>
-            <DetailCard title={t('page.contingut.log.param')}>
-                <DetailCardContent title={t('page.contingut.log.param1')} size={6}>{entity?.param1}</DetailCardContent>
-                <DetailCardContent title={t('page.contingut.log.param2')} size={6}>{entity?.param2}</DetailCardContent>
-            </DetailCard>
+    const dialog = (
+        <MuiDialog
+            open={open}
+            title={t('page.contingut.action.history.detail')}
+            closeCallback={handleClose}
+            componentProps={{ fullWidth: true, maxWidth: 'md' }}
+            buttons={closeButtons}
+            buttonCallback={(value: any): void => {
+                if (value == 'close') {
+                    handleClose();
+                }
+            }}
+        >
+            <Grid container columnSpacing={1} rowSpacing={1}>
+                <DetailCard title={t('page.contingut.log.param')}>
+                    <DetailCardContent title={t('page.contingut.log.param1')} size={6}>
+                        {entity?.param1}
+                    </DetailCardContent>
+                    <DetailCardContent title={t('page.contingut.log.param2')} size={6}>
+                        {entity?.param2}
+                    </DetailCardContent>
+                </DetailCard>
 
-            <DetailCard title={t('page.contingut.log.causa')} hidden={!entity?.pare}>
-                <DetailCardContent title={t('common.action')}>
-                    {formatDate(entity?.pare?.createdDate)} | {entity?.pare?.createdByFullName} | {entity?.pare?.tipusString}
-                </DetailCardContent>
-                <DetailCardContent title={t('page.contingut.log.objecte')}>
-                    {entity?.pare?.mssg} {entity?.pare?.objecteNom ?' - '+entity?.pare?.objecteNom :''}
-                </DetailCardContent>
-                <DetailCardContent title={t('page.contingut.log.param1')} size={6}>{entity?.pare?.param1}</DetailCardContent>
-                <DetailCardContent title={t('page.contingut.log.param2')} size={6}>{entity?.pare?.param2}</DetailCardContent>
-            </DetailCard>
+                <DetailCard title={t('page.contingut.log.causa')} hidden={!entity?.pare}>
+                    <DetailCardContent title={t('common.action')}>
+                        {formatDate(entity?.pare?.createdDate)} | {entity?.pare?.createdByFullName} | {entity?.pare?.tipusString}
+                    </DetailCardContent>
+                    <DetailCardContent title={t('page.contingut.log.objecte')}>
+                        {entity?.pare?.mssg} {entity?.pare?.objecteNom ? ' - ' + entity?.pare?.objecteNom : ''}
+                    </DetailCardContent>
+                    <DetailCardContent title={t('page.contingut.log.param1')} size={6}>
+                        {entity?.pare?.param1}
+                    </DetailCardContent>
+                    <DetailCardContent title={t('page.contingut.log.param2')} size={6}>
+                        {entity?.pare?.param2}
+                    </DetailCardContent>
+                </DetailCard>
 
-            <DetailCard title={t('page.contingut.moviment.causa')} hidden={!entity?.moviment}>
-                <DetailCardContent title={t('page.contingut.moviment.origen')} size={6}>#{entity?.moviment?.origen?.id}</DetailCardContent>
-                <DetailCardContent title={t('page.contingut.moviment.desti')} size={6}>#{entity?.moviment?.desti?.id}</DetailCardContent>
-            </DetailCard>
-        </Grid>
-    </MuiDialog>
+                <DetailCard title={t('page.contingut.moviment.causa')} hidden={!entity?.moviment}>
+                    <DetailCardContent title={t('page.contingut.moviment.origen')} size={6}>
+                        #{entity?.moviment?.origen?.id}
+                    </DetailCardContent>
+                    <DetailCardContent title={t('page.contingut.moviment.desti')} size={6}>
+                        #{entity?.moviment?.desti?.id}
+                    </DetailCardContent>
+                </DetailCard>
+            </Grid>
+        </MuiDialog>
+    );
 
     return {
         handleOpen,
         handleClose,
-        dialog
-    }
-}
+        dialog,
+    };
+};
 
 const columnsMoviment = [
     {
@@ -139,33 +152,35 @@ const columnsMoviment = [
     {
         field: 'origen',
         flex: 0.5,
-        valueFormatter: (value: any) => '#'+value?.id,
+        valueFormatter: (value: any) => '#' + value?.id,
     },
     {
         field: 'desti',
         flex: 0.5,
-        valueFormatter: (value: any) => '#'+value?.id,
+        valueFormatter: (value: any) => '#' + value?.id,
     },
     {
         field: 'comentari',
         flex: 0.5,
     },
-]
-const Moviment = (props:any) => {
-    const { id, onRowCountChange } = props;
-    return <BasePage>
-        <StyledMuiGrid
-            resourceName={'contingutMovimentResource'}
-            filter={builder.eq('contingut.id', id)}
-            staticSortModel={sortModel}
-            columns={columnsMoviment}
-            onRowCountChange={onRowCountChange}
-            autoHeight
-            toolbarHide
-            readOnly
-        />
-    </BasePage>;
-}
+];
+const Moviment = (props: any) => {
+    const { id } = props;
+
+    return (
+        <BasePage>
+            <StyledMuiGrid
+                resourceName={'contingutMovimentResource'}
+                filter={builder.eq('contingut.id', id)}
+                staticSortModel={sortModel}
+                columns={columnsMoviment}
+                autoHeight
+                toolbarHide
+                readOnly
+            />
+        </BasePage>
+    );
+};
 const AUDITORIA_PERSPECTIVE = 'AUDITORIA';
 
 /**
@@ -186,16 +201,17 @@ const useAuditoriaEntity = (entity: any, resourceName?: string) => {
     // El back retorna el codi de l'usuari com a valor per defecte del nom complet: si són iguals, el
     // nom no s'ha resolt. Un usuari sense codi (createdBy buit) no té res a resoldre.
     const isResolt = (codi?: string, nomComplet?: string) => !codi || codi !== nomComplet;
-    const necessitaCarrega = id != null && resourceName != null &&
-        (!isResolt(entity?.createdBy, entity?.createdByFullName) ||
-            !isResolt(entity?.lastModifiedBy, entity?.lastModifiedByFullName));
+    const necessitaCarrega =
+        id != null &&
+        resourceName != null &&
+        (!isResolt(entity?.createdBy, entity?.createdByFullName) || !isResolt(entity?.lastModifiedBy, entity?.lastModifiedByFullName));
 
     useEffect(() => {
         if (!necessitaCarrega || !apiIsReady) {
             return;
         }
         let cancelled = false;
-        apiGetOne(id, {perspectives: [AUDITORIA_PERSPECTIVE]})
+        apiGetOne(id, { perspectives: [AUDITORIA_PERSPECTIVE] })
             .then((resource: any) => {
                 if (!cancelled) {
                     setAuditoriaEntity(resource);
@@ -213,114 +229,165 @@ const useAuditoriaEntity = (entity: any, resourceName?: string) => {
     // Es compara l'id perquè, si es reobre l'històric d'un altre element, no es mostrin les dades de
     // l'anterior mentre no arribi la nova lectura.
     return auditoriaEntity?.id === id ? auditoriaEntity : entity;
-}
-const Auditoria = (props:any) => {
+};
+const Auditoria = (props: any) => {
     const { entity: rowEntity, resourceName } = props;
     const { t } = useTranslation();
     const entity = useAuditoriaEntity(rowEntity, resourceName);
 
-    return <BasePage>
-        <Grid container direction={"row"} columnSpacing={1} rowSpacing={1}>
-            <DetailCard title={t('page.contingut.history.create')} size={6}>
-                <DetailCardContent title={t('page.contingut.history.user')}>{entity?.createdByFullName}</DetailCardContent>
-                <DetailCardContent title={t('page.contingut.history.date')} >{formatDate(entity?.createdDate)}</DetailCardContent>
-            </DetailCard>
-            <DetailCard title={t('page.contingut.history.update')} size={6}>
-                <DetailCardContent title={t('page.contingut.history.user')} >{entity?.lastModifiedByFullName}</DetailCardContent>
-                <DetailCardContent title={t('page.contingut.history.date')} >{formatDate(entity?.lastModifiedDate)}</DetailCardContent>
-            </DetailCard>
-        </Grid>
-    </BasePage>;
-}
+    return (
+        <BasePage>
+            <Grid container direction={'row'} columnSpacing={1} rowSpacing={1}>
+                <DetailCard title={t('page.contingut.history.create')} size={6}>
+                    <DetailCardContent title={t('page.contingut.history.user')}>{entity?.createdByFullName}</DetailCardContent>
+                    <DetailCardContent title={t('page.contingut.history.date')}>{formatDate(entity?.createdDate)}</DetailCardContent>
+                </DetailCard>
+                <DetailCard title={t('page.contingut.history.update')} size={6}>
+                    <DetailCardContent title={t('page.contingut.history.user')}>{entity?.lastModifiedByFullName}</DetailCardContent>
+                    <DetailCardContent title={t('page.contingut.history.date')}>{formatDate(entity?.lastModifiedDate)}</DetailCardContent>
+                </DetailCard>
+            </Grid>
+        </BasePage>
+    );
+};
 
 export const HistoricContingutTipusEnum = {
-    CONTINGUT: "CONTINGUT",
-    METANODE: "METANODE",
-    TASCA: "TASCA",
+    CONTINGUT: 'CONTINGUT',
+    METANODE: 'METANODE',
+    TASCA: 'TASCA',
 } as const;
 type HistoricContingutTipus = keyof typeof HistoricContingutTipusEnum;
+
+/**
+ * Nombre de moviments del contingut. No es pot treure de la fila: el camp numMoviments només l'omple
+ * la perspectiva COUNT, que els llistats no demanen (i les carpetes no tenen), i sense ella val 0.
+ *
+ * Retorna undefined mentre no se sap el nombre.
+ */
+const useNumMoviments = (id?: number) => {
+    const { isReady: apiIsReady, find: apiFind } = useResourceApiService('contingutMovimentResource');
+    const [numMoviments, setNumMoviments] = useState<number>();
+
+    useEffect(() => {
+        if (!apiIsReady || id == null) {
+            return;
+        }
+        let cancelled = false;
+        apiFind({ filter: builder.eq('contingut.id', id), page: 0, size: 1 })
+            .then((result) => {
+                if (!cancelled) {
+                    setNumMoviments(result.page.totalElements);
+                }
+            })
+            // Si falla, la pipella queda activa i sense comptador, i és el llistat qui mostra l'error.
+            .catch(() => {});
+        return () => {
+            cancelled = true;
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [apiIsReady, id]);
+
+    return numMoviments;
+};
+
+type HistoricTabsProps = {
+    entity: { id: number };
+    contingutTipus: HistoricContingutTipus;
+    auditResourceName?: string;
+};
+const HistoricTabs = (props: HistoricTabsProps) => {
+    const { entity, contingutTipus, auditResourceName } = props;
+    const { t } = useTranslation();
+    const [numAccions, setNumAccions] = useState<number>();
+    // Només els continguts es poden moure: els procediments i les tasques no tenen la pipella.
+    const esContingut = contingutTipus === HistoricContingutTipusEnum.CONTINGUT;
+    const numMoviments = useNumMoviments(esContingut ? entity?.id : undefined);
+
+    const tabs = [
+        {
+            value: 'actions',
+            label: t('page.contingut.tabs.actions'),
+            content: <Accions id={entity?.id} contingutTipus={contingutTipus} onRowCountChange={setNumAccions} />,
+            badge: numAccions,
+        },
+        {
+            value: 'move',
+            label: t('page.contingut.tabs.move'),
+            content: <Moviment id={entity?.id} />,
+            badge: numMoviments,
+            disabled: numMoviments === 0,
+            hidden: !esContingut,
+            showZero: numMoviments != null,
+        },
+        {
+            value: 'auditoria',
+            label: t('page.contingut.tabs.auditoria'),
+            content: <Auditoria entity={entity} resourceName={auditResourceName} />,
+        },
+    ];
+
+    return (
+        <Box sx={{ height: '650px', minHeight: 0 }}>
+            <TabComponent
+                indicatorColor={'primary'}
+                textColor={'primary'}
+                aria-label="scrollable force tabs"
+                tabs={tabs}
+                variant="scrollable"
+            />
+        </Box>
+    );
+};
+
 /**
  * @param contingutTipus tipus de contingut del que es llisten les accions.
  * @param auditResourceName recurs del que s'ha de rellegir l'auditoria quan la fila no porta el nom
  *        complet de l'usuari resolt. Només s'hi pot posar un recurs que declari la perspectiva
  *        AUDITORIA; si s'omet, la pipella mostra el que porti la fila.
  */
-const useHistoric = (contingutTipus:HistoricContingutTipus = HistoricContingutTipusEnum.CONTINGUT, auditResourceName?: string) => {
+const useHistoric = (contingutTipus: HistoricContingutTipus = HistoricContingutTipusEnum.CONTINGUT, auditResourceName?: string) => {
     const { t } = useTranslation();
     const [open, setOpen] = useState(false);
     const [entity, setEntity] = useState<any>();
 
-    const [numAccions, setNumAccions] = useState<number>();
-    const [numMoviment, setMoviment] = useState<number>();
-
-    const handleOpen = (_id:any, row:any) => {
+    const handleOpen = (_id: any, row: any) => {
         // console.log(id, row);
         setEntity(row);
         setOpen(true);
-    }
+    };
 
     const handleClose = (reason?: string) => {
-        if(reason !== 'backdropClick') {
+        if (reason !== 'backdropClick') {
             setEntity(undefined);
             setOpen(false);
         }
     };
 
-    const tabs = [
-        {
-            value: 'actions',
-            label: t('page.contingut.tabs.actions'),
-            content: <Accions id={entity?.id} contingutTipus={contingutTipus} onRowCountChange={setNumAccions}/>,
-            badge: numAccions,
-        },
-        {
-            value: "move",
-            label: t('page.contingut.tabs.move'),
-            content: <Moviment id={entity?.id} contingutTipus={contingutTipus} onRowCountChange={setMoviment}/>,
-            badge: numMoviment ?? entity?.numMoviments,
-            disabled: entity?.numMoviments === 0,
-            hidden: entity?.numMoviments == null,
-            showZero: true,
-        },
-        {
-            value: "auditoria",
-            label: t('page.contingut.tabs.auditoria'),
-            content: <Auditoria entity={entity} resourceName={auditResourceName}/>,
-        },
-    ]
-
     const closeButtons = useCloseDialogButtons('close');
-    const dialog =
+    const dialog = (
         <MuiDialog
             open={open}
             closeCallback={handleClose}
             title={t('page.contingut.action.history.label')}
-            componentProps={{ fullWidth: true, maxWidth: 'xl'}}
+            componentProps={{ fullWidth: true, maxWidth: 'xl' }}
             dialogContentProps={{ sx: { px: 0, py: 0 } }}
             buttons={closeButtons}
-            buttonCallback={(value :any) :void=>{
-                if (value=='close') {
+            buttonCallback={(value: any): void => {
+                if (value == 'close') {
                     handleClose();
                 }
             }}
         >
             <Load value={entity}>
-                <Box sx={{ height: '650px', minHeight: 0 }}>
-                    <TabComponent
-                        indicatorColor={"primary"}
-                        textColor={"primary"}
-                        aria-label="scrollable force tabs"
-                        tabs={tabs}
-                        variant="scrollable"
-                    />
-                </Box>
+                <HistoricTabs entity={entity} contingutTipus={contingutTipus} auditResourceName={auditResourceName} />
             </Load>
         </MuiDialog>
+    );
 
     return {
         handleOpen,
         handleClose,
-        dialog
-    }
-}
+        dialog,
+    };
+};
 export default useHistoric;

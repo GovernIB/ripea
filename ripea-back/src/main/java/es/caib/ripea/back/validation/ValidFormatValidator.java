@@ -47,7 +47,7 @@ public class ValidFormatValidator implements ConstraintValidator<ValidFormat, Do
 					valid = false;
 					context.buildConstraintViolationWithTemplate(
 							MessageHelper.getInstance().getMessage("notificacio.form.valid.concepte", new Object[] {listToString(caractersNoValids)}))
-							.addNode("assumpte").addConstraintViolation();
+							.addPropertyNode("assumpte").addConstraintViolation();
 				}
 			}
 			// Validació de la descripció
@@ -57,7 +57,7 @@ public class ValidFormatValidator implements ConstraintValidator<ValidFormat, Do
 					valid = false;
 					context.buildConstraintViolationWithTemplate(
 							MessageHelper.getInstance().getMessage("notificacio.form.valid.descripcio",new Object[] {listToString(caractersNoValids)}))
-							.addNode("observacions").addConstraintViolation();
+							.addPropertyNode("observacions").addConstraintViolation();
 				}
 			}
 			

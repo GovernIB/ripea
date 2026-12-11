@@ -55,7 +55,7 @@ public class AvisServiceImpl implements AvisService {
 		logger.debug("Actualitzant avis existent (" +
 				"avis=" + avis + ")");
 
-		AvisEntity avisEntity = avisRepository.getOne(avis.getId());
+		AvisEntity avisEntity = avisRepository.getReferenceById(avis.getId());
 		avisEntity.update(
 				avis.getAssumpte(),
 				avis.getMissatge(),
@@ -77,7 +77,7 @@ public class AvisServiceImpl implements AvisService {
 		logger.debug("Actualitzant propietat activa d'una avis existent (" +
 				"id=" + id + ", " +
 				"activa=" + activa + ")");
-		AvisEntity avisEntity = avisRepository.getOne(id);
+		AvisEntity avisEntity = avisRepository.getReferenceById(id);
 		avisEntity.updateActiva(activa);
 		AvisDto dto = conversioTipusHelper.convertir(
 				avisRepository.saveAndFlush(avisEntity),
@@ -93,7 +93,7 @@ public class AvisServiceImpl implements AvisService {
 		logger.debug("Esborrant avis (" +
 				"id=" + id +  ")");
 		
-		AvisEntity avisEntity = avisRepository.getOne(id);
+		AvisEntity avisEntity = avisRepository.getReferenceById(id);
 		AvisDto dto = conversioTipusHelper.convertir(
 				avisEntity,
 				AvisDto.class);
@@ -109,7 +109,7 @@ public class AvisServiceImpl implements AvisService {
 		logger.debug("Consulta de l'avis (" +
 				"id=" + id + ")");
 		
-		AvisEntity avisEntity = avisRepository.getOne(id);
+		AvisEntity avisEntity = avisRepository.getReferenceById(id);
 		AvisDto dto = conversioTipusHelper.convertir(
 				avisEntity,
 				AvisDto.class);

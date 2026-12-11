@@ -14,7 +14,7 @@ public class TasquesPendentsHelper {
 			ExpedientTascaService expedientTascaService) {
 		Long count = (Long)request.getAttribute(REQUEST_PARAMETER_TASQUES_PENDENTS_COUNT);
 		if (count == null && !RequestHelper.isError(request) && expedientTascaService != null && RolHelper.isRolActualUsuari(request)) {
-			count = new Long(expedientTascaService.countTasquesPendents());
+			count = Long.valueOf(expedientTascaService.countTasquesPendents());
 			request.setAttribute(REQUEST_PARAMETER_TASQUES_PENDENTS_COUNT, count);
 		}
 		return count;

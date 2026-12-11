@@ -78,7 +78,7 @@ public class MetaDocumentFluxPortafibResourceServiceImpl extends BaseMutableReso
                 String paramSecure	= Utils.encripta(dadesURL, configHelper.getConfig(PropertyConfig.CLAU_ENCRIPTACIO));
                 String urlReturn = configHelper.getConfig(PropertyConfig.BASE_URL) + "/metaDocument/flux/event/"+paramSecure+"/returnurl/";
                 Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-                String idioma = usuariRepository.getOne(auth.getName()).getIdioma();
+                String idioma = usuariRepository.getReferenceById(auth.getName()).getIdioma();
                 String url = pluginHelper.portafirmesRecuperarUrlPlantilla(
                         entity.getPortafirmesFluxId(),
                         idioma!=null?idioma:"ca",

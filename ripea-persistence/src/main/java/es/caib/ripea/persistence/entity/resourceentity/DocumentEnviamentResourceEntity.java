@@ -8,6 +8,7 @@ import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
 import javax.persistence.FetchType;
+import javax.persistence.ForeignKey;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
@@ -61,12 +62,14 @@ public abstract class DocumentEnviamentResourceEntity<R extends DocumentEnviamen
     @Temporal(TemporalType.TIMESTAMP)
     protected Date intentProximData;
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
-    @JoinColumn(name = "expedient_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_docenv_fk")
+    @JoinColumn(
+            name = "expedient_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_docenv_fk"))
     protected ExpedientResourceEntity expedient;
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
-    @JoinColumn(name = "document_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "document_docenv_fk")
+    @JoinColumn(
+            name = "document_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "document_docenv_fk"))
     protected DocumentResourceEntity document;
 
 	public void updateEnviat(

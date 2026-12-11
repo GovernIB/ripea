@@ -1,6 +1,5 @@
 package es.caib.ripea.back.controller;
 
-import es.caib.ripea.service.intf.config.BaseConfig;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Calendar;

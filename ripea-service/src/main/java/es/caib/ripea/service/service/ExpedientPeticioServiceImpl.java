@@ -329,10 +329,10 @@ public class ExpedientPeticioServiceImpl implements ExpedientPeticioService {
 	public FitxerDto getAnnexContent(Long annexId, boolean versioImprimible) {
 
 		organGestorHelper.actualitzarOrganCodi(organGestorHelper.getOrganCodiFromAnnexId(annexId));
-		RegistreAnnexEntity annex = registreAnnexRepository.getOne(annexId);
+		RegistreAnnexEntity annex = registreAnnexRepository.getReferenceById(annexId);
 		FitxerDto fitxer = new FitxerDto();
 		Document document = pluginHelper.arxiuDocumentConsultar(null, annex.getUuid(), null, true, versioImprimible);
-		RegistreAnnexEntity registreAnnex = registreAnnexRepository.getOne(annexId);
+		RegistreAnnexEntity registreAnnex = registreAnnexRepository.getReferenceById(annexId);
 
 		if (document != null) {
 			DocumentContingut documentContingut = document.getContingut();
@@ -374,7 +374,7 @@ public class ExpedientPeticioServiceImpl implements ExpedientPeticioService {
 	@Transactional(readOnly = true)
 	@Override
 	public RegistreAnnexDto findAnnexById(Long annexId) {
-		RegistreAnnexEntity annexEntity = registreAnnexRepository.getOne(annexId);
+		RegistreAnnexEntity annexEntity = registreAnnexRepository.getReferenceById(annexId);
 
 		RegistreAnnexDto annexDto = conversioTipusHelper.convertir(
 				annexEntity,
@@ -424,7 +424,7 @@ public class ExpedientPeticioServiceImpl implements ExpedientPeticioService {
 	@Override
 	public void retornarPendent(Long expedientPeticioId) {
 
-		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
+		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 
 //TODO change back to BACK_REBUDA in distribucio
 //		try {
@@ -480,7 +480,7 @@ public class ExpedientPeticioServiceImpl implements ExpedientPeticioService {
 	public FitxerDto getAnnexFirmaContingut(Long annexId) {
 
 		organGestorHelper.actualitzarOrganCodi(organGestorHelper.getOrganCodiFromAnnexId(annexId));
-		RegistreAnnexEntity annex = registreAnnexRepository.getOne(annexId);
+		RegistreAnnexEntity annex = registreAnnexRepository.getReferenceById(annexId);
 		FitxerDto arxiu = new FitxerDto();
 		Document document = pluginHelper.arxiuDocumentConsultar(null, annex.getUuid(), null, true);
 
@@ -521,7 +521,7 @@ public class ExpedientPeticioServiceImpl implements ExpedientPeticioService {
 
 		log.debug("Consultant el expedient peticio expedientPeticioId=" + expedientPeticioId + ")");
 
-		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
+		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 
 		for (RegistreAnnexEntity registreAnnex : expedientPeticioEntity.getRegistre().getAnnexos()) {
 			if (registreAnnex.getTamany() == 0) {
@@ -594,8 +594,8 @@ public class ExpedientPeticioServiceImpl implements ExpedientPeticioService {
 	@Override
 	public boolean comprovarExistenciaInteressatsPeticio(Long entitatId, Long expedientId, Long expedientPeticioId) {
 		boolean alreadyExists = false;
-		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
-		ExpedientEntity expedientEntity = expedientRepository.getOne(expedientId);
+		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
+		ExpedientEntity expedientEntity = expedientRepository.getReferenceById(expedientId);
 		Set<InteressatEntity> existingInteressats = expedientEntity.getInteressatsORepresentants();
 		//### Si alguns dels interessats existeix sol·licitar confirmació usuari
 		for (RegistreInteressatEntity registreInteressatEntity : expedientPeticioEntity.getRegistre().getInteressats()) {
@@ -640,12 +640,12 @@ public class ExpedientPeticioServiceImpl implements ExpedientPeticioService {
 
 		MetaExpedientEntity metaExpedient = null;
 		if (filtre.getMetaExpedientId() != null) {
-			metaExpedient = metaExpedientRepository.getOne(filtre.getMetaExpedientId());
+			metaExpedient = metaExpedientRepository.getReferenceById(filtre.getMetaExpedientId());
 		}
 
 		ExpedientEntity expedient = null;
 		if (filtre.getExpedientId() != null) {
-			expedient = expedientRepository.getOne(filtre.getExpedientId());
+			expedient = expedientRepository.getReferenceById(filtre.getExpedientId());
 		}
 
 		PermisosPerAnotacions permisosPerAnotacions = expedientPeticioHelper.findPermisosPerAnotacions(

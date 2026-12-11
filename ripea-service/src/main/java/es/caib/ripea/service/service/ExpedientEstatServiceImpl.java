@@ -74,7 +74,7 @@ public class ExpedientEstatServiceImpl implements ExpedientEstatService {
 				false,
 				false,
 				false, false, false);
-		ExpedientEstatEntity estat =  expedientEstatRepository.getOne(id);
+		ExpedientEstatEntity estat =  expedientEstatRepository.getReferenceById(id);
 		ExpedientEstatDto dto = conversioTipusHelper.convertir(
 				estat,
 				ExpedientEstatDto.class);
@@ -182,7 +182,7 @@ public class ExpedientEstatServiceImpl implements ExpedientEstatService {
 				"estat=" + estat + ")");
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitatPerMetaExpedients(entitatId);
 		MetaExpedientEntity metaExpedient = entityComprovarHelper.comprovarMetaExpedient(entitat, estat.getMetaExpedientId());
-		ExpedientEstatEntity expedientEstat = expedientEstatRepository.getOne(estat.getId());
+		ExpedientEstatEntity expedientEstat = expedientEstatRepository.getReferenceById(estat.getId());
 		expedientEstat.update(
 				estat.getCodi(),
 				estat.getNom(),
@@ -244,7 +244,7 @@ public class ExpedientEstatServiceImpl implements ExpedientEstatService {
 				+ "entitatId=" + entitatId + ", "
 				+ "expedientEstatId=" + expedientEstatId + ")");
 		entityComprovarHelper.comprovarEntitatPerMetaExpedients(entitatId);
-		ExpedientEstatEntity entity = expedientEstatRepository.getOne(expedientEstatId);
+		ExpedientEstatEntity entity = expedientEstatRepository.getReferenceById(expedientEstatId);
 		if (!entity.getExpedients().isEmpty()) {
 			throw new ValidationException("expedient.estat.controller.esborrat.error.restriccio1");
 		}
@@ -302,7 +302,7 @@ public class ExpedientEstatServiceImpl implements ExpedientEstatService {
 		}
 		ExpedientEntity expedient = null;
 		if (filtre.getExpedientId() != null) {
-			expedient = expedientRepository.getOne(filtre.getExpedientId());
+			expedient = expedientRepository.getReferenceById(filtre.getExpedientId());
 		}
 		boolean nomesAgafats = true;
 		if (RolHelper.isAdminOrAdminOrgan(rolActual)) {
@@ -312,7 +312,7 @@ public class ExpedientEstatServiceImpl implements ExpedientEstatService {
 		List<MetaExpedientEntity> metaExpedientsPermesos = metaExpedientHelper.findPermesosAccioMassiva(entitatId, rolActual);
 
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-		UsuariEntity usuariActual = usuariRepository.getOne(auth.getName());
+		UsuariEntity usuariActual = usuariRepository.getReferenceById(auth.getName());
 		Date dataInici = DateHelper.toDateInicialDia(filtre.getDataInici());
 		Date dataFi = DateHelper.toDateFinalDia(filtre.getDataFi());
 
@@ -325,7 +325,7 @@ public class ExpedientEstatServiceImpl implements ExpedientEstatService {
 				int estatIdInt = -estatId.intValue();
 				chosenEstatEnum = ExpedientEstatEnumDto.values()[estatIdInt];
 			} else { // given estat is estat from database
-				chosenEstat = expedientEstatRepository.getOne(estatId);
+				chosenEstat = expedientEstatRepository.getReferenceById(estatId);
 			}
 		}
 

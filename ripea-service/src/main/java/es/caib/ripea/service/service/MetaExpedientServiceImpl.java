@@ -579,7 +579,7 @@ public class MetaExpedientServiceImpl implements MetaExpedientService {
 			filtre.getActiu() == null,
 			filtre.getActiu() != null ? filtre.getActiu().getValue() : null,
 			filtre.getOrganGestorId() == null,
-			filtre.getOrganGestorId() != null ? organGestorRepository.getOne(filtre.getOrganGestorId()) : null,
+			filtre.getOrganGestorId() != null ? organGestorRepository.getReferenceById(filtre.getOrganGestorId()) : null,
 			Utils.getNullIfEmpty(candidateMetaExpIds),
 			filtre.getRevisioEstat() == null,
 			filtre.getRevisioEstat(),
@@ -638,7 +638,7 @@ public class MetaExpedientServiceImpl implements MetaExpedientService {
 	public List<GrupDto> findGrupsAmbMetaExpedient(Long entitatId, Long metaExpedientId, String rolActual) {
 		logger.debug("Consulta de grups per metaexpedient (" + "metaExpedientId=" + metaExpedientId + ")");
 		entityComprovarHelper.comprovarEntitatPerMetaExpedients(entitatId);
-		List<GrupEntity> grups = metaExpedientRepository.getOne(metaExpedientId).getGrups();
+		List<GrupEntity> grups = metaExpedientRepository.getReferenceById(metaExpedientId).getGrups();
 		if (RolHelper.isNotAdminNiAdminOrgan(rolActual)) {
 			permisosHelper.filterGrantedAny(
 					grups,
@@ -739,11 +739,11 @@ public class MetaExpedientServiceImpl implements MetaExpedientService {
 
 		ExpedientEstatEntity estatCrearTasca = null;
 		if (metaExpedientTasca.getEstatIdCrearTasca() != null) {
-			estatCrearTasca = expedientEstatRepository.getOne(metaExpedientTasca.getEstatIdCrearTasca());
+			estatCrearTasca = expedientEstatRepository.getReferenceById(metaExpedientTasca.getEstatIdCrearTasca());
 		}
 		ExpedientEstatEntity estatFinalitzarTasca = null;
 		if (metaExpedientTasca.getEstatIdFinalitzarTasca() != null) {
-			estatFinalitzarTasca = expedientEstatRepository.getOne(metaExpedientTasca.getEstatIdFinalitzarTasca());
+			estatFinalitzarTasca = expedientEstatRepository.getReferenceById(metaExpedientTasca.getEstatIdFinalitzarTasca());
 		}
 
 		MetaExpedientTascaEntity entity = getMetaExpedientTasca(entitatId, metaExpedientId, metaExpedientTasca.getId());
@@ -952,11 +952,11 @@ public class MetaExpedientServiceImpl implements MetaExpedientService {
 
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitatPerMetaExpedients(entitatId);
 		entityComprovarHelper.comprovarMetaExpedient(entitat, id);
-		MetaExpedientEntity metaExpedient = metaExpedientRepository.getOne(id);
+		MetaExpedientEntity metaExpedient = metaExpedientRepository.getReferenceById(id);
 		if (permis.getOrganGestorId() == null) {
 			permisosHelper.updatePermis(id, MetaNodeEntity.class, permis);
 		} else {
-			OrganGestorEntity organGestor = organGestorRepository.getOne(permis.getOrganGestorId());
+			OrganGestorEntity organGestor = organGestorRepository.getReferenceById(permis.getOrganGestorId());
 			MetaExpedientOrganGestorEntity trobat = metaExpedientOrganGestorRepository.findByMetaExpedientAndOrganGestor(
 					metaExpedient,
 					organGestor);
@@ -986,11 +986,11 @@ public class MetaExpedientServiceImpl implements MetaExpedientService {
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitatPerMetaExpedients(entitatId);
 
 		entityComprovarHelper.comprovarMetaExpedient(entitat, id);
-		MetaExpedientEntity metaExpedient = metaExpedientRepository.getOne(id);
+		MetaExpedientEntity metaExpedient = metaExpedientRepository.getReferenceById(id);
 		if (organGestorId == null) {
 			permisosHelper.deletePermis(id, MetaNodeEntity.class, permisId);
 		} else {
-			OrganGestorEntity organGestor = organGestorRepository.getOne(organGestorId);
+			OrganGestorEntity organGestor = organGestorRepository.getReferenceById(organGestorId);
 			MetaExpedientOrganGestorEntity trobat = metaExpedientOrganGestorRepository.findByMetaExpedientAndOrganGestor(
 					metaExpedient,
 					organGestor);
@@ -1164,7 +1164,7 @@ public class MetaExpedientServiceImpl implements MetaExpedientService {
 					metaExpedientTascaValidacioDto.getTipusValidacio(),
 					metaExpedientTascaValidacioDto.getItemId(),
 					metaExpedientTascaValidacioDto.isActiva()).build();
-			novaValidacio.setMetaExpedientTasca(metaExpedientTascaRepository.getOne(metaExpedientTascaValidacioDto.getMetaExpedientTasca().getId()));
+			novaValidacio.setMetaExpedientTasca(metaExpedientTascaRepository.getReferenceById(metaExpedientTascaValidacioDto.getMetaExpedientTasca().getId()));
 			metaExpedientTascaValidacioRepository.save(novaValidacio);
 			return true;
 		} else {
@@ -1175,7 +1175,7 @@ public class MetaExpedientServiceImpl implements MetaExpedientService {
 	@Override
 	@Transactional
 	public MetaExpedientTascaValidacioDto updateValidacioTasca(Long metaExpedientTascaValidacioId, String accio) {
-		MetaExpedientTascaValidacioEntity aux = metaExpedientTascaValidacioRepository.getOne(metaExpedientTascaValidacioId);
+		MetaExpedientTascaValidacioEntity aux = metaExpedientTascaValidacioRepository.getReferenceById(metaExpedientTascaValidacioId);
 		if("DESACTIVAR".equals(accio)) {
 			aux.setActiva(false);
 		} else if("ACTIVAR".equals(accio)) {

@@ -4,7 +4,6 @@
 package es.caib.ripea.persistence.entity;
 
 import es.caib.ripea.service.intf.config.BaseConfig;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -37,8 +36,9 @@ public class ContingutMovimentEntity extends RipeaAuditable<Long> {
 	@Column(name = "desti_id")
 	protected Long destiId;
 	@ManyToOne(optional = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "remitent_codi")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "remitent_contmov_fk")
+	@JoinColumn(
+			name = "remitent_codi",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "remitent_contmov_fk"))
 	protected UsuariEntity remitent;
 	@Column(name = "comentari", length = 256)
 	protected String comentari;

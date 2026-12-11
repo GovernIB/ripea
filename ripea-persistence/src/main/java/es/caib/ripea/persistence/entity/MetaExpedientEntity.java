@@ -25,7 +25,7 @@ import javax.persistence.Transient;
 import javax.persistence.UniqueConstraint;
 
 import org.apache.commons.lang3.StringUtils;
-import org.hibernate.annotations.ForeignKey;
+import javax.persistence.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import es.caib.ripea.service.intf.config.BaseConfig;
@@ -67,8 +67,9 @@ public class MetaExpedientEntity extends MetaNodeEntity {
     private boolean permisDirecte = false;
     
     @ManyToOne(optional = true, fetch = FetchType.EAGER)
-    @JoinColumn(name = "pare_id")
-    @ForeignKey(name = BaseConfig.DB_PREFIX + "pare_metaexp_fk")
+    @JoinColumn(
+            name = "pare_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "pare_metaexp_fk"))
     private MetaExpedientEntity pare;
 
     @OneToMany(mappedBy = "metaExpedient", cascade = { CascadeType.ALL })
@@ -87,15 +88,17 @@ public class MetaExpedientEntity extends MetaNodeEntity {
     private Set<HistoricEntity> historics;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "entitat_id")
-    @ForeignKey(name = BaseConfig.DB_PREFIX + "entitat_metaexp_fk")
+    @JoinColumn(
+            name = "entitat_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "entitat_metaexp_fk"))
     private EntitatEntity entitatPropia;
     @Column(name = "codi", length = 64, nullable = false)
     private String codiPropi;
 
     @ManyToOne(optional = true, fetch = FetchType.LAZY)
-    @JoinColumn(name = "organ_gestor_id")
-    @ForeignKey(name = BaseConfig.DB_PREFIX + "organ_gestor_metaexp_fk")
+    @JoinColumn(
+            name = "organ_gestor_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "organ_gestor_metaexp_fk"))
     private OrganGestorEntity organGestor;
 
     @OneToMany(mappedBy = "metaExpedient", cascade = { CascadeType.ALL })
@@ -109,13 +112,14 @@ public class MetaExpedientEntity extends MetaNodeEntity {
 			name = BaseConfig.DB_PREFIX + "metaexpedient_grup",
 			joinColumns = {@JoinColumn(name = "metaexpedient_id", referencedColumnName="id")},
 			inverseJoinColumns = {@JoinColumn(name = "grup_id")},
-			foreignKey = @javax.persistence.ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_metaexpgrup_fk"),
-			inverseForeignKey = @javax.persistence.ForeignKey(name = BaseConfig.DB_PREFIX + "mexp_grup_grup_fk"))
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_metaexpgrup_fk"),
+			inverseForeignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "mexp_grup_grup_fk"))
 	private List<GrupEntity> grups = new ArrayList<GrupEntity>();
 	
     @ManyToOne(optional = true, fetch = FetchType.LAZY)
-    @JoinColumn(name = "grup_per_defecte")
-    @ForeignKey(name = BaseConfig.DB_PREFIX + "grup_metaexp_fk")
+    @JoinColumn(
+            name = "grup_per_defecte",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "grup_metaexp_fk"))
     private GrupEntity grupPerDefecte;
 	
 	@Column(name = "revisio_estat", length = 8)

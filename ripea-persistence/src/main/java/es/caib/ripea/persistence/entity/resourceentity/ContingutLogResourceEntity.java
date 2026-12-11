@@ -1,16 +1,11 @@
 package es.caib.ripea.persistence.entity.resourceentity;
 
 import es.caib.ripea.persistence.base.entity.BaseAuditableEntity;
-import es.caib.ripea.persistence.base.entity.ResourceEntity;
-import es.caib.ripea.persistence.entity.ContingutLogEntity;
-import es.caib.ripea.persistence.entity.ContingutMovimentEntity;
 import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.LogContingutTipusEnumDto;
 import es.caib.ripea.service.intf.dto.LogObjecteTipusEnumDto;
 import es.caib.ripea.service.intf.dto.LogTipusEnumDto;
-import es.caib.ripea.service.intf.model.CarpetaResource;
 import es.caib.ripea.service.intf.model.ContingutLogResource;
-import es.caib.ripea.service.intf.model.ContingutResource;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -52,12 +47,14 @@ public class ContingutLogResourceEntity extends BaseAuditableEntity<ContingutLog
     private LogContingutTipusEnumDto contingutTipus;
 
     @ManyToOne(optional = true, fetch = FetchType.LAZY)
-    @JoinColumn(name = "contmov_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "contmov_contlog_fk")
+    @JoinColumn(
+            name = "contmov_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "contmov_contlog_fk"))
     protected ContingutMovimentResourceEntity moviment;
 
     @ManyToOne(optional = true, fetch = FetchType.LAZY)
-    @JoinColumn(name = "pare_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "pare_contlog_fk")
+    @JoinColumn(
+            name = "pare_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "pare_contlog_fk"))
     protected ContingutLogResourceEntity pare;
 }

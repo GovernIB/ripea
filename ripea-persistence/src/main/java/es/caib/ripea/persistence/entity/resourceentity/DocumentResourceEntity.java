@@ -20,7 +20,6 @@ import javax.persistence.TemporalType;
 
 import org.hibernate.annotations.Where;
 
-import es.caib.ripea.persistence.entity.RegistreAnnexEntity;
 import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.ArxiuEstatEnumDto;
 import es.caib.ripea.service.intf.dto.DocumentEstatEnumDto;

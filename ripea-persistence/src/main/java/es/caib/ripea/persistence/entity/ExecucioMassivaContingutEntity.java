@@ -6,7 +6,6 @@ package es.caib.ripea.persistence.entity;
 import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.ElementTipusEnumDto;
 import es.caib.ripea.service.intf.dto.ExecucioMassivaEstatDto;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -34,8 +33,9 @@ public class ExecucioMassivaContingutEntity extends RipeaAuditable<Long> {
 	@Column(name = "ordre", nullable = false)
 	private int ordre;
 	@ManyToOne(optional = false, fetch = FetchType.EAGER)
-	@JoinColumn(name = "execucio_massiva_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "exmas_exmascon_fk")
+	@JoinColumn(
+			name = "execucio_massiva_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "exmas_exmascon_fk"))
 	private ExecucioMassivaEntity execucioMassiva;
 	
 	@Column(name = "element_id")

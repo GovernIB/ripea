@@ -66,7 +66,7 @@ public class PropertiesHelper extends Properties {
 	public boolean getAsBoolean(String key, Boolean defaultValue) {
 		String property = getProperty(key);
 		if (StringUtils.isNotEmpty(property)) {
-			return new Boolean(property).booleanValue();
+			return Boolean.parseBoolean(property);
 		} else {
 			return defaultValue;
 		}
@@ -75,16 +75,16 @@ public class PropertiesHelper extends Properties {
 		return getAsBoolean(key, null);
 	}
 	public int getAsInt(String key) {
-		return new Integer(getProperty(key)).intValue();
+		return Integer.parseInt(getProperty(key));
 	}
 	public long getAsLong(String key) {
-		return new Long(getProperty(key)).longValue();
+		return Long.parseLong(getProperty(key));
 	}
 	public float getAsFloat(String key) {
-		return new Float(getProperty(key)).floatValue();
+		return Float.parseFloat(getProperty(key));
 	}
 	public double getAsDouble(String key) {
-		return new Double(getProperty(key)).doubleValue();
+		return Double.parseDouble(getProperty(key));
 	}
 
 

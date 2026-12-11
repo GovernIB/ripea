@@ -45,7 +45,7 @@ public class InteressatNoRepetitValidator implements ConstraintValidator<Interes
 			if (interessatDto != null) {
 				context.buildConstraintViolationWithTemplate(
 								MessageHelper.getInstance().getMessage("InteressatNoRepetit", null, new RequestContext(request).getLocale()))
-						.addNode("documentNum")
+						.addPropertyNode("documentNum")
 						.addConstraintViolation();
 				context.disableDefaultConstraintViolation();
 			}

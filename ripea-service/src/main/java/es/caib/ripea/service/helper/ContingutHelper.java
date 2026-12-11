@@ -1048,7 +1048,7 @@ public class ContingutHelper {
 
 	public boolean checkIfUserIsAdminOfContingut(Long contingutId, String rolActual) {
 
-		ContingutEntity contingut = contingutRepository.getOne(contingutId);
+		ContingutEntity contingut = contingutRepository.getReferenceById(contingutId);
 		boolean admin = false;
 		if (rolActual != null) {
 			if (RolHelper.isAdminEntitat(rolActual)) {
@@ -1341,7 +1341,7 @@ public class ContingutHelper {
 
 	public DocumentEntity comprovarDocumentPerTasca(Long tascaId, Long documentId) {
 		comprovarContingutPertanyTascaAccesible(tascaId, documentId);
-		DocumentEntity document = documentRepository.getOne(documentId);
+		DocumentEntity document = documentRepository.getReferenceById(documentId);
 		return document;
 	}
 
@@ -1360,7 +1360,7 @@ public class ContingutHelper {
 				false,
 				false);
 
-		ExpedientTascaEntity expedientTascaEntity = expedientTascaRepository.getOne(tascaId);
+		ExpedientTascaEntity expedientTascaEntity = expedientTascaRepository.getReferenceById(tascaId);
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
 		if (!expedientTascaEntity.getExpedient().getId().equals(contingut.getExpedientPare().getId())) {
@@ -2292,7 +2292,7 @@ public class ContingutHelper {
 		while (contingutActual != null && contingutActual.getPare() != null) {
 			contingutActual = contingutActual.getPare();
 		}
-		return contingutRepository.getOne(contingutActual.getId());
+		return contingutRepository.getReferenceById(contingutActual.getId());
 	}
 
 	public void undelete(Long contingutId) {
@@ -2512,7 +2512,7 @@ public class ContingutHelper {
 	public Exception guardarCarpetaArxiu(Long carpetaId) {
 
 		Exception exception = null;
-		CarpetaEntity carpeta = carpetaRepository.getOne(carpetaId);
+		CarpetaEntity carpeta = carpetaRepository.getReferenceById(carpetaId);
 
 		if (carpeta.getExpedient().getArxiuUuid() != null) {
 			if (carpeta.getArxiuUuid() != null) {
@@ -2702,7 +2702,7 @@ public class ContingutHelper {
 		while (contingutActual != null && contingutActual.getPare() != null) {
 			if (path == null)
 				path = new ArrayList<ContingutEntity>();
-			ContingutEntity c = contingutRepository.getOne(contingutActual.getPare().getId());
+			ContingutEntity c = contingutRepository.getReferenceById(contingutActual.getPare().getId());
 			path.add(c);
 			contingutActual = c;
 		}
@@ -3500,7 +3500,7 @@ public class ContingutHelper {
 		ResultDocumentSenseContingutBuilder resultBuilder = ResultDocumentSenseContingut.builder();
 		organGestorHelper.actualitzarOrganCodi(organGestorHelper.getOrganCodiFromAnnexId(annexId));
 		try {
-			RegistreAnnexEntity registreAnnex = registreAnnexRepository.getOne(annexId);
+			RegistreAnnexEntity registreAnnex = registreAnnexRepository.getReferenceById(annexId);
 			String annexUuid = registreAnnex.getUuid();
 			resultBuilder.uuidOrigen(annexUuid);
 
@@ -3515,7 +3515,7 @@ public class ContingutHelper {
 
 			// Annex associat amb document sense uuid
 
-			CarpetaEntity carpetaEntity = carpetaRepository.getOne(document.getPareId());
+			CarpetaEntity carpetaEntity = carpetaRepository.getReferenceById(document.getPareId());
 			Carpeta carpeta = pluginHelper.arxiuCarpetaConsultar(carpetaEntity);
 
 			logger.info("Contingut de la carpeta '{}';", carpeta.getNom());

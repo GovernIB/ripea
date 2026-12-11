@@ -30,7 +30,7 @@ public class MetaExpedientCarpetaHelper {
 	}
 
 	public MetaExpedientCarpetaEntity actualitzarCarpeta(Long carpetaId, String carpetaNom) {
-		MetaExpedientCarpetaEntity metaExpedientCarpeta = metaExpedientCarpetaRepository.getOne(carpetaId);
+		MetaExpedientCarpetaEntity metaExpedientCarpeta = metaExpedientCarpetaRepository.getReferenceById(carpetaId);
 		metaExpedientCarpeta.update(carpetaNom);
 		return metaExpedientCarpeta;
 	}
@@ -48,7 +48,7 @@ public class MetaExpedientCarpetaHelper {
 	}
 
 	public MetaExpedientCarpetaDto deleteCarpeta(Long carpetaIdJstree) {
-		MetaExpedientCarpetaEntity metaExpedientCarpeta = metaExpedientCarpetaRepository.getOne(carpetaIdJstree);
+		MetaExpedientCarpetaEntity metaExpedientCarpeta = metaExpedientCarpetaRepository.getReferenceById(carpetaIdJstree);
 		metaExpedientCarpetaRepository.delete(metaExpedientCarpeta);
 		return conversioTipusHelper.convertir(
 				metaExpedientCarpeta, 

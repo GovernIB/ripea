@@ -4,7 +4,6 @@
 package es.caib.ripea.persistence.entity;
 
 import es.caib.ripea.service.intf.config.BaseConfig;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -30,8 +29,9 @@ public class MetaExpedientSequenciaEntity extends RipeaAuditable<Long> {
 	@ManyToOne(
 			optional = true,
 			fetch = FetchType.EAGER)
-	@JoinColumn(name = "meta_expedient_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_metaexpseq_fk")
+	@JoinColumn(
+			name = "meta_expedient_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_metaexpseq_fk"))
 	private MetaExpedientEntity metaExpedient;
 
 

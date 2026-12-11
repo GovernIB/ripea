@@ -334,7 +334,7 @@ public class ExpedientInteressatHelper {
 	public InteressatEntity mergeInteressat(
 			Long interessatId,
 			InteressatDto interessatDto) {
-		InteressatEntity interessat = interessatRepository.getOne(interessatId);
+		InteressatEntity interessat = interessatRepository.getReferenceById(interessatId);
 		if (interessat instanceof InteressatPersonaFisicaEntity) {
 			((InteressatPersonaFisicaEntity)interessat).merge(interessatDto);
 		} else if (interessat instanceof InteressatPersonaJuridicaEntity) {
@@ -382,7 +382,7 @@ public class ExpedientInteressatHelper {
 			}
 		}
 
-		InteressatEntity interessatRepresentantEntity = interessatRepository.getOne(interessatRepresentant.getId());
+		InteressatEntity interessatRepresentantEntity = interessatRepository.getReferenceById(interessatRepresentant.getId());
 		
 		//Estam modificant un interessat, de tal forma que quedaria representant-se a si mateix
 		if (interessatRepresentantEntity.getRepresentant()!=null && 
@@ -483,7 +483,7 @@ public class ExpedientInteressatHelper {
 		logger.debug("Modificant un representant (expedientId=" + expedientId + ", representant=" + representant + ")");
 
 		ExpedientEntity expedient = getExpedientComprovantPermisos(expedientId, permission, rolActual, false);
-		InteressatEntity representantEntity = interessatRepository.getOne(representant.getId());
+		InteressatEntity representantEntity = interessatRepository.getReferenceById(representant.getId());
 		InteressatEntity interessat = interessatRepository.findById(interessatId).orElse(null);
 		if (interessat == null) {
 			throw new NotFoundException(interessatId, InteressatEntity.class);
@@ -684,7 +684,7 @@ public class ExpedientInteressatHelper {
 		logger.info("Guardar interessats arxiu (id=" + expId + ", entitatCodi=" + configHelper.getEntitatActualCodi() + ")");
 		
 		Exception exception = null;
-		ExpedientEntity expedient = expedientRepository.getOne(expId);
+		ExpedientEntity expedient = expedientRepository.getReferenceById(expId);
 
 		try {
 			expedientHelper.concurrencyCheckExpedientJaTancat(expedient);
@@ -706,7 +706,7 @@ public class ExpedientInteressatHelper {
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public Exception guardarExpedientAndInteressatsArxiu(
 			Long expId) {
-		ExpedientEntity expedient = expedientRepository.getOne(expId);
+		ExpedientEntity expedient = expedientRepository.getReferenceById(expId);
 		expedient.updateArxiuIntent(true);
 		return arxiuPropagarInteressats(expedient, null);
 	}
@@ -770,7 +770,7 @@ public class ExpedientInteressatHelper {
 							//És a dir, un interessat arrel del expedient.
 
 							InteressatDto interessatCreatDto = create(expedientId, interessat, true, PermissionEnumDto.WRITE, rolActual, true);
-							interessatProcessar = interessatRepository.getOne(interessatCreatDto.getId());
+							interessatProcessar = interessatRepository.getReferenceById(interessatCreatDto.getId());
 							interessatsActualsExp.add(interessatProcessar);
 							numInteressatsIns++;
 							logger.debug("   > Interessat creat perque no existia al expedient.");
@@ -796,7 +796,7 @@ public class ExpedientInteressatHelper {
 							if (representantProcessar==null) {
 
 								InteressatDto representantCreatDto = create(expedientId, interessat.getRepresentant(), true, PermissionEnumDto.WRITE, rolActual, true);
-								representantProcessar = interessatRepository.getOne(representantCreatDto.getId());
+								representantProcessar = interessatRepository.getReferenceById(representantCreatDto.getId());
 								representantProcessar.updateEsRepresentant(true);
 								logger.debug("   > S'ha creat el representant perque no existia al expedient.");
 

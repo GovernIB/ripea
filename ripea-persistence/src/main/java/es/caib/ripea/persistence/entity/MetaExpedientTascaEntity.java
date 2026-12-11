@@ -23,7 +23,7 @@ import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 import javax.persistence.UniqueConstraint;
 
-import org.hibernate.annotations.ForeignKey;
+import javax.persistence.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import es.caib.ripea.service.intf.config.BaseConfig;
@@ -79,8 +79,9 @@ public class MetaExpedientTascaEntity extends RipeaAuditable<Long> {
 	private ExpedientEstatEntity estatFinalitzarTasca;
 
 	@ManyToOne(optional = false, fetch = FetchType.LAZY)
-	@JoinColumn(name = "meta_expedient_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_metaexptas_fk")
+	@JoinColumn(
+			name = "meta_expedient_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_metaexptas_fk"))
 	private MetaExpedientEntity metaExpedient;
 
 	@OneToMany(

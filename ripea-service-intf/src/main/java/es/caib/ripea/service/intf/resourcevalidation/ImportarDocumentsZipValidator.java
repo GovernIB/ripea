@@ -1,6 +1,5 @@
 package es.caib.ripea.service.intf.resourcevalidation;
 
-import es.caib.ripea.service.intf.dto.TipusImportEnumDto;
 import es.caib.ripea.service.intf.model.ExpedientResource.ImportarDocumentsZipForm;
 import es.caib.ripea.service.intf.model.ImportacioZipDocument;
 import lombok.RequiredArgsConstructor;

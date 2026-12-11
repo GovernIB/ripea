@@ -81,7 +81,7 @@ public class ExpedientPeticioHelper {
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void resetExpedientPeticion(Long peticioId) {
 
-		ExpedientPeticioEntity peticio = expedientPeticioRepository.getOne(peticioId);
+		ExpedientPeticioEntity peticio = expedientPeticioRepository.getReferenceById(peticioId);
 
 		if (peticio.getEstat() == ExpedientPeticioEstatEnumDto.PENDENT || peticio.getEstat() == ExpedientPeticioEstatEnumDto.PROCESSAT_PENDENT || peticio.getEstat() == ExpedientPeticioEstatEnumDto.PROCESSAT_NOTIFICAT) {
 			logger.info("No es pot netejar anotació en estat: " + peticio.getEstat() + ", " + peticio.getId() + ", " + peticio.getIdentificador());
@@ -117,7 +117,7 @@ public class ExpedientPeticioHelper {
 	public void canviEstatExpedientPeticioNewTransaction(
 			Long expedientPeticioId,
 			ExpedientPeticioEstatEnumDto expedientPeticioEstatEnumDto) {
-		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
+		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 		canviEstatExpedientPeticio(expedientPeticioEntity, expedientPeticioEstatEnumDto);
 	}
 
@@ -125,7 +125,7 @@ public class ExpedientPeticioHelper {
 	public void addExpedientPeticioConsultaError(
 			Long expedientPeticioId,
 			String errorDescription) {
-		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
+		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 		expedientPeticioEntity.updateConsultaWsError(true);
 		expedientPeticioEntity.updateConsultaWsErrorDesc(errorDescription);
 		expedientPeticioEntity.updateConsultaWsErrorDate(new Date());
@@ -135,7 +135,7 @@ public class ExpedientPeticioHelper {
 	public void removeExpedientPeticioConsultaError(
 			Long expedientPeticioId,
 			String errorDescription) {
-		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
+		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 		expedientPeticioEntity.updateConsultaWsError(false);
 		expedientPeticioEntity.updateConsultaWsErrorDesc(null);
 		expedientPeticioEntity.updateConsultaWsErrorDate(null);
@@ -144,19 +144,19 @@ public class ExpedientPeticioHelper {
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public ExpedientPeticioInfoDto getExpedeintPeticiInfo(Long expedientPeticioId) {
-		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
+		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 		return new ExpedientPeticioInfoDto(expedientPeticioEntity.getIdentificador(), expedientPeticioEntity.getClauAcces(), expedientPeticioEntity.getEstat());
 	}
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void setEstatCanviatDistribucioNewTransaction(Long expedientPeticioId, boolean canviat) {
-		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
+		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 		expedientPeticioEntity.setEstatCanviatDistribucio(canviat);
 	}
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void rebutjaPeticioEnArribada(Long expedientPeticioId, AnotacioRegistreId anotacioRegistreId, String motiu) {
-		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
+		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 		pluginHelper.canviEstatAnotacio(anotacioRegistreId, Estat.REBUTJADA, motiu);
 		expedientPeticioEntity.updateEstat(ExpedientPeticioEstatEnumDto.REBUTJAT);
 		expedientPeticioEntity.setDataActualitzacio(new Date());
@@ -165,7 +165,7 @@ public class ExpedientPeticioHelper {
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void acceptaPeticioEnArribada(Long expedientPeticioId, AnotacioRegistreId anotacioRegistreId, boolean canviat) {
-		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
+		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 		pluginHelper.canviEstatAnotacio(anotacioRegistreId, Estat.REBUDA, "");
 		expedientPeticioEntity.updateEstat(ExpedientPeticioEstatEnumDto.PENDENT);
 		expedientPeticioEntity.setDataActualitzacio(new Date());
@@ -341,7 +341,7 @@ public class ExpedientPeticioHelper {
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public Exception reintentarCanviEstatDistribucio(Long id) {
 
-		ExpedientPeticioEntity pendent = expedientPeticioRepository.getOne(id);
+		ExpedientPeticioEntity pendent = expedientPeticioRepository.getReferenceById(id);
 
 		long t2 = System.currentTimeMillis();
 		if (cacheHelper.mostrarLogsRendimentDescarregarAnotacio())
@@ -400,8 +400,8 @@ public class ExpedientPeticioHelper {
 			// in this case all annotations of entitat are permitted, it is not equal to annotations belonging to any procediment of entitat because some of the annotations might not have procediment assigned
 			// so this is wrong -> permisosPerAnotacionsDto.setProcedimentsPermesos(metaExpedientRepository.findByEntitatId(entitatId));
 		} else if (organActualId!=null && RolHelper.isTreballaAmbOrgan(rolActual)) {
-			EntitatEntity entitat = entitatRepository.getOne(entitatId);
-			OrganGestorEntity organGestor = organGestorRepository.getOne(organActualId);
+			EntitatEntity entitat = entitatRepository.getReferenceById(entitatId);
+			OrganGestorEntity organGestor = organGestorRepository.getReferenceById(organActualId);
 			permisosPerAnotacionsDto.setAdminOrganHasPermisAdminComu(organGestorHelper.hasPermisAdminComu(organActualId));
 			permisosPerAnotacionsDto.setAdminOrganCodisOrganAmbDescendents(organGestorCacheHelper.getCodisOrgansFills(entitat.getCodi(), organGestor.getCodi()));
 			permisosPerAnotacionsDto.setProcedimentsPermesos(metaExpedientHelper.findProcedimentsDeOrganIDeDescendentsDeOrgan(organActualId));
@@ -414,7 +414,7 @@ public class ExpedientPeticioHelper {
 	}
 
 	public void rebutjar(Long expedientPeticioId, String observacions) {
-		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
+		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 		expedientPeticioEntity.updateEstat(ExpedientPeticioEstatEnumDto.REBUTJAT);
 		expedientPeticioEntity.setDataActualitzacio(new Date());
 		expedientPeticioEntity.setUsuariActualitzacio(usuariRepository.findByCodi(SecurityContextHolder.getContext().getAuthentication().getName()));
@@ -440,7 +440,7 @@ public class ExpedientPeticioHelper {
 	}
 
     public void revertirRebutjament(Long expedientPeticioId, String observacions) {
-        ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
+        ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
         expedientPeticioEntity.updateEstat(ExpedientPeticioEstatEnumDto.PENDENT);
         expedientPeticioEntity.setDataActualitzacio(new Date());
         expedientPeticioEntity.setUsuariActualitzacio(usuariRepository.findByCodi(SecurityContextHolder.getContext().getAuthentication().getName()));
@@ -461,17 +461,17 @@ public class ExpedientPeticioHelper {
     }
 
     public void canviarProcediment(Long expedientPeticioId, Long procedimentId, Long grupId) {
-		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
+		ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 
 		if (procedimentId != null) {
-			MetaExpedientEntity metaExpedient = metaExpedientRepository.getOne(procedimentId);
+			MetaExpedientEntity metaExpedient = metaExpedientRepository.getReferenceById(procedimentId);
 			expedientPeticioEntity.updateMetaExpedient(metaExpedient);
 		} else {
 			expedientPeticioEntity.updateMetaExpedient(null);
 		}
 
 		if (grupId != null) {
-			GrupEntity grup = grupRepository.getOne(grupId);
+			GrupEntity grup = grupRepository.getReferenceById(grupId);
 			expedientPeticioEntity.setGrup(grup);
 		} else {
 			expedientPeticioEntity.setGrup(null);

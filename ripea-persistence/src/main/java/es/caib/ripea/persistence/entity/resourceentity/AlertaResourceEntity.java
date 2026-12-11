@@ -24,8 +24,9 @@ public class AlertaResourceEntity extends BaseAuditableEntity<AlertaResource> {
     private Boolean llegida;
 
     @ManyToOne(optional = true, fetch = FetchType.EAGER)
-    @JoinColumn(name = "contingut_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "contingut_alerta_fk")
+    @JoinColumn(
+            name = "contingut_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "contingut_alerta_fk"))
     protected ContingutResourceEntity contingut;
 
     /**
