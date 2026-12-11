@@ -17,6 +17,15 @@
 		<dependency>
 			<groupId>es.caib.distribucio</groupId>
 			<artifactId>distribucio-rest-client</artifactId>
+			<!-- jersey-core 1.x hi porta jsr311-api (JAX-RS 1.1), que fa ombra a l'API JAX-RS 2.1 del RESTEasy de
+			     pluginsib-userinformation-keycloak (NoSuchMethodError a UriBuilder.resolveTemplate al perfil IDE). Abans
+			     l'excloïa de retruc pinbal-client 1.4.x; des de pinbal-client 2.x cal excloure-la aquí. -->
+			<exclusions>
+				<exclusion>
+					<groupId>javax.ws.rs</groupId>
+					<artifactId>jsr311-api</artifactId>
+				</exclusion>
+			</exclusions>
 		</dependency>
 		<dependency>
 			<groupId>org.projectlombok</groupId>
