@@ -2423,6 +2423,7 @@ const translationCa = {
             title: "Servei pinbal",
             action: {
                 new: {
+                    label: "Nou servei PINBAL",
                     ok: "Servei PINBAL donat d'alta correctament",
                 },
                 update: {

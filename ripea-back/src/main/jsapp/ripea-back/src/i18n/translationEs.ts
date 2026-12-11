@@ -2421,6 +2421,7 @@ const translationEs = {
             title: "Servicio Pinbal",
             action: {
                 new: {
+                    label: "Nuevo servicio PINBAL",
                     ok: "Servicio PINBAL dado de alta correctamente",
                 },
                 update: {

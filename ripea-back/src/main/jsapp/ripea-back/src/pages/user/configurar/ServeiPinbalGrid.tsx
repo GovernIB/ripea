@@ -80,6 +80,7 @@ export const ServeiPinbalGrid = () => {
                     popupEditFormContent={<ServeiPinbalGridForm />}
                     rowAdditionalActions={actions}
                     toolbarShowQuickFilter
+                    toolbarCreateTitle={t('page.pinbalServei.action.new.label')}
                     popupEditFormI18nKeys={{
                         createSuccess: 'page.pinbalServei.action.new.ok',
                         updateSuccess: 'page.pinbalServei.action.update.ok',

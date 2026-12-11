@@ -2409,6 +2409,7 @@ const translationEn = {
             title: "Pinbal service",
             action: {
                 new: {
+                    label: "New PINBAL service",
                     ok: "PINBAL service successfully created",
                 },
                 update: {
