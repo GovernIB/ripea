@@ -21,6 +21,8 @@ import MetaExpedient, {formatMultiplicitat, MultiplicitatStyled} from "./details
 import useVisualitzar from "./actions/Visualitzar.tsx";
 import CercaDocumentsExpedient from "./actions/CercaDocumentsExpedient.tsx";
 import {useGridApiRef as useMuiDatagridApiRef} from "@mui/x-data-grid-pro";
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
+import { formatDate } from '../../util/dateUtils.ts';
 
 enum View {
     estat = 'TREETABLE_PER_ESTAT',
@@ -151,15 +153,19 @@ const columns = [
     {
         field: 'createdDate',
         flex: 0.55,
+        valueFormatter: (value: any) => formatDate(value),
     },
     {
         field: 'createdByFullName',
+        renderCell: (params: any) => <UsuariCell codi={params?.row?.createdBy} text={params?.row?.createdByFullName} />,
         flex: 0.65,
     },
 ];
 
 const DocumentsGrid = (props: any) => {
-    const { entity, onRowCountChange, contingutScopeId } = props;
+    // refreshKey: cada canvi de valor (que no sigui el primer) torna a carregar el contingut sense desmuntar la graella,
+    // p.ex. quan acaba el tancament de l'expedient en segon pla
+    const { entity, onRowCountChange, contingutScopeId, refreshKey } = props;
     const { t } = useTranslation();
     const { value: user, rol } = useUserSession();
     const contingutCarpetaDetallAccesActiva = user?.sessionScope?.isContingutCarpetaDetallAccesActiva === true;
@@ -253,6 +259,12 @@ const DocumentsGrid = (props: any) => {
         }
         apiRef?.current?.refresh?.();
     }, [contingutScopeId, entity?.id]);
+
+    useEffect(() => {
+        if (refreshKey) {
+            refresh();
+        }
+    }, [refreshKey]);
 
     const {handleOpen: handleVisualitzarOpen, handleOpenAmbCerca: handleVisualitzarAmbCercaOpen, dialog: dialogVisualitzar, isValid} = useVisualitzar();
     const { createActions, actions, components } = useContingutActions(entity, apiRef, refresh, contingutScopeId, formCarpetaDestiPerScope?.description);

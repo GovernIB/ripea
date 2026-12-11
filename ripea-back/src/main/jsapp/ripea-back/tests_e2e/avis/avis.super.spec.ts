@@ -73,12 +73,14 @@ const anarALlistat = async (page: Page) => {
 
 // Camp de data (MUI DateField): es tecleja per seccions (dia, mes, any) a partir del dia.
 // El valor desat queda a l'<input name=...> ocult, en format DD/MM/YYYY.
+// TODO: si s'ofereix l'anglès, afegir als selectors d'aquesta funció els seus textos
+// («Clear», «Day», «Month», «Year»).
 const fixarData = async (page: Page, dialog: Locator, camp: string, data: string | null) => {
     const arrel = dialog.locator(`div:has(> input[name="${camp}"])`);
     const ocult = dialog.locator(`input[name="${camp}"]`);
     if (data == null) {
         if (await ocult.inputValue() !== '') {
-            await arrel.locator('button[title="Clear"]').click({ force: true });
+            await arrel.locator('button[title="Neteja el valor"], button[title="Limpiar valor"]').click({ force: true });
         }
         await expect(ocult).toHaveValue('');
         return;
@@ -87,8 +89,9 @@ const fixarData = async (page: Page, dialog: Locator, camp: string, data: string
     // dígits si MUI encara no ha passat a la secció següent. Es reintenta si no queda bé.
     const [dd, mm, aaaa] = data.split('/');
     for (let intent = 1; intent <= 3; intent++) {
-        for (const [seccio, valor] of [['Day', dd], ['Month', mm], ['Year', aaaa]]) {
-            await arrel.locator(`[role="spinbutton"][aria-label="${seccio}"]`).click();
+        // L'aria-label de cada secció va en l'idioma de l'usuari (català o castellà)
+        for (const [seccio, valor] of [[/^(Dia|Día)$/, dd], [/^Mes$/, mm], [/^(Any|Año)$/, aaaa]] as const) {
+            await arrel.getByRole('spinbutton', { name: seccio }).click();
             await page.keyboard.type(valor);
         }
         if (await ocult.inputValue() === data) break;
@@ -123,7 +126,7 @@ const crearAvis = async (page: Page, dades: DadesAvis) => {
     const dialog = getDialog(page);
     await expect(dialog).toBeVisible();
     await omplirFormulari(page, dialog, dades);
-    await guardaAmbDelay(page, dialog.getByRole('button').filter({ hasText: /guarda/i }));
+    await guardaAmbDelay(page, dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }));
     await expectSuccessAlert(page);
     await expect(dialog).toBeHidden();
 };
@@ -419,7 +422,7 @@ test.describe('Gestió d\'Avisos — IPA_SUPER', () => {
             await aplicarFiltreRapid(page, ASSUMPTE_CREAR, esGetLlistat);
             const dialog = await obrirModificacio(page, ASSUMPTE_CREAR);
             await omplirFormulari(page, dialog, dades);
-            await guardaAmbDelay(page, dialog.getByRole('button').filter({ hasText: /guarda/i }));
+            await guardaAmbDelay(page, dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }));
             await expectSuccessAlert(page);
             await expect(dialog).toBeHidden();
         });

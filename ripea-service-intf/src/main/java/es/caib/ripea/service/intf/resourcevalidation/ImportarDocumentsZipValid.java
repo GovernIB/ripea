@@ -1,7 +1,5 @@
 package es.caib.ripea.service.intf.resourcevalidation;
 
-import es.caib.ripea.service.intf.model.ExpedientResource.ImportarDocumentsForm;
-
 import javax.validation.Constraint;
 import javax.validation.Payload;
 import java.lang.annotation.*;

@@ -501,7 +501,7 @@ public class MetaDocumentServiceImpl implements MetaDocumentService {
 			Long metaExpedientId) throws NotFoundException {
 		
 		
-		MetaExpedientEntity metaExpedientEntity = metaExpedientRepository.getOne(metaExpedientId);
+		MetaExpedientEntity metaExpedientEntity = metaExpedientRepository.getReferenceById(metaExpedientId);
 		
 		entityComprovarHelper.comprovarEntitat(
 				metaExpedientEntity.getEntitat().getId(),

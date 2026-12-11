@@ -85,12 +85,14 @@ public class RegistreAnnexResourceEntity extends BaseAuditableEntity<RegistreAnn
     private ArxiuEstatEnumDto annexArxiuEstat;
 
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
-    @JoinColumn(name = "registre_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "annex_registre_fk")
+    @JoinColumn(
+            name = "registre_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "annex_registre_fk"))
     private RegistreResourceEntity registre;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "document_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "annex_document_fk")
+    @JoinColumn(
+            name = "document_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "annex_document_fk"))
     private DocumentResourceEntity document;
 }

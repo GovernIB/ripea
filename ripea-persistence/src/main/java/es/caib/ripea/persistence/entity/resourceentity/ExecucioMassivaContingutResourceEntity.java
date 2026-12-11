@@ -1,12 +1,9 @@
 package es.caib.ripea.persistence.entity.resourceentity;
 
 import es.caib.ripea.persistence.base.entity.BaseAuditableEntity;
-import es.caib.ripea.persistence.entity.EntitatEntity;
-import es.caib.ripea.persistence.entity.ExecucioMassivaEntity;
 import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.*;
 import es.caib.ripea.service.intf.model.ExecucioMassivaContingutResource;
-import es.caib.ripea.service.intf.model.ExecucioMassivaResource;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -44,7 +41,8 @@ public class ExecucioMassivaContingutResourceEntity extends BaseAuditableEntity<
     private ElementTipusEnumDto elementTipus;
 
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
-    @JoinColumn(name = "execucio_massiva_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "exmas_exmascon_fk")
+    @JoinColumn(
+            name = "execucio_massiva_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "exmas_exmascon_fk"))
     private ExecucioMassivaResourceEntity execucioMassiva;
 }

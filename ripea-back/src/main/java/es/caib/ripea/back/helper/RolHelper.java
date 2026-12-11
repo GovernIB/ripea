@@ -1,8 +1,9 @@
 /**
- * 
+ *
  */
 package es.caib.ripea.back.helper;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.EntitatDto;
 import es.caib.ripea.service.intf.dto.UsuariAnotacioDto;
 import es.caib.ripea.service.intf.service.AplicacioService;
@@ -18,18 +19,18 @@ import java.util.List;
 
 /**
  * Utilitat per a gestionar el canvi de rol de l'usuari actual.
- * 
+ *
  * @author Limit Tecnologies <limit@limit.es>
  */
 public class RolHelper {
 
-	private static final String ROLE_SUPER 			= "IPA_SUPER";
-	private static final String ROLE_ADMIN 			= "IPA_ADMIN";
-	private static final String ROLE_ADMIN_LECTURA	= "IPA_ADMIN_LECTURA";
-	private static final String ROLE_DISSENY 		= "IPA_DISSENY";
-	private static final String ROLE_ADMIN_ORGAN 	= "IPA_ORGAN_ADMIN";
-	private static final String ROLE_REVISOR 		= "IPA_REVISIO";
-	private static final String ROLE_USER 			= "tothom";
+	private static final String ROLE_SUPER 			= BaseConfig.ROLE_SUPER;
+	private static final String ROLE_ADMIN 			= BaseConfig.ROLE_ADMIN;
+	private static final String ROLE_ADMIN_LECTURA	= BaseConfig.ROLE_ADMIN_LECTURA;
+	private static final String ROLE_DISSENY 		= BaseConfig.ROLE_DISSENY;
+	private static final String ROLE_ADMIN_ORGAN 	= BaseConfig.ROLE_ORGAN_ADMIN;
+	private static final String ROLE_REVISOR 		= BaseConfig.ROLE_REVISIO;
+	private static final String ROLE_USER 			= BaseConfig.ROLE_USER;
 
 	private static final String REQUEST_PARAMETER_CANVI_ROL  = "canviRol";
 	public  static final String SESSION_ATTRIBUTE_ROL_ACTUAL = "RolHelper.rol.actual";
@@ -47,13 +48,13 @@ public class RolHelper {
 			AplicacioService aplicacioService,
 			OrganGestorService organGestorService,
 			EventService eventService) {
-		
+
 		if (canviRol != null && canviRol.length() > 0) {
-			
+
 			LOGGER.debug("Processant canvi rol (rol=" + canviRol + ")");
 
 			try {
-			
+
 				if (ROLE_ADMIN_ORGAN.equals(canviRol) && isUsuariActualTeOrgans(request)) {
 					request.getSession().setAttribute(SESSION_ATTRIBUTE_ROL_ACTUAL, canviRol);
 					aplicacioService.setRolUsuariActual(canviRol);
@@ -61,7 +62,7 @@ public class RolHelper {
 					request.getSession().setAttribute(SESSION_ATTRIBUTE_ROL_ACTUAL, canviRol);
 					aplicacioService.setRolUsuariActual(canviRol);
 				}
-				
+
 				if (eventService!=null) {
 		            Long entitatActualId = aplicacioService.getEntitatActualId();
 		            Long organActualId = aplicacioService.getOrganActualId();
@@ -75,19 +76,19 @@ public class RolHelper {
 						eventService.notifyTasquesPendents(List.of(SecurityContextHolder.getContext().getAuthentication().getName()));
 					}
 				}
-			
+
 			} catch (Exception ex) {
 				ex.printStackTrace();
 				System.out.println(ex.getMessage());
 			}
-			
+
 			AnotacionsPendentsHelper.resetCounterAnotacionsPendents(request);
-			
+
 			//Un cop canviat el rol, actualitzam organs gestors si procedeix
 			EntitatHelper.findOrganismesEntitatAmbPermisCache(request, organGestorService);
 		}
 	}
-	
+
 	public static void setRolActualFromDb(HttpServletRequest request, AplicacioService aplicacioService) {
 		String rolActual = (String)request.getSession().getAttribute(
 				SESSION_ATTRIBUTE_ROL_ACTUAL);
@@ -100,7 +101,7 @@ public class RolHelper {
 					rolActual);
 		}
 	}
-	
+
 	public static String getRolActual(HttpServletRequest request) {
 		String rolActual = (String)request.getSession().getAttribute(SESSION_ATTRIBUTE_ROL_ACTUAL);
 		List<String> rolsDisponibles = getRolsUsuariActual(request);
@@ -110,7 +111,7 @@ public class RolHelper {
 			} else if (request.isUserInRole(ROLE_ADMIN) && rolsDisponibles.contains(ROLE_ADMIN)) {
 				rolActual = ROLE_ADMIN;
 			} else if (request.isUserInRole(ROLE_ADMIN_LECTURA) && rolsDisponibles.contains(ROLE_ADMIN_LECTURA)) {
-				rolActual = ROLE_ADMIN_LECTURA;				
+				rolActual = ROLE_ADMIN_LECTURA;
 			} else if (isUsuariActualTeOrgans(request) && rolsDisponibles.contains(ROLE_ADMIN_ORGAN)) {
 				rolActual = ROLE_ADMIN_ORGAN;
 			} else if (request.isUserInRole(ROLE_SUPER) && rolsDisponibles.contains(ROLE_SUPER)) {
@@ -118,7 +119,7 @@ public class RolHelper {
 			} else if (request.isUserInRole(ROLE_REVISOR) && rolsDisponibles.contains(ROLE_REVISOR)) {
 				rolActual = ROLE_REVISOR;
 			} else if (request.isUserInRole(ROLE_DISSENY) && rolsDisponibles.contains(ROLE_DISSENY)) {
-				rolActual = ROLE_DISSENY;				
+				rolActual = ROLE_DISSENY;
 			}
 			/**
 			 * Això de actualitzar a la sessió el rol del usuari cada cop que es consulta el rol no está bé.
@@ -131,7 +132,7 @@ public class RolHelper {
 				request.getSession().setAttribute(SESSION_ATTRIBUTE_ROL_ACTUAL, rolActual);
 			}*/
 		}
-		
+
 		String resultat = null;
 		if (rolActual!=null) {
 			resultat = rolActual;
@@ -142,7 +143,7 @@ public class RolHelper {
 				resultat = ROLE_USER;
 			}
 		}
-		
+
 		LOGGER.debug("Obtenint rol actual (rol=" + resultat + ")");
 
 		return resultat;
@@ -169,10 +170,13 @@ public class RolHelper {
 	public static boolean isRolActualUsuari(HttpServletRequest request) {
 		return ROLE_USER.equals(getRolActual(request));
 	}
+	public static boolean isAdminOrAdminOrgan(String rol) {
+		return ROLE_ADMIN.equals(rol) || ROLE_ADMIN_ORGAN.equals(rol);
+	}
 	public static boolean isRolAmbFiltreOrgan(HttpServletRequest request) {
 		return ROLE_ADMIN_ORGAN.equals(getRolActual(request)) || ROLE_DISSENY.equals(getRolActual(request));
 	}
-	
+
 	public static boolean hasRolSuperusuari(HttpServletRequest request) {
 		return getRolsUsuariActual(request).contains(ROLE_ADMIN);
 	}
@@ -194,7 +198,7 @@ public class RolHelper {
 	public static boolean hasRolUsuari(HttpServletRequest request) {
 		return getRolsUsuariActual(request).contains(ROLE_USER);
 	}
-	
+
 	public static List<String> getRolsUsuariActual(HttpServletRequest request) {
 		LOGGER.debug("Obtenint rols disponibles per a l'usuari actual");
 		List<String> rols = new ArrayList<String>();
@@ -214,7 +218,7 @@ public class RolHelper {
 			}
 			if (entitatActual.isUsuariActualRead() && request.isUserInRole(ROLE_DISSENY)) {
 				rols.add(ROLE_DISSENY);
-			}			
+			}
 			if (entitatActual.isUsuariActualRead() && request.isUserInRole(ROLE_USER)) {
 				rols.add(ROLE_USER);
 			}

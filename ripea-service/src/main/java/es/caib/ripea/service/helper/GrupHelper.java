@@ -40,14 +40,14 @@ public class GrupHelper {
 	@Autowired private ContingutLogHelper contingutLogHelper;
 
 	public void relacionarAmbMetaExpedient(Long metaExpedientId, Long grupId, boolean marcarPerDefecte) {
-		
+
 		MetaExpedientEntity metaExpedientEntity = metaExpedientRepository.findById(metaExpedientId).get();
 		GrupEntity grupEntity = grupRepository.findById(grupId).get();
 		metaExpedientEntity.addGrup(grupEntity);
 		if (marcarPerDefecte) {
 			metaExpedientEntity.setGrupPerDefecte(grupEntity);
 		}
-		
+
 		contingutLogHelper.logProcedimentObjecte(
 				metaExpedientEntity.getId(),
 				LogTipusEnumDto.VINCULAR_GRUP,
@@ -57,7 +57,7 @@ public class GrupHelper {
 				grupEntity.getCodi(),
 				(marcarPerDefecte)?"El grup està assignat per defecte.":"El grup no està assignat per defecte.");
 	}
-	
+
 	public void desvincularAmbMetaExpedient(Long entitatId, Long metaExpedientId, Long idGrup, String rolActual, Long organId) {
 		MetaExpedientEntity metaExpedientEntity = metaExpedientRepository.findById(metaExpedientId).get();
 		GrupEntity grupEntity = grupRepository.findById(idGrup).get();
@@ -65,7 +65,7 @@ public class GrupHelper {
 		if (metaExpedientEntity.getGrupPerDefecte() != null && grupEntity.getId().equals(metaExpedientEntity.getGrupPerDefecte().getId())) {
 			metaExpedientEntity.setGrupPerDefecte(null);
 		}
-		if (rolActual.equals("IPA_ORGAN_ADMIN")) {
+		if (RolHelper.isAdminOrgan(rolActual)) {
 			metaExpedientHelper.canviarRevisioADisseny(entitatId, metaExpedientEntity.getId(), organId);
 		}
 		contingutLogHelper.logProcedimentObjecte(
@@ -77,7 +77,7 @@ public class GrupHelper {
 				grupEntity.getCodi(),
 				(metaExpedientEntity.getGrupPerDefecte()==null)?"El procediment ha quedat sense grup per defecte.":null);
 	}
-	
+
 	public void canviarGrupPerDefecte(Long metaExpedientId, Long idGrup) {
 		MetaExpedientEntity metaExpedientEntity = metaExpedientRepository.findById(metaExpedientId).get();
 		GrupEntity grupEntity = null;
@@ -94,23 +94,23 @@ public class GrupHelper {
 				(grupEntity==null)?null:grupEntity.getCodi(),
 				(grupEntity==null)?"El procediment ha quedat sense grup per defecte.":null);
 	}
-	
+
 	public GrupDto create(Long entitatId, GrupDto grupDto) throws NotFoundException {
-		
+
 		logger.debug("Creant un nou grup per l'entitat (entitatId=" + entitatId + ")");
-		
+
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(
 				entitatId,
 				false,
 				false,
-				false, 
-				false, 
+				false,
+				false,
 				true);
-		
+
 		GrupEntity enitity = GrupEntity.getBuilder(
 				grupDto.getCodi(),
 				grupDto.getDescripcio(),
-				entitat, 
+				entitat,
 				grupDto.getOrganGestorId() != null ?  organGestorRepository.findById(grupDto.getOrganGestorId()).orElse(null) : null).build();
 
 		GrupDto dto = conversioTipusHelper.convertir(
@@ -118,10 +118,10 @@ public class GrupHelper {
 				GrupDto.class);
 		return dto;
 	}
-	
+
 	@Transactional
 	public void crearPermisosDeGrup(
-			Long grupId, 
+			Long grupId,
 			PermisDto permis)  {
 		GrupEntity grup = grupRepository.findById(grupId).get();
 		PermisDto dto = new PermisDto();
@@ -130,7 +130,7 @@ public class GrupHelper {
 		dto.setPrincipalNom(grup.getCodi());
 		permisosHelper.updatePermis(grup.getId(), GrupEntity.class, dto);
 	}
-	
+
 	public List<GrupEntity> findGrups(Long entitatId, Long organGestorId, Long metaExpedientId) {
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(entitatId);
 		List<String> codisOrgansFills = null;
@@ -139,25 +139,25 @@ public class GrupHelper {
 			OrganGestorEntity organ = organGestorRepository.findById(organGestorId).get();
 			codisOrgansFills = organGestorCacheHelper.getCodisOrgansFills(entitat.getCodi(), organ.getCodi());
 		}
-		
+
 		return grupRepositoryCommnand.findByEntitatAndOrgan(
 				entitat,
 				metaExpedientId,
 				codisOrgansFills);
 	}
-	
+
 	public List<GrupEntity> findGrupsNoRelacionatAmbMetaExpedient(Long entitatId, Long metaExpedientId, Long adminOrganId) {
-		
+
 		List<GrupEntity> grups = grupRepository.findByEntitatId(entitatId);
-		
+
 		MetaExpedientEntity metaExpedient = metaExpedientRepository.findById(metaExpedientId).get();
 		Long procedimentOrganId = metaExpedient.getOrganGestor() != null ? metaExpedient.getOrganGestor().getId() : null;
 		List<GrupEntity> grupsProcedimentExisting = metaExpedient.getGrups();
-		
+
 		// remove grups already related to procediment
 		for (Iterator<GrupEntity> iter = grups.iterator(); iter.hasNext();) {
 			GrupEntity grup = iter.next();
-			
+
 			boolean contains = false;
 			for (GrupEntity gr : grupsProcedimentExisting) {
 				if (gr.getId().equals(grup.getId())) {
@@ -169,7 +169,7 @@ public class GrupHelper {
 				iter.remove();
 			}
 		}
-		
+
 		// if is called by administador d'organ only leave grups assigned to organ or descendents
 		if (adminOrganId != null) {
 			for (Iterator<GrupEntity> iter = grups.iterator(); iter.hasNext();) {
@@ -178,8 +178,8 @@ public class GrupHelper {
 					iter.remove();
 				}
 			}
-		} 
-		
+		}
+
 		// if procediment belongs to organ remove grups that belong to other organ
 		if (procedimentOrganId != null) {
 			for (Iterator<GrupEntity> iter = grups.iterator(); iter.hasNext();) {
@@ -189,9 +189,9 @@ public class GrupHelper {
 				}
 			}
 		}
-		
+
 		return grups;
 	}
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(GrupHelper.class);
 }

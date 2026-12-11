@@ -1,5 +1,6 @@
 package es.caib.ripea.ejb;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.List;
 import java.util.Locale;
 
@@ -42,7 +43,7 @@ public class MetaExpedientServiceEjb extends AbstractServiceEjb<MetaExpedientSer
 	}
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_DISSENY", "IPA_ORGAN_ADMIN"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_ORGAN_ADMIN})
 	public MetaExpedientDto create(
 			Long entitatId,
 			MetaExpedientDto metaExpedient, String rolActual, Long organId) {
@@ -50,7 +51,7 @@ public class MetaExpedientServiceEjb extends AbstractServiceEjb<MetaExpedientSer
 	}
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_DISSENY", "IPA_ORGAN_ADMIN"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_ORGAN_ADMIN})
 	public MetaExpedientDto update(
 			Long entitatId,
 			MetaExpedientDto metaExpedient, String rolActual,
@@ -59,7 +60,7 @@ public class MetaExpedientServiceEjb extends AbstractServiceEjb<MetaExpedientSer
 	}
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_DISSENY", "IPA_ORGAN_ADMIN"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_ORGAN_ADMIN})
 	public MetaExpedientDto updateActiu(
 			Long entitatId,
 			Long id,
@@ -68,7 +69,7 @@ public class MetaExpedientServiceEjb extends AbstractServiceEjb<MetaExpedientSer
 	}
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_DISSENY", "IPA_ORGAN_ADMIN"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_ORGAN_ADMIN})
 	public MetaExpedientDto delete(
 			Long entitatId,
 			Long metaExpedientId, Long organId) {
@@ -86,7 +87,7 @@ public class MetaExpedientServiceEjb extends AbstractServiceEjb<MetaExpedientSer
 	}
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_DISSENY", "IPA_ORGAN_ADMIN"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_ORGAN_ADMIN})
 	public MetaExpedientDto findByEntitatCodi(
 			Long entitatId,
 			String codi) {
@@ -106,13 +107,13 @@ public class MetaExpedientServiceEjb extends AbstractServiceEjb<MetaExpedientSer
 			Long entitatId, String rolActual) {
 		return delegateService.findActiusAmbEntitatPerCreacio(entitatId, rolActual);
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public List<MetaExpedientDto> findActiusAmbEntitatPerModificacio(
 			Long entitatId, String rolActual) {
 		return delegateService.findActiusAmbEntitatPerModificacio(entitatId, rolActual);
-	}	
+	}
 
 	@Override
 	@RolesAllowed("**")
@@ -253,12 +254,12 @@ public class MetaExpedientServiceEjb extends AbstractServiceEjb<MetaExpedientSer
 	    		entitatId,
 	    		organGestorId,
 	    		filtre,
-	    		isRolFiltreoOrgan, 
+	    		isRolFiltreoOrgan,
 	    		paginacioParams,
 				rolActual,
 				hasPermisAdmComu);
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public MetaExpedientDto getAndCheckAdminPermission(
@@ -266,7 +267,7 @@ public class MetaExpedientServiceEjb extends AbstractServiceEjb<MetaExpedientSer
 			Long id, Long organId) {
 		return delegateService.getAndCheckAdminPermission(
 				entitatId,
-				id, 
+				id,
 				organId);
 	}
 
@@ -274,11 +275,11 @@ public class MetaExpedientServiceEjb extends AbstractServiceEjb<MetaExpedientSer
 	@RolesAllowed("**")
 	public List<GrupDto> findGrupsAmbMetaExpedient(
 			Long entitatId,
-			Long metaExpedientId, 
+			Long metaExpedientId,
 			String rolActual) {
 		return delegateService.findGrupsAmbMetaExpedient(
-				entitatId, 
-				metaExpedientId, 
+				entitatId,
+				metaExpedientId,
 				rolActual);
 	}
 
@@ -293,25 +294,25 @@ public class MetaExpedientServiceEjb extends AbstractServiceEjb<MetaExpedientSer
 	}
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_DISSENY", "IPA_ORGAN_ADMIN", "IPA_REVISIO"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_ORGAN_ADMIN, BaseConfig.ROLE_REVISIO})
 	public List<ArbreDto<MetaExpedientCarpetaDto>> findArbreCarpetesMetaExpedient(Long entitatId,
 			Long metaExpedientId) {
 		return delegateService.findArbreCarpetesMetaExpedient(entitatId, metaExpedientId);
 	}
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_DISSENY", "IPA_ORGAN_ADMIN", "IPA_REVISIO"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_ORGAN_ADMIN, BaseConfig.ROLE_REVISIO})
 	public MetaExpedientCarpetaDto deleteCarpetaMetaExpedient(Long entitatId, Long metaExpedientCarpetaId) {
 		return delegateService.deleteCarpetaMetaExpedient(entitatId, metaExpedientCarpetaId);
 	}
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_DISSENY", "IPA_ORGAN_ADMIN", "IPA_REVISIO"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_ORGAN_ADMIN, BaseConfig.ROLE_REVISIO})
 	public ProcedimentDto findProcedimentByCodiSia(
 			Long entitatId,
 			String codiDir3, String codiSia) {
 		return delegateService.findProcedimentByCodiSia(
-				entitatId, 
+				entitatId,
 				codiDir3, codiSia);
 	}
 
@@ -321,7 +322,7 @@ public class MetaExpedientServiceEjb extends AbstractServiceEjb<MetaExpedientSer
 			Long entitatId,
 			String codiSia) {
 		return delegateService.findByClassificacio(
-				entitatId, 
+				entitatId,
 				codiSia);
 	}
 
@@ -329,11 +330,11 @@ public class MetaExpedientServiceEjb extends AbstractServiceEjb<MetaExpedientSer
 	@RolesAllowed("**")
 	public MetaExpedientDto canviarEstatRevisioASellecionat(
 			Long entitatId,
-			MetaExpedientDto metaExpedient, 
+			MetaExpedientDto metaExpedient,
 			String rolActual) {
 		return delegateService.canviarEstatRevisioASellecionat(
-				entitatId, 
-				metaExpedient, 
+				entitatId,
+				metaExpedient,
 				rolActual);
 	}
 
@@ -382,25 +383,25 @@ public class MetaExpedientServiceEjb extends AbstractServiceEjb<MetaExpedientSer
 	@RolesAllowed("**")
 	public List<MetaExpedientDto> findActiusAmbEntitatPerConsultaEstadistiques(
 			Long entitatId,
-			String filtreNomOrCodiSia, 
+			String filtreNomOrCodiSia,
 			String rolActual) {
 		return delegateService.findActiusAmbEntitatPerConsultaEstadistiques(entitatId, filtreNomOrCodiSia, rolActual);
 	}
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_DISSENY", "IPA_ORGAN_ADMIN"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_ORGAN_ADMIN})
 	public MetaExpedientDto marcarPendentRevisio(Long entitatId, Long id, Long organId) {
 		return delegateService.marcarPendentRevisio(entitatId, id, organId);
 	}
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_DISSENY", "IPA_ORGAN_ADMIN"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_ORGAN_ADMIN})
 	public MetaExpedientDto marcarProcesDisseny(Long entitatId, Long id, Long organId) {
 		return delegateService.marcarProcesDisseny(entitatId, id, organId);
 	}
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_DISSENY", "IPA_ORGAN_ADMIN", "IPA_REVISIO"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_ORGAN_ADMIN, BaseConfig.ROLE_REVISIO})
 	public boolean publicarComentariPerMetaExpedient(
 			Long entitatId,
 			Long metaExpedientId,
@@ -414,7 +415,7 @@ public class MetaExpedientServiceEjb extends AbstractServiceEjb<MetaExpedientSer
 	}
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_DISSENY", "IPA_ORGAN_ADMIN", "IPA_REVISIO"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_ORGAN_ADMIN, BaseConfig.ROLE_REVISIO})
 	public List<MetaExpedientComentariDto> findComentarisPerMetaExpedient(
 			Long entitatId,
 			Long metaExpedientId,
@@ -426,7 +427,7 @@ public class MetaExpedientServiceEjb extends AbstractServiceEjb<MetaExpedientSer
 	}
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_ADMIN_LECTURA", "IPA_DISSENY", "IPA_ORGAN_ADMIN", "IPA_REVISIO"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_ADMIN_LECTURA, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_ORGAN_ADMIN, BaseConfig.ROLE_REVISIO})
 	public String export(
 			Long entitatId,
 			Long id,
@@ -438,7 +439,7 @@ public class MetaExpedientServiceEjb extends AbstractServiceEjb<MetaExpedientSer
 	}
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_DISSENY", "IPA_ORGAN_ADMIN", "IPA_REVISIO"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_ORGAN_ADMIN, BaseConfig.ROLE_REVISIO})
 	public void createFromImport(
 			Long entitatId,
 			MetaExpedientExportDto metaExpedient,
@@ -450,9 +451,9 @@ public class MetaExpedientServiceEjb extends AbstractServiceEjb<MetaExpedientSer
 				rolActual,
 				organId);
 	}
-	
+
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_DISSENY", "IPA_ORGAN_ADMIN", "IPA_REVISIO"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_ORGAN_ADMIN, BaseConfig.ROLE_REVISIO})
 	public void updateFromImport(
 			Long entitatId,
 			MetaExpedientExportDto metaExpedient,
@@ -466,7 +467,7 @@ public class MetaExpedientServiceEjb extends AbstractServiceEjb<MetaExpedientSer
 	}
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_DISSENY", "IPA_ORGAN_ADMIN", "IPA_REVISIO"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_ORGAN_ADMIN, BaseConfig.ROLE_REVISIO})
 	public CrearReglaResponseDto reintentarCreacioReglaDistribucio(
 			Long entitatId,
 			Long metaExpedientId) {
@@ -476,19 +477,19 @@ public class MetaExpedientServiceEjb extends AbstractServiceEjb<MetaExpedientSer
 	}
 
     @Override
-    @RolesAllowed({"IPA_ADMIN", "IPA_DISSENY", "IPA_ORGAN_ADMIN"})
+    @RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_ORGAN_ADMIN})
     public boolean isUpdatingProcediments(EntitatDto entitatDto) {
         return delegateService.isUpdatingProcediments(entitatDto);
     }
 
     @Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_DISSENY", "IPA_ORGAN_ADMIN"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_ORGAN_ADMIN})
     public ProgresActualitzacioDto getProgresActualitzacio(String codi) {
         return delegateService.getProgresActualitzacio(codi);
     }
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_DISSENY", "IPA_ORGAN_ADMIN"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_ORGAN_ADMIN})
 	public void actualitzaProcediments(
 			EntitatDto entitat,
 			OrganGestorDto organActual,
@@ -499,19 +500,19 @@ public class MetaExpedientServiceEjb extends AbstractServiceEjb<MetaExpedientSer
 	}
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_DISSENY", "IPA_ORGAN_ADMIN"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_ORGAN_ADMIN})
 	public ReglaDistribucioDto consultarReglaDistribucio(
 			Long metaExpedientId) {
 		return delegateService.consultarReglaDistribucio(metaExpedientId);
 	}
 
 	@Override
-	@RolesAllowed({"IPA_ADMIN", "IPA_DISSENY", "IPA_ORGAN_ADMIN"})
+	@RolesAllowed({BaseConfig.ROLE_ADMIN, BaseConfig.ROLE_DISSENY, BaseConfig.ROLE_ORGAN_ADMIN})
 	public CrearReglaResponseDto canviarEstatReglaDistribucio(
-			Long metaExpedientId, 
+			Long metaExpedientId,
 			boolean activa) {
 		return delegateService.canviarEstatReglaDistribucio(
-				metaExpedientId, 
+				metaExpedientId,
 				activa);
 	}
 
@@ -519,7 +520,7 @@ public class MetaExpedientServiceEjb extends AbstractServiceEjb<MetaExpedientSer
 	@RolesAllowed("**")
 	public MetaExpedientDto findByIdAmbElements(
 			Long entitatId,
-			Long id, 
+			Long id,
 			Long adminOrganId) {
 		return delegateService.findByIdAmbElements(
 				entitatId,

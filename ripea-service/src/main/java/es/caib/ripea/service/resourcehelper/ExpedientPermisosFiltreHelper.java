@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import com.turkraft.springfilter.FilterBuilder;
 import com.turkraft.springfilter.parser.Filter;
 
+import es.caib.ripea.service.helper.RolHelper;
 import es.caib.ripea.service.intf.dto.PermisosPerExpedientsDto;
 import es.caib.ripea.service.intf.model.DocumentEnviamentResource;
 import es.caib.ripea.service.intf.model.ExpedientResource;
@@ -78,17 +79,17 @@ public class ExpedientPermisosFiltreHelper {
 
 	/** Els administradors d'entitat (i de lectura) veuen tots els expedients de l'entitat: no s'aplica cap via. */
 	public boolean isAplicaVies(String rolActual) {
-		return !rolActual.equals("IPA_ADMIN") && !rolActual.equals("IPA_ADMIN_LECTURA");
+		return RolHelper.isNotAdminNiAdminLectura(rolActual);
 	}
 
 	/** Restricció A (permís directe, issue #1633): exempts els administradors d'entitat i el superusuari. */
 	public boolean isAplicaRestriccioPermisDirecte(String rolActual) {
-		return !rolActual.equals("IPA_ADMIN") && !rolActual.equals("IPA_SUPER") && !rolActual.equals("IPA_ADMIN_LECTURA");
+		return RolHelper.isNotAdminNiAdminLecturaNiSuper(rolActual);
 	}
 
 	/** Restricció C (grups): exempts els administradors d'entitat i d'òrgan. */
 	public boolean isAplicaRestriccioGrups(String rolActual) {
-		return !rolActual.equals("IPA_ADMIN") && !rolActual.equals("IPA_ORGAN_ADMIN") && !rolActual.equals("IPA_ADMIN_LECTURA");
+		return RolHelper.isNotAdminNiAdminLecturaNiAdminOrgan(rolActual);
 	}
 
 	/** OR de les 5 vies. */

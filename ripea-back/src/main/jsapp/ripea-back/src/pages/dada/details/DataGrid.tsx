@@ -5,6 +5,7 @@ import {useTranslation} from "react-i18next";
 import * as builder from "../../../util/springFilterUtils.ts";
 import GridFormField from "../../../components/GridFormField.tsx";
 import StyledMuiGrid from "../../../components/StyledMuiGrid.tsx";
+import { useCloseDialogButtons } from "@src/util/buttonsOverride.tsx";
 
 const DadaForm = () => {
     const { t } = useTranslation()
@@ -61,7 +62,7 @@ const DataGrid = (props:any) => {
 
     return <StyledMuiGrid
         resourceName={"dadaResource"}
-        popupEditFormDialogResourceTitle={t('page.dada.title', {metaDada: entity?.nom})}
+        popupEditFormDialogResourceTitle={t('page.dada.title')}
         filter={
             builder.and(
                 builder.eq('metaDada.id', entity?.id),
@@ -95,6 +96,7 @@ const DataGrid = (props:any) => {
             }
         ] as any[]}
         toolbarHideRefresh
+        toolbarCompact
         toolbarHideCreate={(!contingut?.potModificar || numDades > 0 && !(entity?.multiplicitat == 'M_0_N' || entity?.multiplicitat == 'M_1_N')) ?true :undefined}
         toolbarCreateTitle={t('page.dada.action.new.label')}
         popupEditFormI18nKeys={{
@@ -109,7 +111,7 @@ const useDataGrid = (contingut:any, refresh?:() => void) => {
     const [open, setOpen] = useState(false);
     const [entity, setEntity] = useState<any>();
 
-    const handleOpen = (id:any, row:any) => {
+    const handleOpen = (_id:any, row:any) => {
         setEntity(row);
         setOpen(true);
     }
@@ -121,19 +123,14 @@ const useDataGrid = (contingut:any, refresh?:() => void) => {
         }
     };
 
+    const closeButtons = useCloseDialogButtons('close');
     const content =
         <MuiDialog
             open={open}
             title={t('page.metaDada.detail.value', {metaDada: entity?.nom})}
             closeCallback={handleClose}
             componentProps={{ fullWidth: true, maxWidth: 'sm' }}
-            buttons={[
-                {
-                    value: 'close',
-                    text: t('common.close'),
-                    componentProps: { variant: 'outlined' }
-                },
-            ]}
+            buttons={closeButtons}
             buttonCallback={(value :any) :void=>{
                 if (value=='close') {
                     handleClose();

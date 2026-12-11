@@ -40,8 +40,9 @@ public class MetaDadaResourceEntity extends BaseAuditableEntity<MetaDadaResource
     private int ordre;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "meta_node_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "metanode_metadada_fk")
+    @JoinColumn(
+            name = "meta_node_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "metanode_metadada_fk"))
     private MetaNodeResourceEntity metaNode;
 
     @Column(name = "no_aplica")

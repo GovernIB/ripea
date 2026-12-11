@@ -1,5 +1,5 @@
 import {useMemo, useState} from "react";
-import {Icon, Grid, Box} from "@mui/material";
+import {Icon, Grid} from "@mui/material";
 import {GridPage, useFormContext, useMuiDataGridApiRef,} from 'reactlib';
 import {useTranslation} from "react-i18next";
 import {useNavigate} from "react-router-dom";
@@ -11,7 +11,8 @@ import {FollowersDialog} from "../FollowersDialog.tsx";
 import ExpedientFilter from "./ExpedientFilter.tsx";
 import StyledMuiGrid from "../../components/StyledMuiGrid.tsx";
 import useMassiveActions from "./details/ExpedientMassiveActions.tsx";
-import {CardPage} from "../../components/CardData.tsx";
+import {ScreenFrame} from "../../components/ScreenFrame.tsx";
+import {icons} from "../../util/icons.ts";
 import Load from "../../components/Load.tsx";
 import {useUserSession} from "../../components/Session.tsx";
 import {GridSortDirection} from "@mui/x-data-grid-pro";
@@ -19,45 +20,62 @@ import useAlerta from "./details/Alerta.tsx";
 import useErrorValidacio, { getResumErrorsText } from "./details/ErrorValidacio.tsx";
 import * as builder from '../../util/springFilterUtils';
 import {StyledLabel} from "../../components/StyledLabel.tsx";
+import {InteressatsCell, UsuariCell} from "../../components/PersonaCell.tsx";
 
 export const ExpedientGridForm = () => {
-    const {data} = useFormContext();
-    const filterMetaExpedientCrear = builder.and(
-        builder.eq('actiu', true),
+    const { data } = useFormContext();
+    const filterMetaExpedientCrear = builder.and(builder.eq('actiu', true));
+
+    return (
+        <Grid container direction={'row'} columnSpacing={1} rowSpacing={1}>
+            <GridFormField
+                name="metaExpedient"
+                hidden={!!data?.id}
+                filter={filterMetaExpedientCrear}
+                namedQueries={[data?.id ? 'EXPEDIENT_UPDATE' : 'EXPEDIENT_CREATE']}
+            />
+            <GridFormField name="nom" />
+            <GridFormField
+                name="organGestor"
+                namedQueries={[`EXPEDIENT_FORM#${data?.metaExpedient?.id || 0}`]}
+                disabled={!data?.metaExpedient || data?.disableOrganGestor}
+                readOnly={!data?.metaExpedient || data?.disableOrganGestor}
+            />
+            <GridFormField size={6} name="sequencia" disabled />
+            <GridFormField size={6} name="any" thousandSeparator={false} />
+            <GridFormField
+                name="grup"
+                namedQueries={[`BY_PROCEDIMENT#${data?.metaExpedient?.id ?? 0}`]}
+                hidden={!data?.grup && !data?.gestioAmbGrupsActiva}
+                required
+            />
+            <GridFormField name="prioritat" required />
+            <GridFormField name="prioritatMotiu" type={'textarea'} hidden={data?.prioritat == 'B_NORMAL'} required />
+            <GridFormField name="asignarSeguidor" type={'checkbox'} hidden={!!data?.id} />
+        </Grid>
     );
-    return <Grid container direction={"row"} columnSpacing={1} rowSpacing={1}>
-        <GridFormField name="metaExpedient"
-                       hidden={!!data?.id}
-                       filter={filterMetaExpedientCrear}
-                       namedQueries={[ data?.id ? 'EXPEDIENT_UPDATE' : 'EXPEDIENT_CREATE' ]}/>
-        <GridFormField name="nom"/>
-        <GridFormField name="organGestor"
-                       namedQueries={[`EXPEDIENT_FORM#${data?.metaExpedient?.id || 0}`]}
-                       disabled={!data?.metaExpedient || data?.disableOrganGestor}
-                       readOnly={!data?.metaExpedient || data?.disableOrganGestor}/>
-        <GridFormField size={6} name="sequencia" disabled/>
-        <GridFormField size={6} name="any" thousandSeparator={false}/>
-        <GridFormField name="grup"
-                       namedQueries={[`BY_PROCEDIMENT#${data?.metaExpedient?.id ?? 0}`]}
-                       hidden={!data?.grup && !data?.gestioAmbGrupsActiva} required/>
-        <GridFormField name="prioritat" required/>
-        <GridFormField name="prioritatMotiu" type={"textarea"} hidden={data?.prioritat == 'B_NORMAL'} required/>
-        <GridFormField name="asignarSeguidor" type={"checkbox"} hidden={!!data?.id}/>
-    </Grid>
-}
+};
 
 export const StyledEstat = (props: any) => {
-    const {entity: expedient, children} = props;
-    const icon = expedient?.estat == 'TANCAT' ? 'folder' : 'folder_open'
+    const { entity: expedient, children } = props;
+    const icon = expedient?.estat == 'TANCAT' ? 'folder' : 'folder_open';
 
     if (expedient?.estatAdditionalInfo) {
-        return <StyledLabel icon={icon} backgroundColor={expedient?.estatAdditionalInfo?.color}>{expedient?.estatAdditionalInfo?.nom}</StyledLabel>
+        return (
+            <StyledLabel icon={icon} backgroundColor={expedient?.estatAdditionalInfo?.color}>
+                {expedient?.estatAdditionalInfo?.nom}
+            </StyledLabel>
+        );
     } else if (expedient?.estat == 'TANCAT') {
-        return <StyledLabel icon={icon} backgroundColor={'#9e9e9e'}>{children}</StyledLabel>
+        return (
+            <StyledLabel icon={icon} backgroundColor={'#9e9e9e'}>
+                {children}
+            </StyledLabel>
+        );
     } else {
-        return <StyledLabel dashed>{children}</StyledLabel>
+        return <StyledLabel dashed>{children}</StyledLabel>;
     }
-}
+};
 
 export const COLOR_PRIORITAT: Record<string, string | undefined> = {
     'D_MOLT_ALTA': '#d99b9d',
@@ -117,7 +135,7 @@ export const Avisos = (props: any) => {
                   onClick={(event:any) => {
                       event.stopPropagation()
                       handelAlert?.(entity?.id, entity)
-                  }}>error</Icon>}
+                  }}>{icons.alertes}</Icon>}
         {entity?.arxiuUuid == null &&
             <Icon color={"error"} title={t('page.contingut.alert.guardarPendent')}>warning</Icon>}
     </>
@@ -214,39 +232,13 @@ const ExpedientGrid = () => {
             field: 'agafatPer',
             flex: 0.75,
             hidden: !user?.conf?.expedientListAgafatPer,
-            valueFormatter: (value: any) => value?.description,
+            renderCell: (params: any) => <UsuariCell value={params?.row?.agafatPer}/>,
         },
         {
             field: 'interessats',
             sortable: false,
             flex: 1,
-            valueFormatter: (value: any) => {
-                let resum = '';
-                for (const interessat of value) {
-                    switch (interessat.tipus) {
-                        case 'InteressatPersonaFisicaEntity':
-                            resum += interessat?.nom == null ? "" : interessat?.nom + " ";
-                            resum += interessat?.llinatge1 == null ? "" : interessat?.llinatge1 + " ";
-                            resum += interessat?.llinatge2 == null ? "" : interessat?.llinatge2 + " ";
-                            resum += "(" + interessat?.documentNum + ")" + "\n";
-                            break;
-                        case 'InteressatPersonaJuridicaEntity':
-                            resum += interessat?.raoSocial + " ";
-                            resum += "(" + interessat?.documentNum + ")" + "\n";
-                            break;
-                        case 'InteressatAdministracioEntity':
-                            resum += interessat?.nomComplet + " ";
-                            resum += "(" + interessat?.documentNum + ")" + "\n";
-                            break;
-                    }
-                }
-                return resum;
-            },
-            renderCell: (params: any)=> (
-                <Box sx={{ whiteSpace: 'pre-line' }} title={params?.formattedValue}>
-                    {params?.formattedValue}
-                </Box>
-            ),
+            renderCell: (params: any) => <InteressatsCell interessats={params?.row?.interessats}/>,
             hidden: !user?.conf?.expedientListInteressats,
         },
         {
@@ -277,8 +269,8 @@ const ExpedientGrid = () => {
         .filter((col:any)=>!col?.hidden), [user]);
 
     return (
-        <GridPage autoHeight>
-            <CardPage title={t('page.expedient.filter.title')}>
+        <GridPage>
+            <ScreenFrame icon={icons.expedient} title={t('page.expedient.filter.title')}>
                 <ExpedientFilter
                     onSpringFilterChange={(value: any) => {
                         setSpringFilter(value);
@@ -332,7 +324,7 @@ const ExpedientGrid = () => {
                 {massiveComponents}
                 {dialogAlert}
                 {dialogErrorValidacio}
-            </CardPage>
+            </ScreenFrame>
         </GridPage>
     );
 }

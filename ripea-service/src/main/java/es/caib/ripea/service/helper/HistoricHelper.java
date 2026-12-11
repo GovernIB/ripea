@@ -16,6 +16,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.persistence.aggregation.ContingutLogCountAggregation;
 import es.caib.ripea.persistence.entity.HistoricEntity;
 import es.caib.ripea.persistence.entity.HistoricExpedientEntity;
@@ -48,30 +49,30 @@ public class HistoricHelper {
 	@Autowired private ExpedientTascaRepository expedientTascaRepository;
 	@Autowired private UsuariRepository usuariRepository;
 	@Autowired private MetaExpedientHelper metaExpedientHelper;
-	
+
 	@Transactional
 	public void generateOldMontlyHistorics (int nMonths) {
 		LocalDate date = (new LocalDate()).minusDays(1);
 		for (int i = 1; i <= nMonths; i++) {
 			Date currentDateIni = date.withDayOfMonth(1).toDateTimeAtStartOfDay().minusMonths(i).toDate();
-			
+
 			computeData(currentDateIni, HistoricTipusEnumDto.MENSUAL);
 		}
 	}
-	
+
 	@Transactional
 	public void generateOldDailyHistorics (int nDays) {
 		for (int i = 0; i <= nDays; i++) {
 			LocalDate date = (new LocalDate()).minusDays(i);
 			Date currentDateIni = date.toDateTimeAtStartOfDay().toDate();
-			
+
 			computeData(currentDateIni, HistoricTipusEnumDto.DIARI);
 		}
 	}
-	
 
-    
-    
+
+
+
     public Date getStartDate(Date date, HistoricTipusEnumDto tipus) {
     	Date dateCalculat = null;
 		if (tipus == HistoricTipusEnumDto.DIARI) {
@@ -81,7 +82,7 @@ public class HistoricHelper {
 		}
 		return dateCalculat;
     }
-    
+
     public Date getEndDate(Date date, HistoricTipusEnumDto tipus) {
     	Date dateCalculat = null;
 		if (tipus == HistoricTipusEnumDto.DIARI) {
@@ -91,7 +92,7 @@ public class HistoricHelper {
 		}
 		return dateCalculat;
     }
-    
+
 	public boolean checkIfHistoricsExist(Date date, HistoricTipusEnumDto tipus) {
 
 		List<HistoricExpedientEntity> historic = historicExpedientRepository.findByDateAndTipus(
@@ -102,11 +103,11 @@ public class HistoricHelper {
 
 	@Transactional
 	public void computeData(Date date, HistoricTipusEnumDto tipus) {
-		
+
 		Collection<HistoricExpedientEntity> historicsExpedients = calcularHistoricExpedient(
 				date,
 				tipus);
-		
+
 		// list of metaexpedients with logs counted on given day/month
 		historicExpedientRepository.saveAll(historicsExpedients);
 
@@ -125,19 +126,19 @@ public class HistoricHelper {
 	 * Calcula l'històric de tots els metaexpedients de la base de dades de dins el rang de dades especificat
 	 * per paràmetre.
 	 * @param tipusLog Indica si estem agrupant els històrics per mes o per dia.
-	 * 
-	 * @return Llistat d'històrics dels metaexpedients de la base de dades 
+	 *
+	 * @return Llistat d'històrics dels metaexpedients de la base de dades
 	 */
 	public Collection<HistoricExpedientEntity> calcularHistoricExpedient(
 			Date date,
 			HistoricTipusEnumDto tipusLog) {
-		
+
 		Date startDate = getStartDate(date, tipusLog);
 		Date endDate = getEndDate(date, tipusLog);
-		
+
 		MapHistoricMetaExpedients mapExpedients = new MapHistoricMetaExpedients(startDate, tipusLog);
 
-		// all logs created for all expedients between dates, count of logs grouped by metaxpedient and log tipus 
+		// all logs created for all expedients between dates, count of logs grouped by metaxpedient and log tipus
 		List<ContingutLogCountAggregation<MetaExpedientEntity>> logsCount = contingutLogRepository.findLogsExpedientBetweenCreatedDateGroupByMetaExpedient(
 				DateUtil.getLocalDateTimeFromDate(startDate, true, false),
 				DateUtil.getLocalDateTimeFromDate(endDate, false, true));
@@ -156,9 +157,9 @@ public class HistoricHelper {
 //		+---------------+------------+-------+
 //		| 2             | TANCAMENT  | 40    |
 //		+---------------+------------+-------+
-		
 
-		
+
+
 		// tranform data to get have them grouped by metaexpedient
 		registreHistoricExpedients(logsCount, mapExpedients);
 //		+---------------+------------+--------------+-------------+		+----------+--------------+-------------+-------------------+
@@ -168,7 +169,7 @@ public class HistoricHelper {
 //		+---------------+------------+--------------+-------------+		+----------+--------------+-------------+-------------------+
 //		| 2             | 30         | 35           | 40          |		| LIM      | A04027064    | 2022/11/01  | DIARI/MENSUAL     |
 //		+---------------+------------+--------------+-------------+		+----------+--------------+-------------+-------------------+
-		
+
 
 		// count all logs created until date specified
 		List<ContingutLogCountAggregation<MetaExpedientEntity>> logsCountAccum = contingutLogRepository.findLogsExpedientBeforeCreatedDateGroupByMetaExpedient(
@@ -181,7 +182,7 @@ public class HistoricHelper {
 //		+---------------+------------+--------------+-------------+------------------+--------------------+-------------------+		+----------+--------------+-------------+-------------------+
 //		| 2             | 30         | 35           | 40          | 200              | 220                | 230               |		| LIM      | A04027064    | 2022/11/01  | DIARI/MENSUAL     |
 //		+---------------+------------+--------------+-------------+------------------+--------------------+-------------------+		+----------+--------------+-------------+-------------------+
-		
+
 
 		for (HistoricExpedientEntity historic : mapExpedients.getValues()) {
 			historic.setNumExpedientsOberts(historic.getNumExpedientsOberts() + historic.getNumExpedientsCreats());
@@ -199,11 +200,11 @@ public class HistoricHelper {
 //		+---------------+------------+--------------+-------------+------------------+--------------------+-------------------+		+----------+--------------+-------------+-------------------+
 
 
-		
+
 		List<ContingutLogCountAggregation<MetaExpedientEntity>> countAggregation1 = contingutLogRepository.findLogsDocumentBetweenCreatedDateGroupByMetaExpedient(
 				DateUtil.getLocalDateTimeFromDate(startDate, true, false),
 				DateUtil.getLocalDateTimeFromDate(endDate, false, true));
-		
+
 		for (ContingutLogCountAggregation<MetaExpedientEntity> count : countAggregation1) {
 			HistoricExpedientEntity historic = mapExpedients.getHistoric(
 					count.getMetaExpedient().getId(),
@@ -217,7 +218,7 @@ public class HistoricHelper {
 				break;
 			}
 		}
-		
+
 		List<ContingutLogCountAggregation<MetaExpedientEntity>> countAggregation2 = contingutLogRepository.findLogsNotificacioBetweenCreatedDateGroupByMetaExpedient(
 				DateUtil.getLocalDateTimeFromDate(startDate, true, false),
 				DateUtil.getLocalDateTimeFromDate(endDate, false, true));
@@ -236,8 +237,8 @@ public class HistoricHelper {
 				break;
 			}
 		}
-		
-		
+
+
 //		+---------------+------------+--------------+-------------+------------------+--------------------+-------------------+------------------+---------------------+		+----------+--------------+-------------+-------------------+
 //		| METAEXPEDIENT | NUM_CREATS | NUM_OBERTS   | NUM_TANCATS | NUM_CREATS_TOTAL | NUM_OBERTS_TOTAL   | NUM_TANCATS_TOTAL | NUM_DOCS_FIRMATS | NUM_DOCS_NOTIFICATS |		| ENTITAT  | ORGANGESTOR  | DATE        | TIPUS_LOG 		|
 //		+---------------+------------+--------------+-------------+------------------+--------------------+-------------------+------------------+---------------------+		+----------+--------------+-------------+-------------------+
@@ -256,7 +257,7 @@ public class HistoricHelper {
 
 		Date startDate = getStartDate(date, tipusLog);
 		Date endDate = getEndDate(date, tipusLog);
-		
+
 		List<ContingutLogCountAggregation<String>> logsCount = contingutLogRepository.findLogsExpedientBetweenCreatedDateGroupByCreatedByAndTipus(
 				DateUtil.getLocalDateTimeFromDate(startDate, true, false),
 				DateUtil.getLocalDateTimeFromDate(endDate, false, true));
@@ -286,8 +287,8 @@ public class HistoricHelper {
 	public Collection<HistoricInteressatEntity> calcularHistoricInteressat(
 			Date date,
 			HistoricTipusEnumDto tipusLog) {
-		
-		
+
+
 		Date startDate = getStartDate(date, tipusLog);
 		Date endDate = getEndDate(date, tipusLog);
 
@@ -309,42 +310,42 @@ public class HistoricHelper {
 
 		return mapHistorics.getValues();
 	}
-	
+
 	public List<Long> comprovarAccesEstadistiques(
 			Long entitatId,
 			String rolActual) {
 		List<Long> metaExpedientsEstadistica = null;
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-		boolean isUsuariActualApiGranted = rolActual == null && auth != null && auth.getAuthorities().contains(new SimpleGrantedAuthority("IPA_API_HIST"));
-		boolean isUsuariActualApiNotGranted = rolActual == null && auth != null && !auth.getAuthorities().contains(new SimpleGrantedAuthority("IPA_API_HIST"));
-		
+		boolean isUsuariActualApiGranted = rolActual == null && auth != null && auth.getAuthorities().contains(new SimpleGrantedAuthority(BaseConfig.ROLE_API_HIST));
+		boolean isUsuariActualApiNotGranted = rolActual == null && auth != null && !auth.getAuthorities().contains(new SimpleGrantedAuthority(BaseConfig.ROLE_API_HIST));
+
 //		Intent consulta estadístiques API sense permís 'IPA_API_HIST'
 		if (isUsuariActualApiNotGranted)
 			throw new PermissionDeniedStatisticsException("L'usuari " + auth.getName() + " no disposa dels permisos necessaris per consultar les estadístiques");
-		
+
 //		Consulta estadístiques amb permís 'IPA_API_HIST' (no comprovar permisos sobre meta-expedients)
 		if (isUsuariActualApiGranted)
 			return metaExpedientsEstadistica;
-		
+
 //		Consulta estadístiques amb permís 'tothom' (comprovar permisos sobre meta-expedients)
-		if ("tothom".equals(rolActual)) {
+		if (RolHelper.isUsuari(rolActual)) {
 			metaExpedientsEstadistica = getMetaExpedientsPermisStatistics(entitatId);
 			if (metaExpedientsEstadistica.isEmpty())
 				throw new PermissionDeniedStatisticsException("L'usuari " + auth.getName() + " no disposa de cap permís estadística sobre cap tipus d'expedient");
 		}
 		return metaExpedientsEstadistica;
 	}
-	
+
 	private List<Long> getMetaExpedientsPermisStatistics(Long entitatId) {
 		List<Long> metaExpedientsPermisStatisticsIds = new ArrayList<Long>();
 		List<MetaExpedientEntity> metaExpedientsPermisStatistics = metaExpedientHelper.findAmbPermis(
 				entitatId,
 				ExtendedPermission.STATISTICS,
 				true,
-				null, 
+				null,
 				false,
 				false,
-				null, 
+				null,
 				false);
 		for (MetaExpedientEntity metaExpedientEntity : metaExpedientsPermisStatistics) {
 			metaExpedientsPermisStatisticsIds.add(metaExpedientEntity.getId());
@@ -419,7 +420,7 @@ public class HistoricHelper {
 	/**
 	 * Classe que gestiona tots els registres d'històrics de metaexpedients d'una
 	 * fecha concreta
-	 * 
+	 *
 	 * @author bgalmes
 	 */
 	private class MapHistoricMetaExpedients implements IMapHistoric<MetaExpedientEntity, HistoricExpedientEntity> {
@@ -480,7 +481,7 @@ public class HistoricHelper {
 	/**
 	 * Classe que gestiona tots els registres d'històrics d'usuaris d'una fecha
 	 * concreta
-	 * 
+	 *
 	 * @author bgalmes
 	 */
 	private class MapHistoricUsuaris implements IMapHistoric<String, HistoricUsuariEntity> {
@@ -561,7 +562,7 @@ public class HistoricHelper {
 	/**
 	 * Classe que gestiona tots els registres d'històrics d'interessats d'una fecha
 	 * concreta
-	 * 
+	 *
 	 * @author bgalmes
 	 */
 	private class MapHistoricInteressat implements IMapHistoric<String, HistoricInteressatEntity> {

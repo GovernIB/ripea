@@ -1,5 +1,6 @@
 package es.caib.ripea.back.controller;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.back.command.PermisCommand;
 import es.caib.ripea.back.helper.DatatablesHelper;
 import es.caib.ripea.back.helper.DatatablesHelper.DatatablesResponse;
@@ -23,7 +24,7 @@ import java.util.List;
 
 /**
  * Controlador per al manteniment de permisos de meta-expedients.
- * 
+ *
  * @author Limit Tecnologies <limit@limit.es>
  */
 @Controller
@@ -31,7 +32,7 @@ import java.util.List;
 public class MetaExpedientPermisController extends BaseAdminController {
 
 	private static final String REQUEST_PARAMETER_STATISTICS_EXPEDIENTS = "ExpedientHelper.teAccesEstadistiques";
-	
+
 	@Autowired private MetaExpedientService metaExpedientService;
 	@Autowired private AplicacioService aplicacioService;
 	@Autowired private ExpedientPeticioService expedientPeticioService;
@@ -44,20 +45,20 @@ public class MetaExpedientPermisController extends BaseAdminController {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		String rolActual = RolHelper.getRolActual(request);
 		MetaExpedientDto metaExpedient = null;
-		if (!rolActual.equals("IPA_REVISIO")) {
+		if (!BaseConfig.ROLE_REVISIO.equals(rolActual)) {
 			metaExpedient = comprovarAccesMetaExpedient(request, metaExpedientId);
 		}
-		model.addAttribute("esRevisor", rolActual.equals("IPA_REVISIO"));
+		model.addAttribute("esRevisor", BaseConfig.ROLE_REVISIO.equals(rolActual));
 		model.addAttribute("metaExpedient", metaExpedientService.findById(entitatActual.getId(), metaExpedientId));
-		
+
         if (RolHelper.isRolActualDissenyadorOrgan(request))
             throw new SecurityException("No te permisos per accedir com a dissenyador d'organ.");
 		if (RolHelper.isRolActualAdministradorOrgan(request) && !Boolean.parseBoolean(aplicacioService.propertyFindByNom(PropertyConfig.ADMIN_ORGAN_GESTIO_PERMISOS))) {
 			throw new SecurityException("Per poder gestionar permisos la propietat "+PropertyConfig.ADMIN_ORGAN_GESTIO_PERMISOS+" ha de ser activada pel superusuari ", null);
 		}
-		
+
 		if (metaExpedient != null // es tracta d'una modificació
-				&& RolHelper.isRolActualAdministradorOrgan(request) && metaExpedientService.isRevisioActiva() 
+				&& RolHelper.isRolActualAdministradorOrgan(request) && metaExpedientService.isRevisioActiva()
 				&& metaExpedient.getRevisioEstat() == MetaExpedientRevisioEstatEnumDto.REVISAT) {
 			MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.adminOrgan.bloquejada.alerta"));
 			model.addAttribute("bloquejarCamps", true);
@@ -73,7 +74,7 @@ public class MetaExpedientPermisController extends BaseAdminController {
 			Model model) {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		String rolActual = RolHelper.getRolActual(request);
-		if (!rolActual.equals("IPA_REVISIO")) {
+		if (!BaseConfig.ROLE_REVISIO.equals(rolActual)) {
 			comprovarAccesMetaExpedient(request, metaExpedientId);
 		}
 		return DatatablesHelper.getDatatableResponse(
@@ -135,15 +136,15 @@ public class MetaExpedientPermisController extends BaseAdminController {
 			@Valid PermisCommand command,
 			BindingResult bindingResult,
 			Model model) {
-		
+
 		try {
-		
+
 			EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 			String rolActual = RolHelper.getRolActual(request);
 			boolean metaExpedientPendentRevisio = metaExpedientService.isMetaExpedientPendentRevisio(entitatActual.getId(), metaExpedientId);
-			
+
 			OrganGestorDto organActual = EntitatHelper.getOrganGestorActual(request);
-			
+
 			comprovarAccesMetaExpedient(request, metaExpedientId);
 			if (bindingResult.hasErrors()) {
 				model.addAttribute("metaExpedient", metaExpedientService.findById(entitatActual.getId(), metaExpedientId));
@@ -153,13 +154,13 @@ public class MetaExpedientPermisController extends BaseAdminController {
 			metaExpedientService.permisUpdate(
 					entitatActual.getId(),
 					metaExpedientId,
-					PermisCommand.asDto(command), 
+					PermisCommand.asDto(command),
 					rolActual, organActual != null ? organActual.getId() : null);
 			request.setAttribute(REQUEST_PARAMETER_STATISTICS_EXPEDIENTS, null);
-			if (rolActual.equals("IPA_ORGAN_ADMIN") && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
+			if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual) && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
 				MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.alerta"));
 			}
-			
+
 			expedientPeticioService.evictCountAnotacionsPendents(entitatActual.getId());
 			return getModalControllerReturnValueSuccess(
 					request,
@@ -182,7 +183,7 @@ public class MetaExpedientPermisController extends BaseAdminController {
 			@PathVariable Long permisId,
 			@RequestParam(required = false) Long organGestorId,
 			Model model) {
-		
+
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		String rolActual = RolHelper.getRolActual(request);
 		boolean metaExpedientPendentRevisio = metaExpedientService.isMetaExpedientPendentRevisio(entitatActual.getId(), metaExpedientId);
@@ -193,13 +194,13 @@ public class MetaExpedientPermisController extends BaseAdminController {
 				entitatActual.getId(),
 				metaExpedientId,
 				permisId,
-				organGestorId, 
+				organGestorId,
 				rolActual, organActual != null ? organActual.getId() : null);
-		
-		if (rolActual.equals("IPA_ORGAN_ADMIN") && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
+
+		if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual) && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
 			MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.alerta"));
 		}
-		
+
 		return getAjaxControllerReturnValueSuccess(
 				request,
 				"redirect:../../../../metaExpedient/" + metaExpedientId + "/permis",

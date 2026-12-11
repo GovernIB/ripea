@@ -40,7 +40,7 @@ public class URLInstruccioValidator implements ConstraintValidator<URLInstruccio
 				context
 					.buildConstraintViolationWithTemplate(
 							MessageHelper.getInstance().getMessage("url.instruccio.url.valid", null, new RequestContext(request).getLocale()))
-					.addNode("url")
+					.addPropertyNode("url")
 					.addConstraintViolation();
 				valid = false;
 			}

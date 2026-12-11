@@ -2,7 +2,6 @@ package es.caib.ripea.service.service;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -110,7 +109,7 @@ public class OrganGestorServiceImpl implements OrganGestorService {
 		
 		OrganGestorEntity organPareEntity = null;
 		if (organGestorDto.getPareId() != null) {
-			organPareEntity = organGestorRepository.getOne(organGestorDto.getPareId());
+			organPareEntity = organGestorRepository.getReferenceById(organGestorDto.getPareId());
 		}
 		
 		OrganGestorEntity entity = OrganGestorEntity.getBuilder(

@@ -113,22 +113,22 @@ public class UsuariResourceController extends BaseMutableResourceController<Usua
         }
 
         EntitatDto entitatActual = EntitatHelper.getEntitatActual(request, entitatService);
-        //El rol super no treballa amb entitats ni amb organs seleccionables 
+        //El rol super no treballa amb entitats ni amb organs seleccionables
         if (entitatActual!=null) {
         	entitatActual.setOrgansGestors(EntitatHelper.findOrganismesEntitatAmbPermisCacheByRol(request, organGestorService, entitatActual));
         	entitatService.setConfigEntitat(entitatActual);
         }
-        
+
         String rolActual = RolHelper.getRolActual(request);
         aplicacioService.actualitzarRolThreadLocal(rolActual);
-        
+
         OrganGestorDto organActual = EntitatHelper.getOrganGestorActual(request);
-        
+
         List<String> roles = RolHelper.getRolsUsuariActual(request);
         List<String> rolesAuth = SecurityContextHolder.getContext().getAuthentication().getAuthorities()
                 .stream()
                 .map(GrantedAuthority::getAuthority)
-                .filter(role -> role.startsWith("IPA_") || role.equals("tothom"))
+                .filter(role -> role.startsWith("IPA_") || BaseConfig.ROLE_USER.equals(role))
                 .collect(Collectors.toList());
 
         UserPermissionInfo userPermissionInfo = ((UsuariResourceService) readonlyResourceService).getCurrentUserPermissionInfo();
@@ -138,7 +138,7 @@ public class UsuariResourceController extends BaseMutableResourceController<Usua
         userPermissionInfo.setRols(roles);
         userPermissionInfo.setAuth(rolesAuth);
         userPermissionInfo.setSessionScope(getUsuariActualAdditionalInfo(request, userPermissionInfo, organActual));
-        
+
         return ResponseEntity.ok(userPermissionInfo);
     }
 
@@ -183,7 +183,7 @@ public class UsuariResourceController extends BaseMutableResourceController<Usua
     		HttpServletRequest request,
     		UserPermissionInfo userPermissionInfo,
     		OrganGestorDto organActual) {
-    	
+
         Map<String, Object> response = new HashMap<>();
 
         response.put("organsNoSincronitzats", MetaExpedientHelper.getOrgansNoSincronitzats(request));
@@ -235,7 +235,7 @@ public class UsuariResourceController extends BaseMutableResourceController<Usua
 
         response.put("isConvertirDefinitiuActiu", Boolean.parseBoolean(props.getProperty(PropertyConfig.CONVERSIO_DEFINITIU)));
         response.put("isUrlValidacioDefinida", props.getProperty(PropertyConfig.VALIDACIO_URL_IMPRIMIBLES)!=null);
-        response.put("isTipusDocumentsEnabled", Boolean.parseBoolean(props.getProperty(PropertyConfig.TIPUS_DOCUMENT_ACTIUS)));       
+        response.put("isTipusDocumentsEnabled", Boolean.parseBoolean(props.getProperty(PropertyConfig.TIPUS_DOCUMENT_ACTIUS)));
         response.put("isConcatenarPdfsActiu", Boolean.parseBoolean(props.getProperty(PropertyConfig.CONCATENAR_MULTIPLES_PDFS)));
         response.put("isNotificacioMultipleTipusDocActiu", Boolean.parseBoolean(props.getProperty(PropertyConfig.NOTIFICAR_MULTIPLE_TIPUS_DOC)));
         response.put("isUrlInstruccioEnabled", Boolean.parseBoolean(props.getProperty(PropertyConfig.GENERAR_URL_INSTRUCCIO)));
@@ -271,19 +271,19 @@ public class UsuariResourceController extends BaseMutableResourceController<Usua
         String maxResultsSelects = props.getProperty(PropertyConfig.MAX_RESULTS_SELECT);
         response.put("maxResultSelects", maxResultsSelects!=null?Integer.parseInt(maxResultsSelects):30);
 
-        if ("IPA_ADMIN".equals(userPermissionInfo.getRolActual()) && userPermissionInfo.getEntitatActualId()!=null) {
+        if (BaseConfig.ROLE_ADMIN.equals(userPermissionInfo.getRolActual()) && userPermissionInfo.getEntitatActualId()!=null) {
         	try {
         		response.put("numProcsPendentsRevisio", metaExpedientService.countMetaExpedientsPendentRevisar(userPermissionInfo.getEntitatActualId()));
         	} catch (Exception ex) {}
         }
-        		
+
         List<GrupDto> grupsPermesos = grupService.findGrupsPermesosProcedimentsGestioActiva(
 	        		userPermissionInfo.getEntitatActualId(),
 	        		userPermissionInfo.getRolActual(),
 	        		organActual!=null ? organActual.getId() : null);
-        
+
         response.put("isFiltreGrupsVisible", (grupsPermesos!=null && !grupsPermesos.isEmpty()));
-        
+
         return response;
     }
 

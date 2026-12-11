@@ -6,6 +6,7 @@ import {useTranslation} from "react-i18next";
 import FormActionDialog from "../../../components/FormActionDialog.tsx";
 import GridFormField, {FileFormField} from "../../../components/GridFormField.tsx";
 import Load from "../../../components/Load.tsx";
+import {InteressatCell, RepresentantCell} from '@src/components/PersonaCell.tsx';
 
 const ImportForm = () => {
     const {t} = useTranslation();
@@ -35,13 +36,14 @@ const ImportForm = () => {
             field: 'nomComplet',// organNom
             headerName: '',
             flex: 0.75,
-            valueFormatter: (value: any, row:any) => row?.organNom ?? value
+            valueFormatter: (value: any, row:any) => row?.organNom ?? value,
+            renderCell: (params:any) => <InteressatCell interessat={{...params?.row, nomComplet: params?.formattedValue}} senseDocument/>,
         },
         {
             field: 'representant',
             headerName: t('page.interessat.grid.representant'),
             flex: 0.75,
-            valueFormatter: (value: any) => value?.description,
+            renderCell: (params:any) => <RepresentantCell reference={params?.row?.representant}/>,
         },
     ], [t]);
 

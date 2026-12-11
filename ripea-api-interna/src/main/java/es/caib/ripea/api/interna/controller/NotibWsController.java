@@ -1,5 +1,6 @@
 package es.caib.ripea.api.interna.controller;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.Collections;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +25,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
  * Controlador per a les peticions al servei REST de Notib
- * 
+ *
  * @author Limit Tecnologies <limit@limit.es>
  */
 @Controller
@@ -48,11 +49,11 @@ public class NotibWsController {
 			description = "Actualitza les dades de la notificació a la BBDD de RIPEA.")
 	public void notificaCanvi(@RequestBody NotificacioCanviClient notificacioCanvi) {
 		Timer.Sample sample = Timer.start(aplicacioService.getMeterRegistry());
-		
+
 		try {
-		
+
 			// Crear un usuario autenticado simulado. En portafib no se puede configurar una autenticación BASIC
-	        User user = new User("$notib_ripea", "notib_ripea", Collections.singletonList(new SimpleGrantedAuthority("tothom")));
+	        User user = new User("$notib_ripea", "notib_ripea", Collections.singletonList(new SimpleGrantedAuthority(BaseConfig.ROLE_USER)));
 	        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
 	        SecurityContextHolder.getContext().setAuthentication(authentication);
 			//Guardam el usuari a la taula de BBDD, ja que sino algunes dades d'auditoria donen error
@@ -62,6 +63,6 @@ public class NotibWsController {
 		} catch (Exception e) {
 			aplicacioService.stopTimer(sample, "METRICS@Subsystem_Callback_Notib.notificaCanvi", "resultado", "error");
 			throw e;
-		}			
+		}
 	}
 }

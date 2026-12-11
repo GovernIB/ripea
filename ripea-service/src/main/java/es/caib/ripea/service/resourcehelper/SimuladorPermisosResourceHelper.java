@@ -3,7 +3,6 @@ package es.caib.ripea.service.resourcehelper;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -44,6 +43,7 @@ import es.caib.ripea.persistence.repository.OrganGestorRepository;
 import es.caib.ripea.service.helper.ConfigHelper;
 import es.caib.ripea.service.helper.ConversioTipusHelper;
 import es.caib.ripea.service.helper.ExpedientHelper;
+import es.caib.ripea.service.helper.RolHelper;
 import es.caib.ripea.service.helper.ExpedientPeticioHelper;
 import es.caib.ripea.service.helper.MessageHelper;
 import es.caib.ripea.service.helper.MetaExpedientHelper;
@@ -131,7 +131,7 @@ public class SimuladorPermisosResourceHelper {
 	public List<String> findRolsSimulables(String usuariCodi) {
 		Set<String> rolsUsuari = findRolsKeycloak(usuariCodi);
 		return ROLS_SIMULABLES.stream()
-				.filter(rol -> BaseConfig.ROLE_USER.equals(rol) || rolsUsuari.contains(rol))
+				.filter(rol -> RolHelper.isUsuari(rol) || rolsUsuari.contains(rol))
 				.collect(Collectors.toList());
 	}
 
@@ -159,7 +159,7 @@ public class SimuladorPermisosResourceHelper {
 	}
 
 	public static boolean isRolAmbOrgan(String rol) {
-		return BaseConfig.ROLE_ORGAN_ADMIN.equals(rol) || BaseConfig.ROLE_DISSENY.equals(rol);
+		return RolHelper.isTreballaAmbOrgan(rol);
 	}
 
 	// =========================================================================================
@@ -224,7 +224,7 @@ public class SimuladorPermisosResourceHelper {
 
 	private void afegirRequisitsComuns(Context ctx, SimulacioPermisosResultat resultat) {
 		// Rol disponible: el rol ha de venir de Keycloak (tothom l'afegeix l'aplicació a tothom)
-		boolean rolDisponible = BaseConfig.ROLE_USER.equals(ctx.rol) || ctx.rolsKeycloak.contains(ctx.rol);
+		boolean rolDisponible = RolHelper.isUsuari(ctx.rol) || ctx.rolsKeycloak.contains(ctx.rol);
 		resultat.getRequisits().add(comprovacio("ROL_KEYCLOAK", rolDisponible ? SimulacioEstat.OK : SimulacioEstat.KO, params("rol", ctx.rol)));
 
 		// Permís sobre l'entitat que exigeix el rol per poder-lo triar a la capçalera (RolHelper.getRolsUsuariActual)
@@ -580,12 +580,12 @@ public class SimuladorPermisosResourceHelper {
 			resultat.setErrorConsulta(missatge(ex));
 		}
 
-		boolean perProcediment = BaseConfig.ROLE_USER.equals(ctx.rol) || BaseConfig.ROLE_DISSENY.equals(ctx.rol);
+		boolean perProcediment = RolHelper.isUsuari(ctx.rol) || RolHelper.isDisseny(ctx.rol);
 		if (anotacio != null && perProcediment) {
 			resultat.getRequisits().add(comprovacio("ANOTACIO_PROCEDIMENT", procediment != null ? SimulacioEstat.OK : SimulacioEstat.KO,
 					params()));
 		}
-		if (procediment != null && BaseConfig.ROLE_USER.equals(ctx.rol)) {
+		if (procediment != null && RolHelper.isUsuari(ctx.rol)) {
 			// Condicions de la consulta de procediments permesos (findAmbPermis): actiu i, amb revisió activa, revisat
 			resultat.getRequisits().add(comprovacio("PROCEDIMENT_ACTIU", procediment.isActiu() ? SimulacioEstat.OK : SimulacioEstat.KO,
 					params()));
@@ -608,7 +608,7 @@ public class SimuladorPermisosResourceHelper {
 			// Administrador d'entitat: totes les anotacions de l'entitat
 			resultat.getVies().add(comprovacioComptada("ANO_ADMIN_ENTITAT", comptarAnotacions(filtreElement), null, params("entitat", ctx.entitat.getNom())));
 			resultat.getRestriccions().add(comprovacio("ANO_RESTRICCIO_GRUPS", SimulacioEstat.NO_APLICA, params("rol", ctx.rol)));
-		} else if (BaseConfig.ROLE_ADMIN_LECTURA.equals(ctx.rol)) {
+		} else if (RolHelper.isAdminLecturaEntitat(ctx.rol)) {
 			// El llistat no contempla aquest rol: no veu cap anotació
 			if (ctx.elementId == null) {
 				resultat.setTotalVies(0L);
@@ -636,7 +636,7 @@ public class SimuladorPermisosResourceHelper {
 				resultat.getVies().add(via);
 				resultat.getRestriccions().add(comprovacio("ANO_RESTRICCIO_GRUPS", SimulacioEstat.NO_APLICA, params("rol", ctx.rol)));
 			} else {
-				if (BaseConfig.ROLE_DISSENY.equals(ctx.rol)) {
+				if (RolHelper.isDisseny(ctx.rol)) {
 					Filter filtre = anotacioPermisosFiltreHelper.filtreProcediments(llistes);
 					SimulacioComprovacio via = filtre == null
 							? comprovacioComptada("ANO_PROCEDIMENTS_ORGAN", 0L, 0, params("organ", descripcio(ctx.organ)))
@@ -980,12 +980,12 @@ public class SimuladorPermisosResourceHelper {
 	}
 
 	private static ExtendedPermissionEnum permisOrganCapcaleraEnum(String rol) {
-		return BaseConfig.ROLE_DISSENY.equals(rol) ? ExtendedPermissionEnum.DISSENY : ExtendedPermissionEnum.ADMINISTRATION;
+		return RolHelper.isDisseny(rol) ? ExtendedPermissionEnum.DISSENY : ExtendedPermissionEnum.ADMINISTRATION;
 	}
 
 	/** Permís sobre l'òrgan que fa que aparegui a la capçalera (EntitatHelper.findOrganismesEntitatAmbPermisCacheByRol). */
 	private static Permission permisOrganCapcalera(String rol) {
-		return BaseConfig.ROLE_DISSENY.equals(rol) ? ExtendedPermission.DISSENY : ExtendedPermission.ADMINISTRATION;
+		return RolHelper.isDisseny(rol) ? ExtendedPermission.DISSENY : ExtendedPermission.ADMINISTRATION;
 	}
 
 	private static String nomPermis(Permission permis) {

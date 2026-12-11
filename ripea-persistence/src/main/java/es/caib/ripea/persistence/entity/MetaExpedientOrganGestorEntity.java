@@ -4,7 +4,6 @@
 package es.caib.ripea.persistence.entity;
 
 import es.caib.ripea.service.intf.config.BaseConfig;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -20,12 +19,14 @@ import javax.persistence.*;
 public class MetaExpedientOrganGestorEntity extends RipeaAuditable<Long> {
 
 	@ManyToOne(optional = false, fetch = FetchType.EAGER)
-	@JoinColumn(name = "meta_expedient_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_metaexporg_fk")
+	@JoinColumn(
+			name = "meta_expedient_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_metaexporg_fk"))
 	private MetaExpedientEntity metaExpedient;
 	@ManyToOne(optional = false, fetch = FetchType.EAGER)
-	@JoinColumn(name = "organ_gestor_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "organ_metaexporg_fk")
+	@JoinColumn(
+			name = "organ_gestor_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "organ_metaexporg_fk"))
 	private OrganGestorEntity organGestor;
 
 	public MetaExpedientEntity getMetaExpedient() {

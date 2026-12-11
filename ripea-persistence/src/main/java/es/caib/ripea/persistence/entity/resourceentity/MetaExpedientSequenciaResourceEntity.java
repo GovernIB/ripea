@@ -20,7 +20,8 @@ public class MetaExpedientSequenciaResourceEntity extends BaseAuditableEntity<Me
     @Column(name = "valor")
     private Long valor;
     @ManyToOne(optional = true, fetch = FetchType.EAGER)
-    @JoinColumn(name = "meta_expedient_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_metaexpseq_fk")
+    @JoinColumn(
+            name = "meta_expedient_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_metaexpseq_fk"))
     private MetaExpedientResourceEntity metaExpedient;
 }

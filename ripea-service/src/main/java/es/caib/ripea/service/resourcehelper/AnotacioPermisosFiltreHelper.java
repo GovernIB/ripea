@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import com.turkraft.springfilter.FilterBuilder;
 import com.turkraft.springfilter.parser.Filter;
 
+import es.caib.ripea.service.helper.RolHelper;
 import es.caib.ripea.service.helper.PermisosPerAnotacions;
 import es.caib.ripea.service.intf.model.ExpedientPeticioResource;
 import es.caib.ripea.service.intf.model.MetaExpedientResource;
@@ -26,12 +27,12 @@ public class AnotacioPermisosFiltreHelper {
 
 	/** L'administrador d'entitat veu totes les anotacions de l'entitat (també les que no tenen procediment). */
 	public boolean isAplicaFiltrePermisos(String rolActual) {
-		return !"IPA_ADMIN".equals(rolActual);
+		return RolHelper.isNotAdmin(rolActual);
 	}
 
 	/** L'administrador d'òrgan filtra per l'òrgan destí del registre; la resta de rols, per procediment. */
 	public boolean isFiltrePerOrganDesti(String rolActual) {
-		return "IPA_ORGAN_ADMIN".equals(rolActual);
+		return RolHelper.isAdminOrgan(rolActual);
 	}
 
 	/** Filtre complet de permisos (només s'ha d'aplicar si {@link #isAplicaFiltrePermisos(String)}). */

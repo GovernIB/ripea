@@ -1,5 +1,6 @@
 package es.caib.ripea.back.filter;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -34,7 +35,7 @@ import java.util.stream.Collectors;
 public class FakeAuthenticationFilter implements Filter {
 
     private static final String FAKE_USER = "rip_admin";
-    private static final Set<String> FAKE_ROLES = new HashSet<>(Arrays.asList("tothom", "IPA_ADMIN"));
+    private static final Set<String> FAKE_ROLES = new HashSet<>(Arrays.asList(BaseConfig.ROLE_USER, BaseConfig.ROLE_ADMIN));
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)

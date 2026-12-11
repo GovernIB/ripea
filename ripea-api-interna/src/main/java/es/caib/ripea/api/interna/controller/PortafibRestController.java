@@ -1,5 +1,6 @@
 package es.caib.ripea.api.interna.controller;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -40,7 +41,7 @@ public class PortafibRestController {
 
 	@Autowired private DocumentService documentService;
 	@Autowired private AplicacioService aplicacioService;
-	
+
 	@RequestMapping(value = "/event", method = RequestMethod.POST, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	@Operation(
@@ -49,11 +50,11 @@ public class PortafibRestController {
 	public ResponseEntity<String> event(@RequestBody PortaFIBEvent event) {
 
 		Timer.Sample sample = Timer.start(aplicacioService.getMeterRegistry());
-		
+
 		try {
 
 			// Crear un usuario autenticado simulado. En portafib no se puede configurar una autenticación BASIC
-	        User user = new User("$portafib_ripea", "portafib_ripea", Collections.singletonList(new SimpleGrantedAuthority("tothom")));
+	        User user = new User("$portafib_ripea", "portafib_ripea", Collections.singletonList(new SimpleGrantedAuthority(BaseConfig.ROLE_USER)));
 	        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
 	        SecurityContextHolder.getContext().setAuthentication(authentication);
 
@@ -61,7 +62,7 @@ public class PortafibRestController {
 			aplicacioService.processarAutenticacioUsuari(false);
 
 			PortafirmesCalbackDto portafirmesCalback = getPortafirmesCallback(event);
-			
+
 			IntegracioAccioBuilderDto integracioAccio = getIntegraccioAccio(portafirmesCalback);
 
 			if (portafirmesCalback.getCallbackEstat() == null) {
@@ -94,19 +95,19 @@ public class PortafibRestController {
 			}
 
 			aplicacioService.stopTimer(sample, "METRICS@Subsystem_Callback_Portafib.event", "resultado", "exito");
-			
+
 			return new ResponseEntity<String>("OK", HttpStatus.OK);
-			
+
 		} catch (Throwable th) {
 			log.error("Error al callback portafib rest", th);
-			aplicacioService.stopTimer(sample, "METRICS@Subsystem_Callback_Portafib.event", "resultado", "error");		
+			aplicacioService.stopTimer(sample, "METRICS@Subsystem_Callback_Portafib.event", "resultado", "error");
 			return new ResponseEntity<String>("Error desconegut processant event de Peticio de Firma REST: " + th.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
 		} finally {
 			//Eliminam la autenticació provissional creada per el usuari $portafib_ripea
 			SecurityContextHolder.clearContext();
 		}
 	}
-  
+
 	private PortafirmesCalbackDto getPortafirmesCallback(PortaFIBEvent event) {
 		PortafirmesCalbackDto portafirmesCalbackDto = new PortafirmesCalbackDto();
 
@@ -124,7 +125,7 @@ public class PortafibRestController {
 			portafirmesCalbackDto.setAdministrationId(actor.getAdministrationID());
 			portafirmesCalbackDto.setName(actor.getName());
 		}
-		
+
 		portafirmesCalbackDto.setVersion(event.getVersion());
 		portafirmesCalbackDto.setEventDate(event.getEventDate());
 		portafirmesCalbackDto.setApplicationID(event.getApplicationID());
@@ -153,30 +154,30 @@ public class PortafibRestController {
 		}
 		return portafirmesCalbackDto;
 	}
-  
+
 	private void throwCallBackException(IntegracioAccioBuilderDto integracioAccio, String errorDescripcio, Exception ex){
 		log.error(errorDescripcio + "(" + integracioAccio.getParametres() + ")", ex);
-		
+
 		documentService.portafirmesCallbackIntegracioError(
 				integracioAccio.getDescripcio(),
 				integracioAccio.getParametres(),
 				errorDescripcio,
 				ex);
-		
+
 		throw new RuntimeException("Excepcio callback portafirmes RIPEA: "+ex.getMessage(), ex);
 	}
-	
+
 	private IntegracioAccioBuilderDto getIntegraccioAccio(PortafirmesCalbackDto portafirmesCalback) {
-		
+
 		Map<String, String> accioParams = new HashMap<String, String>();
 		accioParams.put("portafirmesId", String.valueOf(portafirmesCalback.getPortafirmesId()));
 		accioParams.put("estat", String.valueOf(portafirmesCalback.getEstat()));
 		if (Utils.isNotEmpty(portafirmesCalback.getMotiuRebuig())) {
 			accioParams.put("motiuRebuig", String.valueOf(portafirmesCalback.getMotiuRebuig()));
 		}
-		
+
 		accioParams.put("versió", String.valueOf(portafirmesCalback.getVersion()));
-		
+
 		if (portafirmesCalback.getEventDate() != null) {
 			accioParams.put("eventData", String.valueOf(portafirmesCalback.getEventDate()));
 		}

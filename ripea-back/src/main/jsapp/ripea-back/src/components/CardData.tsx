@@ -1,5 +1,6 @@
-import {Box, Card, CardContent, CardHeader, Grid, Typography, Icon, IconButton, Collapse, darken} from "@mui/material";
+import {Box, Card, CardContent, CardHeader, Grid, Typography, Icon, IconButton, Collapse} from "@mui/material";
 import React, {useState} from "react";
+import {accentColor} from "../theme";
 
 const iconButton = { p: 0.5, borderRadius: '5px', maxWidth: 'max-content', border: '1px solid grey' }
 
@@ -14,6 +15,8 @@ type CardPageProps = {
 type DetailCardProps = CardPageProps & {
     size?: any;
     cardProps?: any;
+    gridProps?: any;
+    contentProps?: any;
     variant?: any;
     buttons?: any[];
     hidden?: boolean;
@@ -81,19 +84,19 @@ const isEmpty = (value:any) => {
 }
 
 export const DetailCard = (props: DetailCardProps) => {
-    const { icon, title, header, actionHeader, children, size = 12, hidden, cardProps = {}, headerProps = {}, variant = 'overline', ...other } = props;
+    const { icon, title, header, actionHeader, children, size = 12, hidden, cardProps = {}, gridProps, contentProps, headerProps = {}, variant = 'overline', ...other } = props;
 
     if (hidden) {
         return <></>;
     }
 
     return (
-        <Grid size={size}>
+        <Grid size={size} {...gridProps}>
             <Card sx={cardProps}>
                 {(title || header) && (
                     <CardHead icon={icon} action={actionHeader} className={'detail'} sx={{ py: 0, px: 2, ...headerProps }}>
                         {title && (
-                            <Typography mt={0.5} variant={variant}>
+                            <Typography mt={0.5} variant={variant} sx={{ fontWeight: 600, color: accentColor }}>
                                 {title}
                             </Typography>
                         )}
@@ -101,7 +104,7 @@ export const DetailCard = (props: DetailCardProps) => {
                     </CardHead>
                 )}
 
-                <CardContent sx={{ p: '0 !important' }}>
+                <CardContent sx={{ p: '0 !important', ...contentProps }}>
                     <Grid container {...other} sx={{ ...(other?.sx ?? {}), ...(!(title || header) && { paddingTop: '0 !important' }) }}>
                         {children}
                     </Grid>
@@ -131,7 +134,7 @@ export const DetailExpandCard = (props: DetailCardProps) => {
                     <CardHead icon={icon} className={'detail'} sx={{ py: 0, px: 2, ...headerProps }}
                               componentProps={{width: '100%', display: 'flex', justifyContent: 'space-between'}} onClick={handleExpandClick}>
                         {title && (<>
-                            <Typography mt={0.5} variant={variant}>
+                            <Typography mt={0.5} variant={variant} sx={{ fontWeight: 600, color: accentColor }}>
                                 {title}
                             </Typography>
 
@@ -182,7 +185,7 @@ export const DetailCardContent = (props:DetailCardContentProps) => {
             <Grid size={titleSize}>
                 <Typography
                     variant={'body1'}
-                    sx={{ color: (theme) => (theme.palette.mode === 'dark' ? 'primary.light' : 'primary.main'), ...componentTitleProps }}
+                    sx={{ color: accentColor, ...componentTitleProps }}
                 >
                     {title}
                 </Typography>
@@ -232,33 +235,6 @@ export const CardData = (props:CardDataProps) => {
     );
 }
 
-export const CardPage = (props:CardPageProps) => {
-    const {icon, title, header, headerProps, children, ...other} = props;
-    return <Card sx={{
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column'
-    }}>
-        {(title || header) &&
-            <CardHead icon={icon} sx={(theme: any) => ({
-                // Banner de cabecera de pantalla (solo afecta a CardPage, que lleva el h1)
-                // bgcolor: theme.palette.primary.main,
-                borderBottom: 'none',
-                '& h1': { color: theme.palette.primary.contrastText, fontWeight: 600 },
-                backgroundColor: theme.palette.mode === 'dark' ? darken(theme.palette.primary.main, 0.3) : theme.palette.primary.main,
-                ...headerProps,
-            })} {...other}>
-                {title && <Typography mt={0.5} variant={"h4"} component={"h1"}>{title}</Typography>}
-                {header}
-            </CardHead>
-        }
-
-        <CardContent sx={{height: '100%', display: 'flex', flexDirection: 'column'}}>
-            {children}
-        </CardContent>
-    </Card>
-}
-
 export const ContenidoData = (props:ContenidoDataProps) => {
     const {title, children, size = 12, titleSize = 4, textSize = 8, componentTitleProps, componentTextProps, hidden, hiddenIfEmpty, ...other} = props;
 
@@ -269,18 +245,7 @@ export const ContenidoData = (props:ContenidoDataProps) => {
     return (
         <Grid container direction={'row'} columnSpacing={1} size={size} {...other}>
             <Grid size={titleSize}>
-                <Typography
-                    variant={'body1'}
-                    sx={{
-                        color: 'text.secondary',
-                        fontSize: '0.75rem',
-                        fontWeight: 500,
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.06em',
-                        pt: '3px',
-                        ...componentTitleProps,
-                    }}
-                >
+                <Typography variant={'body1'} color={'text.primary'} sx={componentTitleProps}>
                     {title}
                 </Typography>
             </Grid>

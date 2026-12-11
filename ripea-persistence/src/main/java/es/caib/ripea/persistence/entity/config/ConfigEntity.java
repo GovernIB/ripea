@@ -5,7 +5,6 @@ import es.caib.ripea.service.intf.config.BaseConfig;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,8 +43,10 @@ public class ConfigEntity {
     private String groupCode;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "TYPE_CODE", updatable = false)
-    @ForeignKey(name = "NOT_CONFIG_TYPE_FK")
+    @JoinColumn(
+            name = "TYPE_CODE",
+            updatable = false,
+            foreignKey = @ForeignKey(name = "NOT_CONFIG_TYPE_FK"))
     private ConfigTypeEntity type;
     
     @Column(name = "ENTITAT_CODI", length = 64)

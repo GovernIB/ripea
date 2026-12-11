@@ -1,9 +1,10 @@
 
 /**
- * 
+ *
  */
 package es.caib.ripea.back.controller;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.Collections;
 import java.util.List;
 
@@ -44,7 +45,7 @@ import es.caib.ripea.service.intf.utils.Utils;
 
 /**
  * Controlador per definir fluxos de firma
- * 
+ *
  * @author Limit Tecnologies <limit@limit.es>
  */
 @Controller
@@ -59,7 +60,7 @@ public class PortafirmesFluxController extends BaseUserOAdminOOrganController {
 	@Autowired private OrganGestorService organGestorService;
 	@Autowired private FluxFirmaUsuariService fluxFirmaUsuariService;
 	@Autowired private EventService eventService;
-	
+
 	@RequestMapping(value = "/portafirmes/iniciarTransaccio", method = RequestMethod.GET)
 	@ResponseBody
 	public PortafirmesIniciFluxRespostaDto iniciarTransaccio(
@@ -83,7 +84,7 @@ public class PortafirmesFluxController extends BaseUserOAdminOOrganController {
 		}
 		return transaccioResponse;
 	}
-	
+
 	@RequestMapping(value = "/portafirmes/flux/mostrar", method = RequestMethod.GET)
 	@ResponseBody
 	public PortafirmesIniciFluxRespostaDto mostrarFlux(
@@ -105,7 +106,7 @@ public class PortafirmesFluxController extends BaseUserOAdminOOrganController {
 		}
 		return transaccioResponse;
 	}
-	
+
 	@RequestMapping(value = "/portafirmes/tancarTransaccio/{idTransaccio}", method = RequestMethod.GET)
 	@ResponseBody
 	public void tancarTransaccio(
@@ -122,7 +123,7 @@ public class PortafirmesFluxController extends BaseUserOAdminOOrganController {
 			Model model) {
 		portafirmesFluxService.tancarTransaccio(idTransaccio);
 	}
-	
+
 	@RequestMapping(value = "/event/portafirmes/flux/{dades}/{transactionId}",  produces="text/plain")
 	@ResponseBody
 	public ResponseEntity<String> transaccioEstat(
@@ -134,17 +135,17 @@ public class PortafirmesFluxController extends BaseUserOAdminOOrganController {
 		String data = Utils.desencripta(dades, aplicacioService.propertyFindByNom("es.caib.ripea.encription.key"));
 		String[] dataSplri = data.split("#");
 		Long expedientId = Long.parseLong(dataSplri[0]);
-		
+
 		try {
 
 			// Autenticar un usuari simulat si és necessari
 	        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 	        if (auth == null || "anonymousUser".equals(auth.getName())) {
-		        User user = new User("$portafib_ripea", "portafib_ripea", Collections.singletonList(new SimpleGrantedAuthority("tothom")));
+		        User user = new User("$portafib_ripea", "portafib_ripea", Collections.singletonList(new SimpleGrantedAuthority(BaseConfig.ROLE_USER)));
 		        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
 		        SecurityContextHolder.getContext().setAuthentication(authentication);
 	        }
-			
+
 			PortafirmesFluxRespostaDto resposta = portafirmesFluxService.recuperarFluxFirma(transactionId);
 			resposta.setUsuari(dataSplri[2]);
 			if (!resposta.isError()) {
@@ -174,7 +175,7 @@ public class PortafirmesFluxController extends BaseUserOAdminOOrganController {
 		}
 		return ResponseEntity.ok().header("Content-Type", "text/plain; charset=UTF-8").body(resultat);
 	}
-	
+
 	@RequestMapping(value = "/portafirmes/flux/returnurl/{transactionId}", method = RequestMethod.GET)
 	public String transaccioEstat(
 			HttpServletRequest request,
@@ -182,7 +183,7 @@ public class PortafirmesFluxController extends BaseUserOAdminOOrganController {
 			Model model) {
 		organGestorService.actualitzarOrganCodi(SessioHelper.getOrganActual(request));
 		PortafirmesFluxRespostaDto resposta = portafirmesFluxService.recuperarFluxFirma(transactionId);
-		
+
 		if (resposta.isError() && resposta.getEstat() != null) {
 			model.addAttribute(
 						"FluxError",
@@ -197,14 +198,14 @@ public class PortafirmesFluxController extends BaseUserOAdminOOrganController {
 				flux.setDescripcio(resposta.getDescripcio());
 				flux.setPortafirmesFluxId(resposta.getFluxId());
 				fluxFirmaUsuariService.create(
-						entitatActual.getId(), 
+						entitatActual.getId(),
 						flux,
 						null);
 				model.addAttribute("fluxId", resposta.getFluxId()); //No es plantilla, es un flux creat
 			} else {
 				model.addAttribute("fluxId", transactionId); //Plantilla=true, es un flux temporal que no s'ha creat com a tal a PF
 			}
-			
+
 			model.addAttribute("FluxCreat", getMessage(request, "metadocument.form.camp.portafirmes.flux.enum." + resposta.getEstat()));
 			model.addAttribute("FluxNom", resposta.getNom());
 			model.addAttribute("FluxDescripcio", resposta.getDescripcio());
@@ -215,7 +216,7 @@ public class PortafirmesFluxController extends BaseUserOAdminOOrganController {
 		}
 		return "portafirmesModalTancar";
 	}
-	
+
 	@RequestMapping(value = "/{documentId}/portafirmes/flux/plantilles", method = RequestMethod.GET)
 	@ResponseBody
 	public List<PortafirmesFluxRespostaDto> getPlantillesDisponibles(HttpServletRequest request, @PathVariable Long documentId, Model model) {

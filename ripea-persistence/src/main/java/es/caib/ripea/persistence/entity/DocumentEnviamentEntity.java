@@ -5,7 +5,6 @@ import es.caib.ripea.service.intf.dto.DocumentEnviamentEstatEnumDto;
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.builder.ReflectionToStringBuilder;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -55,12 +54,14 @@ public abstract class DocumentEnviamentEntity extends RipeaAuditable<Long> {
 	@Temporal(TemporalType.TIMESTAMP)
 	protected Date intentProximData;
 	@ManyToOne(optional = false, fetch = FetchType.EAGER)
-	@JoinColumn(name = "expedient_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_docenv_fk")
+	@JoinColumn(
+			name = "expedient_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_docenv_fk"))
 	protected ExpedientEntity expedient;
 	@ManyToOne(optional = false, fetch = FetchType.EAGER)
-	@JoinColumn(name = "document_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "document_docenv_fk")
+	@JoinColumn(
+			name = "document_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "document_docenv_fk"))
 	protected DocumentEntity document;
 
 	@OneToMany(

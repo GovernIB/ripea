@@ -1,18 +1,18 @@
-import React, {useCallback, useEffect} from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDebounce } from 'reactlib';
 import { PropietatsGroups } from './PropietatsGroups.tsx';
 import { PropietatsProps } from './PropietatsProps.tsx';
-import {TextField, InputAdornment, Icon, IconButton, Grid, Button} from "@mui/material";
-import {GridPage, useBaseAppContext, useResourceApiService} from "reactlib";
-import {CardPage} from "../../../components/CardData.tsx";
-import {useParams} from "react-router-dom";
-import Load from "../../../components/Load.tsx";
-import {setTitlePage} from "../../../TitleHeaderConfigurator.tsx";
+import { TextField, InputAdornment, Icon, IconButton, Box, Button } from '@mui/material';
+import { GridPage, useBaseAppContext, useResourceApiService } from 'reactlib';
+import { ScreenFrame } from '../../../components/ScreenFrame.tsx';
+import { icons } from '../../../util/icons.ts';
+import { useParams } from 'react-router-dom';
+import Load from '../../../components/Load.tsx';
+import { setTitlePage } from '../../../TitleHeaderConfigurator.tsx';
+import { MAIN_GAP, SCREEN_GRID_MIN_HEIGHT } from '../../../util/layout.ts';
 
-const PropietatsQuickFilter: React.FC<{ onChange: (quickFilter: string | undefined) => void }> = (
-    props
-) => {
+const PropietatsQuickFilter: React.FC<{ onChange: (quickFilter: string | undefined) => void }> = (props) => {
     const { onChange } = props;
     // const { t } = useTranslation();
     const [quickFilter, setQuickFilter] = React.useState<string>('');
@@ -48,20 +48,30 @@ const PropietatsQuickFilter: React.FC<{ onChange: (quickFilter: string | undefin
     );
 };
 
+// Arbre i detall ocupen l'alçada que sobra a la pantalla i cada un fa el seu scroll per dins
+const PropietatsColumnes: React.FC<{ arbre: React.ReactNode; detall: React.ReactNode }> = (props) => {
+    const { arbre, detall } = props;
+    return (
+        <Box sx={{ display: 'flex', gap: MAIN_GAP + 'px', flex: '1 1 0', minHeight: SCREEN_GRID_MIN_HEIGHT + 'px' }}>
+            <Box sx={{ flex: '0 0 25%', overflow: 'auto', border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
+                {arbre}
+            </Box>
+            <Box sx={{ flex: '1 1 0', minWidth: 0 }}>{detall}</Box>
+        </Box>
+    );
+};
+
 export const Propietats: React.FC = () => {
-    const {t} = useTranslation();
+    const { t } = useTranslation();
     const [quickFilter, setQuickFilter] = React.useState<string>();
     const [selectedGroup, setSelectedGroup] = React.useState<any>();
 
-    const {
-        isReady: apiIsReady,
-        artifactAction: apiAction
-    } = useResourceApiService('configResource');
-    const {temporalMessageShow} = useBaseAppContext();
+    const { isReady: apiIsReady, artifactAction: apiAction } = useResourceApiService('configResource');
+    const { temporalMessageShow } = useBaseAppContext();
 
     const sync = useCallback(() => {
         if (apiIsReady) {
-            apiAction(undefined, {code: 'SYNC_JBOSS'})
+            apiAction(undefined, { code: 'SYNC_JBOSS' })
                 .then(() => {
                     temporalMessageShow(null, t('page.propietats.action.sync.ok'), 'success');
                 })
@@ -71,38 +81,39 @@ export const Propietats: React.FC = () => {
         }
     }, [apiIsReady]);
 
-    return <GridPage autoHeight>
-        <CardPage title={t('page.user.menu.props')}>
-            <Grid container spacing={2}>
-                <Grid size={12} sx={{ px: 1 }} display={'flex'} justifyContent={'end'}>
-                    <PropietatsQuickFilter onChange={setQuickFilter} />
-                    <Button variant="outlined" size="small" sx={{ borderRadius: '4px' }} onClick={sync}>
-                        <Icon>cached</Icon>{t('page.propietats.action.sync.label')}
-                    </Button>
-                </Grid>
-                <Grid size={3}>
-                    <PropietatsGroups quickFilter={quickFilter} onChange={setSelectedGroup} />
-                </Grid>
-                <Grid size={9}>
-                    <PropietatsProps group={selectedGroup} quickFilter={quickFilter} />
-                </Grid>
-            </Grid>
-        </CardPage>
-    </GridPage>
+    return (
+        <GridPage>
+            <ScreenFrame
+                icon={icons.propietat}
+                title={t('page.user.menu.props')}
+                actions={
+                    <>
+                        <PropietatsQuickFilter onChange={setQuickFilter} />
+                        <Button variant="outlined" size="small" sx={{ borderRadius: '4px' }} onClick={sync}>
+                            <Icon>{icons.sincronitza}</Icon>
+                            {t('page.propietats.action.sync.label')}
+                        </Button>
+                    </>
+                }
+            >
+                <PropietatsColumnes
+                    arbre={<PropietatsGroups quickFilter={quickFilter} onChange={setSelectedGroup} />}
+                    detall={<PropietatsProps group={selectedGroup} quickFilter={quickFilter} />}
+                />
+            </ScreenFrame>
+        </GridPage>
+    );
 };
 
 export const PropietatsByEntitat: React.FC = () => {
-    const {t} = useTranslation();
+    const { t } = useTranslation();
     const { id } = useParams();
     const [entity, setEntity] = React.useState<any>();
     const [quickFilter, setQuickFilter] = React.useState<string>();
     const [selectedGroup, setSelectedGroup] = React.useState<any>();
 
-    const {
-        isReady: apiIsReady,
-        getOne: apiGetOne
-    } = useResourceApiService('entitatResource');
-    const {temporalMessageShow} = useBaseAppContext();
+    const { isReady: apiIsReady, getOne: apiGetOne } = useResourceApiService('entitatResource');
+    const { temporalMessageShow } = useBaseAppContext();
 
     useEffect(() => {
         if (apiIsReady) {
@@ -116,25 +127,26 @@ export const PropietatsByEntitat: React.FC = () => {
 
     useEffect(() => {
         if (entity) {
-            setTitlePage('page.user.menu.props', undefined, entity?.nom)
+            setTitlePage(`${t('page.user.menu.props')} - ${entity?.nom}`);
         }
     }, [entity]);
 
-    return <GridPage autoHeight>
-        <CardPage title={`${t('page.user.menu.props')} - ${entity?.nom}`}>
-            <Load value={entity}>
-                <Grid container spacing={2}>
-                    <Grid size={12} sx={{ px: 1 }} display={'flex'} justifyContent={'end'}>
-                        <PropietatsQuickFilter onChange={setQuickFilter} />
-                    </Grid>
-                    <Grid size={3}>
-                        <PropietatsGroups quickFilter={quickFilter} onChange={setSelectedGroup} />
-                    </Grid>
-                    <Grid size={9}>
-                        <PropietatsProps entitatCodi={entity?.codi} group={selectedGroup} quickFilter={quickFilter} />
-                    </Grid>
-                </Grid>
-            </Load>
-        </CardPage>
-    </GridPage>
+    return (
+        <GridPage>
+            <ScreenFrame
+                icon={icons.propietat}
+                title={`${t('page.user.menu.props')} - ${entity?.nom}`}
+                actions={<PropietatsQuickFilter onChange={setQuickFilter} />}
+            >
+                <Load value={entity}>
+                    <PropietatsColumnes
+                        arbre={<PropietatsGroups quickFilter={quickFilter} onChange={setSelectedGroup} />}
+                        detall={
+                            <PropietatsProps entitatCodi={entity?.codi} group={selectedGroup} quickFilter={quickFilter} />
+                        }
+                    />
+                </Load>
+            </ScreenFrame>
+        </GridPage>
+    );
 };

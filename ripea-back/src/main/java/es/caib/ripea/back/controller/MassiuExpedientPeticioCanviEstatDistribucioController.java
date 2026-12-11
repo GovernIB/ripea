@@ -1,5 +1,6 @@
 package es.caib.ripea.back.controller;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.back.command.ExpedientPeticioFiltreCommand;
 import es.caib.ripea.back.helper.*;
 import es.caib.ripea.back.helper.DatatablesHelper.DatatablesResponse;
@@ -42,7 +43,7 @@ public class MassiuExpedientPeticioCanviEstatDistribucioController extends BaseU
         return "massiuExpedientPeticioCanviEstatDistribucioList";
     }
 
-    
+
 	@RequestMapping(method = RequestMethod.POST)
 	public String post(
 			HttpServletRequest request,
@@ -61,8 +62,8 @@ public class MassiuExpedientPeticioCanviEstatDistribucioController extends BaseU
 		}
 		return "redirect:/massiu/expedientPeticioCanviEstatDistribucio";
 	}
-    
-    
+
+
 
     @RequestMapping(value = "/datatable", method = RequestMethod.GET)
     @ResponseBody
@@ -136,18 +137,18 @@ public class MassiuExpedientPeticioCanviEstatDistribucioController extends BaseU
     }
 
 
-    
+
     @RequestMapping(value = "/canviarEstat", method = RequestMethod.GET)
 	public String custodiarReintentar(
 			HttpServletRequest request) {
-		
+
 		EntitatDto entitatActual = getEntitatActualComprovantPermisos(request);
-		
+
 		@SuppressWarnings("unchecked")
 		Set<Long> seleccio = ((Set<Long>) RequestSessionHelper.obtenirObjecteSessio(
 				request,
 				getSessionAttributeSelecio(request)));
-		
+
 		if (seleccio == null || seleccio.isEmpty()) {
 			return getModalControllerReturnValueError(
 					request,
@@ -160,20 +161,20 @@ public class MassiuExpedientPeticioCanviEstatDistribucioController extends BaseU
 		int correctes = 0;
 		Date dataInici = new Date();
 		List<ExecucioMassivaContingutDto> execucioMassivaElements = new ArrayList<>();
-		
+
 		for (Long id : seleccio) {
 			Date dataIniciElement = new Date();
 			Exception exception;
 			try {
 				exception = expedientPeticioService.canviarEstatAnotacioDistribucio(
-						entitatActual.getId(), 
+						entitatActual.getId(),
 						id);
 			} catch (Exception ex) {
 				exception = ex;
 			}
 			if (exception != null ) {
 				log.error("Error al canviar estadó de anotació en Distribució", exception);
-				
+
 				ExpedientPeticioDto expedientPeticio = expedientPeticioService.findOne(id);
 				MissatgesHelper.error(
 						request,
@@ -182,19 +183,19 @@ public class MassiuExpedientPeticioCanviEstatDistribucioController extends BaseU
 								"massiu.canvi.estat.anotacio.distribucio.error",
 								new Object[] { expedientPeticio.getIdentificador(), ExceptionHelper.getRootCauseOrItself(exception).getMessage() }),
 						exception);
-				
+
 				errors++;
 			} else {
 				correctes++;
 			}
-			
+
 			execucioMassivaElements.add(
 					new ExecucioMassivaContingutDto(
 							dataIniciElement,
 							new Date(),
 							id,
 							exception));
-			
+
 			execucioMassivaService.saveExecucioMassiva(
 					entitatActual.getId(),
 					new ExecucioMassivaDto(
@@ -205,37 +206,37 @@ public class MassiuExpedientPeticioCanviEstatDistribucioController extends BaseU
 					execucioMassivaElements,
 					ElementTipusEnumDto.ANOTACIO);
 		}
-		
+
 		if (correctes > 0){
 			MissatgesHelper.success(request, getMessage(request, "massiu.canvi.estat.anotacio.distribucio.ok", new Object[]{correctes}));
-		} 
+		}
 		if (errors > 0) {
 			MissatgesHelper.error(request, getMessage(request, "massiu.canvi.estat.anotacio.distribucio.errors", new Object[]{errors}), null);
-		} 
+		}
 		*/
-		
+
 		ExecucioMassivaDto dto = new ExecucioMassivaDto();
 		dto.setTipus(ExecucioMassivaTipusDto.ACTUALITZAR_ESTAT_ANOTACIONS);
 		dto.setContingutIds(new ArrayList<Long>(seleccio));
 		dto.setRolActual(RolHelper.getRolActual(request));
-		
+
 		execucioMassivaService.crearExecucioMassiva(entitatActual.getId(), dto, ElementTipusEnumDto.ANOTACIO);
-		
+
 		seleccio.clear();
 		RequestSessionHelper.actualitzarObjecteSessio(
 				request,
 				getSessionAttributeSelecio(request),
 				seleccio);
-		
+
 		MissatgesHelper.success(request, getMessage(request, "accio.massiva.creat.ok"));
-		
+
 		return "redirect:../expedientPeticioCanviEstatDistribucio";
 	}
 
     private String getSessionAttributeSelecio(HttpServletRequest request) {
         String rolActual = RolHelper.getRolActual(request);
         String sessionAttribute;
-        if (!rolActual.equals("IPA_ADMIN")) {
+        if (!BaseConfig.ROLE_ADMIN.equals(rolActual)) {
             throw new RuntimeException("No rol permitido");
         }
         sessionAttribute = SESSION_ATTRIBUTE_SELECCIO_ADMIN;

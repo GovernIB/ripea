@@ -1,5 +1,6 @@
 package es.caib.ripea.service.intf.model;
 
+import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
 
@@ -8,6 +9,8 @@ import org.springframework.data.annotation.Transient;
 
 import es.caib.ripea.service.intf.base.annotation.ResourceConfig;
 import es.caib.ripea.service.intf.base.model.BaseAuditableResource;
+import es.caib.ripea.service.intf.registre.RegistreInteressatTipusEnum;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -62,4 +65,19 @@ public class RegistreResource extends BaseAuditableResource<Long> {
     private List<ResourceReference<RegistreAnnexResource, Long>> annexos;
     
     @Transient private RegistreAnnexResource justificant;
+    //Interessats amb el tipus i el representant, per pintar-los als llistats (perspectiva REGISTRE)
+    @Transient private List<InteressatResum> interessatsInfo;
+
+    //Només les dades que es mostren al llistat
+    @Getter
+    @AllArgsConstructor
+    public static class InteressatResum implements Serializable {
+        private static final long serialVersionUID = 1L;
+        private final Long id;
+        private final RegistreInteressatTipusEnum tipus;
+        private final String documentNumero;
+        private final String nomComplet;
+        private final ResourceReference<RegistreInteressatResource, Long> representant;
+        private final InteressatResum representantInfo;
+    }
 }

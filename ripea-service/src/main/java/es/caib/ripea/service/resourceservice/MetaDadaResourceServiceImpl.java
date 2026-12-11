@@ -190,7 +190,7 @@ public class MetaDadaResourceServiceImpl extends BaseMutableResourceService<Meta
     protected void afterConversion(MetaDadaResourceEntity entity, MetaDadaResource resource) {
     	if (Utils.hasValue(entity.getValor())) {
 			if (entity.getTipus()==MetaDadaTipusEnumDto.BOOLEA) {
-				Boolean valor = new Boolean(entity.getValor());
+				Boolean valor = Boolean.valueOf(entity.getValor());
 				resource.setValorBoolea(valor);
 			} else if (entity.getTipus()==MetaDadaTipusEnumDto.DATA) {
 				DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -198,13 +198,13 @@ public class MetaDadaResourceServiceImpl extends BaseMutableResourceService<Meta
 				LocalDateTime fechaHora = fecha.atStartOfDay();
 				resource.setValorData(fechaHora);
 			} else if (entity.getTipus()==MetaDadaTipusEnumDto.FLOTANT) {
-				Double valor = new Double(entity.getValor());
+				Double valor = Double.valueOf(entity.getValor());
 				resource.setValorFlotant(valor);
 			} else if (entity.getTipus()==MetaDadaTipusEnumDto.IMPORT) {
 				BigDecimal valor = new BigDecimal(entity.getValor());
 				resource.setValorImport(valor);
 			} else if (entity.getTipus()==MetaDadaTipusEnumDto.SENCER) {
-				Long valor = new Long(entity.getValor());
+				Long valor = Long.valueOf(entity.getValor());
 				resource.setValorSencer(valor);
 			}  else if (entity.getTipus()==MetaDadaTipusEnumDto.TEXT) {
 				resource.setValorString(entity.getValor());

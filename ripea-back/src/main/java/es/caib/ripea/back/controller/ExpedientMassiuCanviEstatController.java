@@ -1,5 +1,6 @@
 package es.caib.ripea.back.controller;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
@@ -49,7 +50,7 @@ import lombok.extern.slf4j.Slf4j;
 @Controller
 @RequestMapping("/massiu/canviEstat")
 public class ExpedientMassiuCanviEstatController extends BaseUserOAdminOOrganController {
-	
+
 	public static final String SESSION_ATTRIBUTE_FILTRE = "ExpedientCanviEstatMassiuController.session.filtre";
 	private static final String SESSION_ATTRIBUTE_SELECCIO_USER = "ExpedientCanviEstatMassiuController.session.seleccio.user";
 	private static final String SESSION_ATTRIBUTE_SELECCIO_ADMIN = "ExpedientCanviEstatMassiuController.session.seleccio.admin";
@@ -63,7 +64,7 @@ public class ExpedientMassiuCanviEstatController extends BaseUserOAdminOOrganCon
 
 	@RequestMapping(method = RequestMethod.GET)
 	public String get(HttpServletRequest request, Model model) {
-		
+
 		EntitatDto entitatActual = getEntitatActualComprovantPermisos(request);
 		ContingutMassiuFiltreCommand filtreCommand = getFiltreCommand(request);
 		model.addAttribute(filtreCommand);
@@ -82,7 +83,7 @@ public class ExpedientMassiuCanviEstatController extends BaseUserOAdminOOrganCon
 				"metaExpedients",
 				metaExpedientService.findActiusAmbEntitatPerModificacio(entitatActual.getId(), RolHelper.getRolActual(request)));
 
-		//putting enums from ExpedientEstatEnumDto and ExpedientEstatDto into one class, need to have all estats from enums and database in one class 
+		//putting enums from ExpedientEstatEnumDto and ExpedientEstatDto into one class, need to have all estats from enums and database in one class
 		List<ExpedientEstatDto> expedientEstatsOptions = new ArrayList<>();
 		Long metaExpedientId = filtreCommand != null ? filtreCommand.getMetaExpedientId() : null;
 		expedientEstatsOptions.add(new ExpedientEstatDto(getMessage(request, "expedient.estat.enum." + ExpedientEstatEnumDto.values()[0].name()), Long.valueOf(0)));
@@ -93,7 +94,7 @@ public class ExpedientMassiuCanviEstatController extends BaseUserOAdminOOrganCon
 				getMessage(request, "accio.massiva.list.filtre.procediment.comment"));
 		return "expedientMassiuCanviEstatList";
 	}
-	
+
 	@RequestMapping(method = RequestMethod.POST)
 	public String post(
 			HttpServletRequest request,
@@ -101,7 +102,7 @@ public class ExpedientMassiuCanviEstatController extends BaseUserOAdminOOrganCon
 			BindingResult bindingResult,
 			Model model,
 			@RequestParam(value = "accio", required = false) String accio) {
-		
+
 		if ("netejar".equals(accio)) {
 			RequestSessionHelper.esborrarObjecteSessio(
 					request,
@@ -121,17 +122,17 @@ public class ExpedientMassiuCanviEstatController extends BaseUserOAdminOOrganCon
 	@ResponseBody
 	public DatatablesResponse datatable(
 			HttpServletRequest request) {
-		
+
 		EntitatDto entitatActual = getEntitatActualComprovantPermisos(request);
 		ContingutMassiuFiltreCommand contingutMassiuFiltreCommand = getFiltreCommand(request);
 		try {
 			return DatatablesHelper.getDatatableResponse(
 					request,
 					 expedientEstatService.findExpedientsPerCanviEstatMassiu(
-								entitatActual.getId(), 
+								entitatActual.getId(),
 								ContingutMassiuFiltreCommand.asDto(contingutMassiuFiltreCommand),
-								DatatablesHelper.getPaginacioDtoFromRequest(request), 
-								RolHelper.getRolActual(request), 
+								DatatablesHelper.getPaginacioDtoFromRequest(request),
+								RolHelper.getRolActual(request),
 								ResultEnumDto.PAGE).getPagina(),
 					 "id",
 					 getSessionAttributeSelecio(request));
@@ -139,14 +140,14 @@ public class ExpedientMassiuCanviEstatController extends BaseUserOAdminOOrganCon
 			throw e;
 		}
 	}
-	
+
 	@SuppressWarnings("unchecked")
 	@RequestMapping(value = "/select", method = RequestMethod.GET)
 	@ResponseBody
 	public int select(
 			HttpServletRequest request,
 			@RequestParam(value="ids[]", required = false) Long[] ids) {
-		
+
 		Set<Long> seleccio = (Set<Long>)RequestSessionHelper.obtenirObjecteSessio(
 				request,
 				getSessionAttributeSelecio(request));
@@ -167,7 +168,7 @@ public class ExpedientMassiuCanviEstatController extends BaseUserOAdminOOrganCon
 			seleccio.addAll(
 					expedientEstatService.findExpedientsPerCanviEstatMassiu(
 							entitatActual.getId(),
-							ContingutMassiuFiltreCommand.asDto(filtreCommand), 
+							ContingutMassiuFiltreCommand.asDto(filtreCommand),
 							null,
 							RolHelper.getRolActual(request),
 							ResultEnumDto.IDS).getIds());
@@ -200,20 +201,20 @@ public class ExpedientMassiuCanviEstatController extends BaseUserOAdminOOrganCon
 		}
 		return seleccio.size();
 	}
-	
-	
-	
+
+
+
 	@SuppressWarnings("unchecked")
 	@RequestMapping(value = "/canviarEstat", method = RequestMethod.GET)
 	public String canviarEstatGet(
 			HttpServletRequest request,
 			Model model) {
-		
+
 		EntitatDto entitatActual = getEntitatActualComprovantPermisos(request);
 		Set<Long> seleccio = (Set<Long>)RequestSessionHelper.obtenirObjecteSessio(
 				request,
 				getSessionAttributeSelecio(request));
-		
+
 		if (seleccio == null || seleccio.isEmpty()) {
 			model.addAttribute("portafirmes", false);
 			return getModalControllerReturnValueError(
@@ -222,7 +223,7 @@ public class ExpedientMassiuCanviEstatController extends BaseUserOAdminOOrganCon
 					"accio.massiva.seleccio.buida",
 					null);
 		}
-		
+
 		ExpedientDto oneOfSelectedExpedients = expedientService.findById(entitatActual.getId(), seleccio.iterator().next(), null);
 
 		List<ExpedientEstatDto> expedientEstats = expedientEstatService.findExpedientEstatsByMetaExpedient(
@@ -234,16 +235,16 @@ public class ExpedientMassiuCanviEstatController extends BaseUserOAdminOOrganCon
 		model.addAttribute(
 				"expedientEstats",
 				expedientEstats);
-		
-		
+
+
 		ExpedientMassiuCanviEstatCommand command = new ExpedientMassiuCanviEstatCommand();
 		model.addAttribute(command);
-	
-		
+
+
 		return "expedientMassiuCanviEstatForm";
 	}
-	
-	
+
+
 	@SuppressWarnings("unchecked")
 	@RequestMapping(value = "/canviarEstat", method = RequestMethod.POST)
 	public String canviarEstatPost(
@@ -256,34 +257,34 @@ public class ExpedientMassiuCanviEstatController extends BaseUserOAdminOOrganCon
 		if (bindingResult.hasErrors()) {
 			return "expedientEstatsForm";
 		}
-		
+
 		Set<Long> seleccio = (Set<Long>)RequestSessionHelper.obtenirObjecteSessio(
 				request,
 				getSessionAttributeSelecio(request));
-		
-		
+
+
 		int errors = 0;
 		int correctes = 0;
 		Date dataInici = new Date();
 		List<ExecucioMassivaContingutDto> execucioMassivaElements = new ArrayList<>();
-		
+
 		for (Long expedientId : seleccio) {
 			Date dataIniciElement = new Date();
 			Throwable throwable = null;
-			
+
 			try {
 				expedientEstatService.changeExpedientEstat(
 						entitatActual.getId(),
 						expedientId,
 						command.getExpedientEstatId());
 				correctes++;
-				
+
 			} catch (Exception e) {
 				log.error("Error al canviar estat de expedient massiu amb id=" + expedientId, e);
 				errors++;
 				throwable = ExceptionHelper.getRootCauseOrItself(e);
 			}
-			
+
 			execucioMassivaElements.add(
 					new ExecucioMassivaContingutDto(
 							dataIniciElement,
@@ -291,8 +292,8 @@ public class ExpedientMassiuCanviEstatController extends BaseUserOAdminOOrganCon
 							expedientId,
 							throwable));
 		}
-		
-		
+
+
 		execucioMassivaService.saveExecucioMassiva(
 				entitatActual.getId(),
 				new ExecucioMassivaDto(
@@ -300,29 +301,29 @@ public class ExpedientMassiuCanviEstatController extends BaseUserOAdminOOrganCon
 						dataInici,
 						new Date(),
 						RolHelper.getRolActual(request)),
-				execucioMassivaElements, 
+				execucioMassivaElements,
 				ElementTipusEnumDto.EXPEDIENT);
-		
+
 		if (correctes > 0) {
 			MissatgesHelper.success(request, getMessage(request, "expedient.controller.estatsModificats.ok", new Object[]{correctes}));
-		}  
+		}
 		if (errors > 0) {
 			MissatgesHelper.error(request, getMessage(request, "expedient.controller.estatsModificats.error", new Object[]{errors}), null);
-		} 
-		
+		}
+
 		return modalUrlTancar();
 	}
-	
-	
-	
+
+
+
 	private String getSessionAttributeSelecio(HttpServletRequest request) {
 		String rolActual = RolHelper.getRolActual(request);
 		String sessionAttribute;
-		if (rolActual.equals("tothom")) {
+		if (BaseConfig.ROLE_USER.equals(rolActual)) {
 			sessionAttribute = SESSION_ATTRIBUTE_SELECCIO_USER;
-		} else if (rolActual.equals("IPA_ADMIN")) {
+		} else if (BaseConfig.ROLE_ADMIN.equals(rolActual)) {
 			sessionAttribute = SESSION_ATTRIBUTE_SELECCIO_ADMIN;
-		} else if (rolActual.equals("IPA_ORGAN_ADMIN")){
+		} else if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual)){
 			sessionAttribute = SESSION_ATTRIBUTE_SELECCIO_ORGAN;
 		} else {
 			throw new RuntimeException("No rol permitido");

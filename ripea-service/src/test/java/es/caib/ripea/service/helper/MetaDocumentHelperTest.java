@@ -40,7 +40,6 @@ import es.caib.ripea.persistence.entity.MetaDocumentEntity;
 import es.caib.ripea.persistence.entity.MetaDocumentFluxPortafibEntity;
 import es.caib.ripea.persistence.entity.MetaExpedientEntity;
 import es.caib.ripea.persistence.entity.MetaExpedientTascaValidacioEntity;
-import es.caib.ripea.persistence.entity.PinbalServeiEntity;
 import es.caib.ripea.persistence.entity.UsuariEntity;
 import es.caib.ripea.persistence.repository.DocumentRepository;
 import es.caib.ripea.persistence.repository.ExpedientRepository;
@@ -112,6 +111,7 @@ class MetaDocumentHelperTest {
         io.micrometer.core.instrument.MeterRegistry meterRegistry =
                 new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
         when(applicationHelper.getMeterRegistry()).thenReturn(meterRegistry);
+        ConfigHelperRolsMock.delegaFuncionsRol(configHelper);
 
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(TEST_USER, "pass", Collections.emptyList()));
@@ -287,7 +287,7 @@ class MetaDocumentHelperTest {
         MetaDocumentEntity metaDocument = mock(MetaDocumentEntity.class);
         preparaDelete(entitat, metaExpedient, metaDocument);
 
-        helper.delete(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, "IPA_ADMIN", ORGAN_ID);
+        helper.delete(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(metaDocumentRepository).delete(metaDocument);
     }
@@ -310,7 +310,7 @@ class MetaDocumentHelperTest {
                 .thenReturn(Collections.emptyList());
 
         assertThatThrownBy(() ->
-                helper.delete(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, "IPA_ADMIN", ORGAN_ID))
+                helper.delete(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, BaseConfig.ROLE_ADMIN, ORGAN_ID))
                 .isInstanceOf(ExisteixenDocumentsException.class);
 
         verify(metaDocumentRepository, never()).delete(any());
@@ -337,7 +337,7 @@ class MetaDocumentHelperTest {
                 .thenReturn(Collections.emptyList());
         when(metaExpedient.getId()).thenReturn(META_EXPEDIENT_ID);
 
-        helper.delete(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, "IPA_ADMIN", ORGAN_ID);
+        helper.delete(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(metaExpedientTascaValidacioRepository).deleteAll(validacions);
         verify(metaDocumentRepository).delete(metaDocument);
@@ -350,7 +350,7 @@ class MetaDocumentHelperTest {
         MetaDocumentEntity metaDocument = mock(MetaDocumentEntity.class);
         preparaDelete(entitat, metaExpedient, metaDocument);
 
-        helper.delete(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, "IPA_ORGAN_ADMIN", ORGAN_ID);
+        helper.delete(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, BaseConfig.ROLE_ORGAN_ADMIN, ORGAN_ID);
 
         verify(metaExpedientHelper).canviarRevisioADisseny(ENTITAT_ID, META_EXPEDIENT_ID, ORGAN_ID);
     }
@@ -362,7 +362,7 @@ class MetaDocumentHelperTest {
         MetaDocumentEntity metaDocument = mock(MetaDocumentEntity.class);
         preparaDelete(entitat, metaExpedient, metaDocument);
 
-        helper.delete(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, "IPA_ADMIN", ORGAN_ID);
+        helper.delete(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(metaExpedientHelper, never()).canviarRevisioADisseny(any(), any(), any());
     }
@@ -374,7 +374,7 @@ class MetaDocumentHelperTest {
         MetaDocumentEntity metaDocument = mock(MetaDocumentEntity.class);
         preparaDelete(entitat, metaExpedient, metaDocument);
 
-        helper.delete(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, "IPA_ADMIN", ORGAN_ID);
+        helper.delete(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(contingutLogHelper).logProcedimentObjecte(
                 any(),
@@ -392,7 +392,7 @@ class MetaDocumentHelperTest {
         MetaDocumentEntity metaDocument = mock(MetaDocumentEntity.class);
         preparaDelete(entitat, metaExpedient, metaDocument);
 
-        MetaDocumentEntity resultat = helper.delete(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, "IPA_ADMIN", ORGAN_ID);
+        MetaDocumentEntity resultat = helper.delete(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         assertThat(resultat).isSameAs(metaDocument);
     }
@@ -422,7 +422,7 @@ class MetaDocumentHelperTest {
         MetaDocumentEntity metaDocument = mock(MetaDocumentEntity.class);
         preparaUpdateActiu(entitat, metaExpedient, metaDocument);
 
-        helper.updateActiu(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, true, "IPA_ADMIN");
+        helper.updateActiu(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, true, BaseConfig.ROLE_ADMIN);
 
         verify(metaDocument).updateActiu(true);
     }
@@ -434,7 +434,7 @@ class MetaDocumentHelperTest {
         MetaDocumentEntity metaDocument = mock(MetaDocumentEntity.class);
         preparaUpdateActiu(entitat, metaExpedient, metaDocument);
 
-        helper.updateActiu(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, true, "IPA_ORGAN_ADMIN");
+        helper.updateActiu(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, true, BaseConfig.ROLE_ORGAN_ADMIN);
 
         verify(metaExpedientHelper).canviarRevisioADisseny(ENTITAT_ID, META_EXPEDIENT_ID, null);
     }
@@ -446,7 +446,7 @@ class MetaDocumentHelperTest {
         MetaDocumentEntity metaDocument = mock(MetaDocumentEntity.class);
         preparaUpdateActiu(entitat, metaExpedient, metaDocument);
 
-        helper.updateActiu(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, true, "IPA_ADMIN");
+        helper.updateActiu(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, true, BaseConfig.ROLE_ADMIN);
 
         verify(metaExpedientHelper, never()).canviarRevisioADisseny(any(), any(), any());
     }
@@ -458,7 +458,7 @@ class MetaDocumentHelperTest {
         MetaDocumentEntity metaDocument = mock(MetaDocumentEntity.class);
         preparaUpdateActiu(entitat, metaExpedient, metaDocument);
 
-        helper.updateActiu(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, true, "IPA_ADMIN");
+        helper.updateActiu(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, true, BaseConfig.ROLE_ADMIN);
 
         verify(contingutLogHelper).logProcedimentObjecte(
                 any(), any(), any(), any(),
@@ -473,7 +473,7 @@ class MetaDocumentHelperTest {
         MetaDocumentEntity metaDocument = mock(MetaDocumentEntity.class);
         preparaUpdateActiu(entitat, metaExpedient, metaDocument);
 
-        helper.updateActiu(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, false, "IPA_ADMIN");
+        helper.updateActiu(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, false, BaseConfig.ROLE_ADMIN);
 
         verify(contingutLogHelper).logProcedimentObjecte(
                 any(), any(), any(), any(),
@@ -488,7 +488,7 @@ class MetaDocumentHelperTest {
         MetaDocumentEntity metaDocument = mock(MetaDocumentEntity.class);
         preparaUpdateActiu(entitat, metaExpedient, metaDocument);
 
-        MetaDocumentEntity resultat = helper.updateActiu(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, true, "IPA_ADMIN");
+        MetaDocumentEntity resultat = helper.updateActiu(ENTITAT_ID, META_EXPEDIENT_ID, META_DOCUMENT_ID, true, BaseConfig.ROLE_ADMIN);
 
         assertThat(resultat).isSameAs(metaDocument);
     }
@@ -624,7 +624,7 @@ class MetaDocumentHelperTest {
         when(metaExpedient.getId()).thenReturn(META_EXPEDIENT_ID);
 
         MetaDocumentEntity resultat = helper.create(ENTITAT_ID, META_EXPEDIENT_ID, buildCreateDto(),
-                null, null, null, "IPA_ADMIN", ORGAN_ID);
+                null, null, null, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(metaDocumentRepository).save(any(MetaDocumentEntity.class));
         assertThat(resultat).isSameAs(saved);
@@ -649,7 +649,7 @@ class MetaDocumentHelperTest {
         when(metaExpedient.getId()).thenReturn(META_EXPEDIENT_ID);
 
         helper.create(ENTITAT_ID, META_EXPEDIENT_ID, buildCreateDto(),
-                null, null, null, "IPA_ORGAN_ADMIN", ORGAN_ID);
+                null, null, null, BaseConfig.ROLE_ORGAN_ADMIN, ORGAN_ID);
 
         verify(metaExpedientHelper).canviarRevisioADisseny(ENTITAT_ID, META_EXPEDIENT_ID, ORGAN_ID);
     }
@@ -673,7 +673,7 @@ class MetaDocumentHelperTest {
         when(metaExpedient.getId()).thenReturn(META_EXPEDIENT_ID);
 
         helper.create(ENTITAT_ID, META_EXPEDIENT_ID, buildCreateDto(),
-                null, null, null, "IPA_ADMIN", ORGAN_ID);
+                null, null, null, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(metaExpedientHelper, never()).canviarRevisioADisseny(any(), any(), any());
     }
@@ -697,7 +697,7 @@ class MetaDocumentHelperTest {
         when(metaExpedient.getId()).thenReturn(META_EXPEDIENT_ID);
 
         helper.create(ENTITAT_ID, META_EXPEDIENT_ID, buildCreateDto(),
-                null, null, null, "IPA_ADMIN", ORGAN_ID);
+                null, null, null, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(contingutLogHelper).logProcedimentObjecte(
                 any(), any(), any(),

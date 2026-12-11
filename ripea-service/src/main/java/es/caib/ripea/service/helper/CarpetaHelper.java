@@ -69,7 +69,7 @@ public class CarpetaHelper {
 				+ "alreadyCreatedInArxiu=" + alreadyCreatedInArxiu + ", "
 				+ "arxiuUuid=" + arxiuUuid + ")");
 		
-		ContingutEntity pare = pareId != null ? contingutRepository.getOne(pareId) : null;
+		ContingutEntity pare = pareId != null ? contingutRepository.getReferenceById(pareId) : null;
 		// Si la carpeta ja existeix a la BD (només falta a l'Arxiu) no s'ha de comprovar el nom: la trobaria a ella mateixa
 		if (!alreadyCreatedInDB && checkCarpetaUniqueContraint(nom, pare, entitatId)>0) {
 			throw new ContingutNotUniqueException();
@@ -81,7 +81,7 @@ public class CarpetaHelper {
 			throw new RuntimeException("EXCEPION BEFORE CREATING CARPETA IN DB!!!!!! ");
 		}
 		if (alreadyCreatedInDB) {
-			carpetaEntity = carpetaRepository.getOne(carpetaId);
+			carpetaEntity = carpetaRepository.getReferenceById(carpetaId);
 		} else {
 			// TODO: això causa problemes al intentar obtenir el pare d'un metaexpedient sense pare
 			pare = contingutHelper.comprovarContingutDinsExpedientModificable(
@@ -135,7 +135,7 @@ public class CarpetaHelper {
 	
 	public void restringirCarpeta(Long entitatId, Long carpetaId, boolean restringida, String motiuRestriccio, List<String> usuaris) {
 		String responsableRestriccioCodi = SecurityContextHolder.getContext().getAuthentication().getName();
-		CarpetaEntity carpeta = carpetaRepository.getOne(carpetaId);
+		CarpetaEntity carpeta = carpetaRepository.getReferenceById(carpetaId);
 		UsuariEntity responsableRestriccio = usuariRepository.findByCodi(responsableRestriccioCodi);
 		List<UsuariEntity> usuarisRestriccio = usuariRepository.findAllById(usuaris);		
 		carpeta.updateRestriccio(restringida, motiuRestriccio, usuarisRestriccio, responsableRestriccio);
@@ -395,7 +395,7 @@ public class CarpetaHelper {
 	}
 
 	private int checkCarpetaUniqueContraint (String nom, ContingutEntity pare, Long entitatId) {
-		EntitatEntity entitat = entitatId != null ? entitatRepository.getOne(entitatId) : null;
+		EntitatEntity entitat = entitatId != null ? entitatRepository.getReferenceById(entitatId) : null;
 		return  contingutHelper.checkUniqueContraint(nom, pare, entitat, ContingutTipusEnumDto.CARPETA);
 	}
 	

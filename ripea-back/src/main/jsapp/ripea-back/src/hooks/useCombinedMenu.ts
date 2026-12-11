@@ -13,6 +13,8 @@ import { useTranslation } from 'react-i18next';
 import { useToProgramaAntic } from '@src/pages/user/UserHeadToolbar';
 import { useLocation } from 'react-router-dom';
 import { useUserSession } from '@src/components/Session';
+import { icons } from '@src/util/icons';
+import { RUTA_INICI } from '@src/pages/inici/rutaInici';
 
 const filterHiddenEntries = (entries: any[]): any[] =>
     entries
@@ -35,7 +37,6 @@ export const useCombinedMenu = () => {
     const revisor = useMenuRevisor();
 
     const side: any[] = [];
-    const content: any[] = [];
     const header: any[] = [
         {
             id: 'recargar',
@@ -55,7 +56,7 @@ export const useCombinedMenu = () => {
         },
     ];
 
-    const { sideMenuEntries, headerActions, additionalContents } = useMemo(() => {
+    const { sideMenuEntries, headerActions } = useMemo(() => {
         const menus = [
             { condition: rol?.isSupAdmin, data: supAdmin },
             { condition: rol?.isAdmin, data: admin },
@@ -67,18 +68,27 @@ export const useCombinedMenu = () => {
             { condition: rol?.isRevisor, data: revisor },
         ];
 
+        // Pantalla d'inici: primera entrada del menú, comuna a tots els rols.
+        if (!senseEntitat && menus.some(({ condition }) => condition)) {
+            side.push({
+                id: 'inici',
+                title: t('page.user.menu.inici'),
+                icon: icons.inici,
+                to: RUTA_INICI,
+            });
+        }
+
         menus.forEach(({ condition, data }) => {
             // Sense entitat no hi ha cap pantalla accessible (AppRoutes mostra l'avís): no s'ofereix cap menú.
             if (condition && !senseEntitat) {
-                const { appEntries, entries, content: c } = data;
+                const { appEntries, entries } = data;
                 header.push(...appEntries);
                 side.push(...filterHiddenEntries(entries));
-                if (c) content.push(c);
             }
         });
 
-        return { sideMenuEntries: side, headerActions: header, additionalContents: content };
-    }, [supAdmin, admin, adminLectura, dissenyOrgan, organAdmin, revisor, rol, senseEntitat, usuari, accionesMasivas]);
+        return { sideMenuEntries: side, headerActions: header };
+    }, [t, supAdmin, admin, adminLectura, dissenyOrgan, organAdmin, revisor, rol, senseEntitat, usuari, accionesMasivas]);
 
-    return { sideMenuEntries, headerActions, additionalContents };
+    return { sideMenuEntries, headerActions };
 };

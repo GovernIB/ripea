@@ -1,5 +1,6 @@
 package es.caib.ripea.ejb;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.List;
 
 import javax.annotation.security.RolesAllowed;
@@ -25,31 +26,31 @@ public class URLInstruccioServiceEjb extends AbstractServiceEjb<URLInstruccioSer
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public URLInstruccioDto create(Long entitatId, URLInstruccioDto url) throws NotFoundException {
 		return delegateService.create(entitatId, url);
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public URLInstruccioDto update(Long entitatId, URLInstruccioDto url) throws NotFoundException {
 		return delegateService.update(entitatId, url);
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public URLInstruccioDto delete(Long entitatId, Long id) throws NotFoundException {
 		return delegateService.delete(entitatId, id);
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public URLInstruccioDto findById(Long entitatId, Long id) throws NotFoundException {
 		return delegateService.findById(entitatId, id);
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public PaginaDto<URLInstruccioDto> findByEntitatPaginat(Long entitatId, URLInstruccioFiltreDto filtre,
 			PaginacioParamsDto paginacioParams) throws NotFoundException {
 		return delegateService.findByEntitatPaginat(entitatId, filtre, paginacioParams);

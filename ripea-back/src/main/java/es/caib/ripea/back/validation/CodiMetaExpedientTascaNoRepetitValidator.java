@@ -45,8 +45,8 @@ public class CodiMetaExpedientTascaNoRepetitValidator implements ConstraintValid
 		try {
 			final String codi = BeanUtils.getProperty(value, campCodi);
 			final String id = BeanUtils.getProperty(value, campId);
-			final Long entitatId = new Long(BeanUtils.getSimpleProperty(value, campEntitatId));
-			final Long metaExpedientId = new Long(BeanUtils.getSimpleProperty(value, campMetaExpedientId));
+			final Long entitatId = Long.valueOf(BeanUtils.getSimpleProperty(value, campEntitatId));
+			final Long metaExpedientId = Long.valueOf(BeanUtils.getSimpleProperty(value, campMetaExpedientId));
 			
 			if (codi == null || codi.isEmpty()) {
 				return true;

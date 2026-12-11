@@ -28,6 +28,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.persistence.entity.ContingutEntity;
 import es.caib.ripea.persistence.entity.DocumentEntity;
 import es.caib.ripea.persistence.entity.DocumentNotificacioEntity;
@@ -400,15 +401,15 @@ public class ExecucioMassivaHelper {
 			String elementName = null;
 
 			if (elementTipus == ElementTipusEnumDto.EXPEDIENT || elementTipus == ElementTipusEnumDto.DOCUMENT) {
-				elementName = contingutRepository.getOne(contingutId).getNom();
+				elementName = contingutRepository.getReferenceById(contingutId).getNom();
 			} else if (elementTipus == ElementTipusEnumDto.INTERESSAT) {
-				elementName = interessatRepository.getOne(contingutId).getNom();
+				elementName = interessatRepository.getReferenceById(contingutId).getNom();
 			} else if (elementTipus == ElementTipusEnumDto.ANOTACIO) {
-				elementName = expedientPeticioRepository.getOne(contingutId).getIdentificador();
+				elementName = expedientPeticioRepository.getReferenceById(contingutId).getIdentificador();
 			} else if (elementTipus == ElementTipusEnumDto.ANNEX) {
-				elementName = registreAnnexRepository.getOne(contingutId).getNom();
+				elementName = registreAnnexRepository.getReferenceById(contingutId).getNom();
 			} else if (elementTipus == ElementTipusEnumDto.NOTIFICACIO) {
-				elementName = documentNotificacioRepository.getOne(contingutId).getAssumpte();
+				elementName = documentNotificacioRepository.getReferenceById(contingutId).getAssumpte();
 			} else if (elementTipus == ElementTipusEnumDto.ACCIO) {
 				elementName = "Element #"+contingutId;
 			}
@@ -464,13 +465,13 @@ public class ExecucioMassivaHelper {
 			ElementTipusEnumDto elementTipusContingut = elementTipus;
 
 			if (elementTipus == ElementTipusEnumDto.EXPEDIENT || elementTipus == ElementTipusEnumDto.DOCUMENT) {
-				elementName = contingutRepository.getOne(execElement.getElementId()).getNom();
+				elementName = contingutRepository.getReferenceById(execElement.getElementId()).getNom();
 			} else if (elementTipus == ElementTipusEnumDto.INTERESSAT) {
-				elementName = interessatRepository.getOne(execElement.getElementId()).getNom();
+				elementName = interessatRepository.getReferenceById(execElement.getElementId()).getNom();
 			} else if (elementTipus == ElementTipusEnumDto.ANOTACIO) {
-				elementName = expedientPeticioRepository.getOne(execElement.getElementId()).getIdentificador();
+				elementName = expedientPeticioRepository.getReferenceById(execElement.getElementId()).getIdentificador();
 			} else if (elementTipus == ElementTipusEnumDto.ANNEX) {
-				elementName = registreAnnexRepository.getOne(execElement.getElementId()).getNom();
+				elementName = registreAnnexRepository.getReferenceById(execElement.getElementId()).getNom();
 			} else if (elementTipus == ElementTipusEnumDto.ACCIO) {
 				elementName = execElement.getElementNom();
 				elementTipusContingut = execElement.getElementTipus(); // Acció especifica
@@ -629,7 +630,7 @@ public class ExecucioMassivaHelper {
 
 				List<String> rolsUsuariActual = pluginHelper.rolsUsuariFindAmbCodi(user);
 				if (rolsUsuariActual.isEmpty())
-					rolsUsuariActual.add("tothom");
+					rolsUsuariActual.add(BaseConfig.ROLE_USER);
 
 				List<SimpleGrantedAuthority> authorities = new ArrayList<SimpleGrantedAuthority>();
 				for (String rol : rolsUsuariActual) {
@@ -895,7 +896,7 @@ public class ExecucioMassivaHelper {
 			exc = expedientHelper.retryCreateDocFromAnnex(
 					emc.getElementId(),
 					emc.getExecucioMassiva().getIdentificadorAuxiliar(),
-					"IPA_ADMIN");
+					BaseConfig.ROLE_ADMIN);
 		} catch (Exception ex) {
 			logger.error("CONTINGUT MASSIU:" + emc.getId() + ". No s'ha pogut crear el document a partir del annex", ex);
 			exc = ex;

@@ -28,10 +28,9 @@ import javax.persistence.Transient;
 import javax.persistence.UniqueConstraint;
 import javax.persistence.Version;
 
-import org.hibernate.annotations.ForeignKey;
+import javax.persistence.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import antlr.Utils;
 import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.EntregaPostalTipusEnum;
 import es.caib.ripea.service.intf.dto.EntregaPostalViaTipusEnum;
@@ -140,12 +139,14 @@ public abstract class InteressatEntity extends RipeaAuditable<Long> {
 	@Column(name = "es_representant")
 	protected boolean esRepresentant;
 	@ManyToOne(optional = false, fetch = FetchType.LAZY)
-	@JoinColumn(name = "expedient_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_interessat_fk")
+	@JoinColumn(
+			name = "expedient_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_interessat_fk"))
 	protected ExpedientEntity expedient;
 	@ManyToOne(optional = true, fetch = FetchType.LAZY)
-	@JoinColumn(name = "representant_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "represent_interessat_fk")
+	@JoinColumn(
+			name = "representant_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "represent_interessat_fk"))
 	protected InteressatEntity representant;
 	@Transient
 	private Long representantId;

@@ -4,7 +4,6 @@
 package es.caib.ripea.persistence.entity;
 
 import es.caib.ripea.service.intf.config.BaseConfig;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -33,8 +32,9 @@ public class DominiEntity extends RipeaAuditable<Long> {
 	private String contrasenya;
 
 	@ManyToOne(optional = false, fetch = FetchType.EAGER)
-	@JoinColumn(name = "entitat_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "domini_entitat_fk")
+	@JoinColumn(
+			name = "entitat_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "domini_entitat_fk"))
 	protected EntitatEntity entitat;
 
 	public String getCodi() {

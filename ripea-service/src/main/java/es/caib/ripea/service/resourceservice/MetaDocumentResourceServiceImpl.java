@@ -26,7 +26,6 @@ import es.caib.ripea.persistence.entity.OrganGestorEntity;
 import es.caib.ripea.persistence.entity.TipusDocumentalEntity;
 import es.caib.ripea.persistence.entity.resourceentity.MetaDocumentFluxPortafibResourceEntity;
 import es.caib.ripea.persistence.entity.resourceentity.MetaDocumentResourceEntity;
-import es.caib.ripea.persistence.entity.resourceentity.MetaExpedientResourceEntity;
 import es.caib.ripea.persistence.entity.resourcerepository.MetaDocumentResourceRepository;
 import es.caib.ripea.persistence.repository.DocumentRepository;
 import es.caib.ripea.persistence.repository.ExpedientRepository;
@@ -204,7 +203,7 @@ public class MetaDocumentResourceServiceImpl extends BaseMutableResourceService<
     				entity.getPlantillaNom(),
     				entity.getPlantillaContingut(),
     				entity.getPlantillaContentType(),
-    				new Long(entity.getPlantillaContingut().length));
+    				Long.valueOf(entity.getPlantillaContingut().length));
     		resource.setPlantilla(plantilla);
     	}
     }

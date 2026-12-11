@@ -27,4 +27,13 @@ public interface ExcepcioLogResourceRepository extends BaseRepository<ExcepcioLo
 			"WHERE CREATEDBY_CODI = :codiAntic OR LASTMODIFIEDBY_CODI = :codiAntic",
 			nativeQuery = true)
 	int updateUsuariAuditoria(@Param("codiAntic") String codiAntic, @Param("codiNou") String codiNou);
+
+	/** Id de l'excepció més recent amb aquesta signatura la darrera ocurrència de la qual és posterior a "des de". */
+	@Query("select max(el.id) from ExcepcioLogResourceEntity el where el.signatura = :signatura and el.dataDarrera > :desde")
+	Long findIdRecentBySignatura(@Param("signatura") String signatura, @Param("desde") Date desde);
+
+	/** Incrementa el comptador d'ocurrències en una sola sentència (atòmic entre fils). */
+	@Modifying
+	@Query("update ExcepcioLogResourceEntity el set el.numOcurrencies = el.numOcurrencies + 1, el.dataDarrera = :ara where el.id = :id")
+	int incrementarOcurrencies(@Param("id") Long id, @Param("ara") Date ara);
 }

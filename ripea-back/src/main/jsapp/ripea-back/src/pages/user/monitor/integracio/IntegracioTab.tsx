@@ -59,7 +59,7 @@ export const useIntegracioTab = () => {
 
     const tabElement = <>
         <Tabs
-            value={value}
+            value={value ?? false}
             onChange={handleChange}
             variant="scrollable"
             sx={{px: 1}}
@@ -72,8 +72,7 @@ export const useIntegracioTab = () => {
         {integracions?.map((integ) => (
             value == integ.codi && integ.subConjunt?.length > 0 &&
             <Box key={integ.codi}>
-                {/* Aquí podrías poner otros Tabs si este item requiere subcategorías */}
-                <Tabs value={subValue} onChange={(_e, v) => setSubValue(v)} variant="scrollable">
+                <Tabs value={subValue ?? false} onChange={(_e, v) => setSubValue(v)} variant="scrollable">
                     {integ.subConjunt?.map?.(({codi, nom}:any) =>
                         <Tab value={codi} key={"tab-" + codi} label={nom || codi} sx={{ fontSize: '14px' }}/>
                     )}

@@ -140,11 +140,11 @@ public class ExpedientTascaServiceImpl implements ExpedientTascaService {
 			PrioritatEnumDto prioritat = filtre.getPrioritat();
 			MetaExpedientTascaEntity tipusTasca = null;
 			if (filtre.getMetaExpedientTascaId() != null) {
-				tipusTasca = metaExpedientTascaRepository.getOne(filtre.getMetaExpedientTascaId());
+				tipusTasca = metaExpedientTascaRepository.getReferenceById(filtre.getMetaExpedientTascaId());
 			}
 			MetaExpedientEntity procediment = null;
 			if (filtre.getMetaExpedientId() != null) {
-				procediment = metaExpedientRepository.getOne(filtre.getMetaExpedientId());
+				procediment = metaExpedientRepository.getReferenceById(filtre.getMetaExpedientId());
 			}
 	
 			if (filtre.getEstats().length == 0) {
@@ -267,7 +267,7 @@ public class ExpedientTascaServiceImpl implements ExpedientTascaService {
 	@Transactional
 	@Override
 	public void changeTascaPrioritat(ExpedientTascaDto expedientTascaDto) {
-		expedientTascaRepository.getOne(expedientTascaDto.getId()).setPrioritat(expedientTascaDto.getPrioritat());
+		expedientTascaRepository.getReferenceById(expedientTascaDto.getId()).setPrioritat(expedientTascaDto.getPrioritat());
 	}
 
 	@Transactional(readOnly = true)
@@ -290,7 +290,7 @@ public class ExpedientTascaServiceImpl implements ExpedientTascaService {
 		logger.debug("Obtenint la llista de l'expedient tasques (" +
 			"entitatId=" + entitatId + ", " +
 			"metaExpedientId=" + metaExpedientId + ")");
-		MetaExpedientEntity metaExpedient = metaExpedientRepository.getOne(metaExpedientId);
+		MetaExpedientEntity metaExpedient = metaExpedientRepository.getReferenceById(metaExpedientId);
 		List<MetaExpedientTascaEntity> tasques = metaExpedientTascaRepository.findByMetaExpedientAndActivaTrue(metaExpedient);
 		return conversioTipusHelper.convertirList(tasques, MetaExpedientTascaDto.class);
 	}
@@ -313,7 +313,7 @@ public class ExpedientTascaServiceImpl implements ExpedientTascaService {
 	@Override
 	public ExpedientTascaDto findOne(Long expedientTascaId) {
 		logger.debug("Consultant el expedient tasca expedientTascaId="+expedientTascaId+")");
-		ExpedientTascaEntity expedientTascaEntity = expedientTascaRepository.getOne(expedientTascaId);
+		ExpedientTascaEntity expedientTascaEntity = expedientTascaRepository.getReferenceById(expedientTascaId);
 		return conversioTipusHelper.convertir(expedientTascaEntity, ExpedientTascaDto.class);
 	}
 
@@ -366,7 +366,7 @@ public class ExpedientTascaServiceImpl implements ExpedientTascaService {
 	@Override
 	public MetaExpedientTascaDto findMetaExpedientTascaById(Long metaExpedientTascaId) {
 		logger.debug("Consultant el metaexpedient tasca expedientTascaId="+metaExpedientTascaId+")");
-		MetaExpedientTascaEntity metaExpedientTascaEntity = metaExpedientTascaRepository.getOne(metaExpedientTascaId);
+		MetaExpedientTascaEntity metaExpedientTascaEntity = metaExpedientTascaRepository.getReferenceById(metaExpedientTascaId);
 		return conversioTipusHelper.convertir(metaExpedientTascaEntity, MetaExpedientTascaDto.class);
 	}
 

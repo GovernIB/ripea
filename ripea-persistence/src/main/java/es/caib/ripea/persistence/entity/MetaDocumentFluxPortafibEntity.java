@@ -4,6 +4,7 @@ import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EntityListeners;
 import javax.persistence.FetchType;
+import javax.persistence.ForeignKey;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
@@ -24,7 +25,7 @@ import lombok.Setter;
 public class MetaDocumentFluxPortafibEntity extends RipeaAuditable<Long> {
 
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
-    @JoinColumn(name = "metaDocument_id", foreignKey = @javax.persistence.ForeignKey(name = BaseConfig.DB_PREFIX + "metaDocument_fk"))
+    @JoinColumn(name = "metaDocument_id", foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "metaDocument_fk"))
     private MetaDocumentEntity metaDocument;
     
 	@Column(name = "portafirmes_flux_id")

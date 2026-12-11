@@ -5,10 +5,12 @@ import {BasePage, MuiDialog, useFormContext, useMuiDataGridApiRef} from "reactli
 import {useEffect, useMemo, useState} from "react";
 import GridFormField from "../../components/GridFormField.tsx";
 import {Typography, Grid} from "@mui/material";
+import { useCloseDialogButtons } from "@src/util/buttonsOverride.tsx";
+import {InteressatCell} from '@src/components/PersonaCell.tsx';
 
 const sortModelInteressat: any = [{ field: 'nomComplet', sort: 'asc' }];
 const columnsInteressat = [
-    { field: 'nomComplet', flex: 0.5 },
+    { field: 'nomComplet', flex: 0.5, renderCell: (params: any) => <InteressatCell interessat={params?.row} senseDocument /> },
     { field: 'documentNum', flex: 1 },
 ];
 
@@ -141,13 +143,7 @@ export const useGrupGridDialog = (entity:any, refresh?: () => void) => {
         }
     };
 
-    const buttons :any[] = [
-        {
-            value: 'close',
-            text: t('common.close'),
-            icon: 'close',
-        },
-    ]
+    const buttons = useCloseDialogButtons('close');
 
     const dialog =
         <MuiDialog

@@ -61,7 +61,7 @@ public class TascaHelper {
 	public List<MetaExpedientTascaValidacioDto> getValidacionsPendentsTasca(Long expedientTascaId) {
 		List<MetaExpedientTascaValidacioDto> resultat = new ArrayList<MetaExpedientTascaValidacioDto>();
 
-		ExpedientTascaEntity expedientTascaEntity = expedientTascaRepository.getOne(expedientTascaId);
+		ExpedientTascaEntity expedientTascaEntity = expedientTascaRepository.getReferenceById(expedientTascaId);
 		List<MetaExpedientTascaValidacioEntity> validacionsTasca = expedientTascaEntity.getMetaTasca().getValidacions();
 
 		if (validacionsTasca!=null && validacionsTasca.size()>0) {
@@ -196,7 +196,7 @@ public class TascaHelper {
 
 	public ExpedientTascaEntity updateDataLimit(Long tascaId, Date dataLimit, Integer duracio) {
 
-		ExpedientTascaEntity expedientTascaEntity = expedientTascaRepository.getOne(tascaId);
+		ExpedientTascaEntity expedientTascaEntity = expedientTascaRepository.getReferenceById(tascaId);
 		Date dataLimitAnterior = expedientTascaEntity.getDataLimit();
 
 		//Si no ha canviat res en el DTO respecte del entity (info a BBDD), no fer cap acció
@@ -318,7 +318,7 @@ public class TascaHelper {
 					false,
 					null);
 
-			MetaExpedientTascaEntity metaExpedientTascaEntity = metaExpedientTascaRepository.getOne(expedientTasca.getMetaExpedientTascaId());
+			MetaExpedientTascaEntity metaExpedientTascaEntity = metaExpedientTascaRepository.getReferenceById(expedientTasca.getMetaExpedientTascaId());
 			List<UsuariEntity> responsables = new ArrayList<UsuariEntity>();
 			for (String responsableCodi : expedientTasca.getResponsablesCodi()) {
 				UsuariEntity responsable = usuariRepository.findById(responsableCodi).orElse(null);
@@ -400,7 +400,7 @@ public class TascaHelper {
 			List<String> responsablesCodi,
 			String motiu,
 			String rolActual) {
-		ExpedientTascaEntity expedientTascaEntity = expedientTascaRepository.getOne(expedientTascaId);
+		ExpedientTascaEntity expedientTascaEntity = expedientTascaRepository.getReferenceById(expedientTascaId);
 		if (motiu != null) {
 			ExpedientTascaComentariEntity comentariTasca = ExpedientTascaComentariEntity.getBuilder(expedientTascaEntity, motiu).build();
 			expedientTascaEntity.addComentari(comentariTasca);
@@ -418,7 +418,7 @@ public class TascaHelper {
 
 	public ExpedientTascaEntity retomarTasca(Long expedientTascaId, String comentari) {
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-		ExpedientTascaEntity expedientTascaEntity = expedientTascaRepository.getOne(expedientTascaId);
+		ExpedientTascaEntity expedientTascaEntity = expedientTascaRepository.getReferenceById(expedientTascaId);
 		UsuariEntity delegat = expedientTascaEntity.getDelegat();
 		expedientTascaEntity.updateDelegat(null);
 		if (comentari != null) {
@@ -439,7 +439,7 @@ public class TascaHelper {
 
 	public ExpedientTascaEntity delegarTasca(Long expedientTascaId, String delegatCodi, String comentari) {
 
-		ExpedientTascaEntity expedientTascaEntity = expedientTascaRepository.getOne(expedientTascaId);
+		ExpedientTascaEntity expedientTascaEntity = expedientTascaRepository.getReferenceById(expedientTascaId);
 		UsuariEntity delegat = usuariRepository.findById(delegatCodi).orElse(null);
 		if (delegat==null) throw new NotFoundException(delegatCodi, UsuariEntity.class);
 		expedientTascaEntity.updateDelegat(delegat);
@@ -463,7 +463,7 @@ public class TascaHelper {
 
 	public ExpedientTascaEntity reassignarTasca(Long expedientTascaId, List<String> responsablesCodi) {
 
-		ExpedientTascaEntity expedientTascaEntity = expedientTascaRepository.getOne(expedientTascaId);
+		ExpedientTascaEntity expedientTascaEntity = expedientTascaRepository.getReferenceById(expedientTascaId);
 		List<UsuariEntity> responsables = new ArrayList<UsuariEntity>();
 		List<UsuariEntity> responsablesAnteriors = new ArrayList<>(expedientTascaEntity.getResponsables());
 		for (String responsableCodi : responsablesCodi) {
@@ -497,7 +497,7 @@ public class TascaHelper {
 			Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 			UsuariEntity responsableActual = usuariRepository.findById(auth.getName()).orElse(null);
 			if (responsableActual==null) throw new NotFoundException(auth.getName(), UsuariEntity.class);
-			ExpedientTascaEntity tascaEntity = expedientTascaRepository.getOne(tascaId);
+			ExpedientTascaEntity tascaEntity = expedientTascaRepository.getReferenceById(tascaId);
 			TascaEstatEnumDto tascaEstatAnterior = tascaEntity.getEstat();
 
 			try {

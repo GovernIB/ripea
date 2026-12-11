@@ -1,5 +1,13 @@
 const translationEn = {
     common: {
+        persona: {
+            usuari: "User",
+            personaFisica: "Natural person",
+            personaJuridica: "Legal person",
+            administracio: "Administration",
+            representant: "Representative",
+            rol: "Role",
+        },
         close: "Close",
         cancel: "Cancel",
         create: "Create",
@@ -30,7 +38,8 @@ const translationEn = {
         export: "Export",
         consult: "Consult",
         filter: "Filter",
-        filterCount: "{{num}} filters applied",
+        filterCount_one: "{{num}} filter applied",
+        filterCount_other: "{{num}} filters applied",
         processing: "Processing...",
         auditoria: {
             create: "Created on {{createdDate}} by '{{createdBy}}'.",
@@ -38,8 +47,8 @@ const translationEn = {
         },
         nouPermis: "New permission",
         advancedSearch: "Advanced search",
-        advancedSearchOpen: "Open advanced search",
-        advancedSearchClose: "Close advanced search",
+        advancedSearchOpen: "Advanced",
+        advancedSearchClose: "Basic",
         error: {
             status: "Error code",
             title: "Title",
@@ -52,12 +61,31 @@ const translationEn = {
         },
         avisExpedientsRestants_1: "and 1 more file.",
         avisExpedientsRestants_n: "and {{num}} more files.",
+        avisos: {
+            mostra: "Show notice details",
+            amaga: "Hide notice details",
+            tanca: "Minimize notice",
+            nivell: {
+                INFO: "Information",
+                WARNING: "Warning",
+                ERROR: "Error",
+            },
+            chip: "{{nivell}}: {{count}}",
+            chipRestaura: "Show the “{{nivell}}” notices you have minimized",
+            chipBuit: "No “{{nivell}}” notices",
+        },
     },
     calendar: {
-        today: "Today",
-        week: "Week",
-        month: "Month",
-        year: "Year",
+        prevHint: "Previous period",
+        nextHint: "Next period",
+        todayHint: "Today",
+        viewHint: "$0 view",
+        viewChangeHint: "Change view",
+        closeHint: "Close",
+        eventsHint: "Events",
+        timedText: "Timed",
+        navLinkHint: "Go to $0",
+        moreLinkHint: "+$0 more: show events",
     },
     buttons: {
         answerRequired: {
@@ -182,8 +210,76 @@ const translationEn = {
             VIA: "Way",
 		},
     },
+    // Processos en segon pla amb seguiment en temps real (components/ProcesSegonPla.tsx). Els codis de tipus, pas i
+    // fase venen del servidor (ProcesSegonPlaTipusEnumDto, TancamentExpedientPassos).
+    procesSegonPla: {
+        titol: "Background process",
+        registre: "Process log",
+        iniciant: "Starting the process...",
+        infoSegonPla: "You can wait or close the window. The process keeps running in the background.",
+        noDisponible: "The process status could not be retrieved. Reload the page to see the result.",
+        veureProgres: "View progress",
+        surt: "Exit",
+        estatPas: {
+            EN_CURS: "in progress",
+            OK: "done",
+            AVIS: "warning",
+            ERROR: "error",
+        },
+        tipus: {
+            TANCAMENT_EXPEDIENT: {
+                titol: "Closing the file",
+                ok: "The file has been closed successfully.",
+                error: "The file could not be closed",
+                bloqueig: "This file is being closed by user {{usuari}}. No changes can be made until the process finishes.",
+                bloqueigPropi: "You are closing this file. No changes can be made until the process finishes.",
+            },
+        },
+        pas: {
+            TANCAMENT_COMPROVAR: "Checking whether the file can be closed",
+            TANCAMENT_NOTIFICACIONS_CADUCADES: "Updating the status of expired notifications",
+            TANCAMENT_REPROCESSAR_ANNEXOS: "Reprocessing registry annexes with errors",
+            TANCAMENT_FIRMAR_DOCUMENT: "Signing document “{{document}}” on the server",
+            TANCAMENT_ESBORRAR_NO_SELECCIONATS: "Deleting the drafts not selected for signing",
+            TANCAMENT_MARCAR_DEFINITIUS: "Marking the archive documents as final",
+            TANCAMENT_ESBORRAR_ESBORRANYS_ARXIU: "Deleting drafts from the archive",
+            TANCAMENT_TANCAR_EXPEDIENT: "Closing the file",
+            TANCAMENT_AVIS_NOTIFICACIO_NO_ACTUALITZADA: "The status of notification {{notificacio}} of document “{{document}}” could not be updated",
+            TANCAMENT_AVIS_ANNEX_FIRMA_SERVIDOR: "Document “{{document}}” has registry errors: a copy without the original signatures, signed on the server, will be stored",
+            TANCAMENT_AVIS_COMPROVAR_FIRMES_ERROR: "The signatures of document “{{document}}” could not be checked: it will be signed on the server without removing any",
+            TANCAMENT_INFO_ANNEX_MOGUT: "Annex “{{document}}” has been moved to the archive",
+        },
+        resultat: {
+            CAP_NOTIFICACIO: "no notifications pending update",
+            NOTIFICACIONS_ACTUALITZADES: "notifications updated: {{num}}",
+            CAP_ANNEX: "no annexes with errors",
+            ANNEXOS_REPROCESSATS: "annexes with errors: {{num}} (moved to the archive: {{moguts}}, to be signed on the server: {{perFirmar}})",
+        },
+        fase: {
+            MOURE_ANNEX: "Moving annex “{{document}}” to the archive",
+            COMPROVAR_FIRMES: "Checking the document signatures",
+            ELIMINAR_FIRMES: "Removing invalid signatures",
+            FIRMAR_SERVIDOR: "Signing on the server",
+            DESAR_ARXIU: "Saving to the archive",
+            TANCAR_ARXIU: "Closing the file in the archive",
+            MARCAR_DEFINITIU: "Marking document “{{document}}” as final",
+        },
+        // Origen d'un error que ve d'un servei remot (pas.sistemaExtern, codis d'IntegracioCodiEnum)
+        errorSistemaExtern: "error from external service {{sistema}}",
+        sistemaExtern: {
+            FIRMA_SERVIDOR: "Server signature",
+            VALIDATE_SIGNATURE: "Signature validation",
+            ARXIU: "Digital archive",
+            GES_DOC: "Document manager",
+            NOTIB: "Notifications (NOTIB)",
+            DISTRIBUCIO: "Distribution",
+            CONVERSIO: "Document conversion",
+            PORTAFIRMES: "Portafirmes",
+        },
+    },
     navigate: {
         accessibilitat: "Accessibility",
+        inici: "Home",
         expedient: "Case search",
         expedientPeticio: "Registry entries search",
         usuariTasca: "Tasks",
@@ -203,6 +299,7 @@ const translationEn = {
             canviPrioritats: "Mass action: Change case priority",
             expedientPeticioCanviEstatDistribucio: "Mass action: Update the status of records in Distribution",
             procesarAnnexosPendents: "Mass action: Attach pending annexes from accepted entries",
+            execucions: "Mass executions",
         },
     },
     page: {
@@ -216,6 +313,12 @@ const translationEn = {
             grid: {
                 nom: "Name",
                 path: "Content path",
+                icona: {
+                    expedient: "Expedient",
+                    carpeta: "Folder",
+                    document: "Document",
+                    intermedies: "There may be intermediate folders",
+                },
             },
             detalle: {
                 title: "Detalles del contenido",
@@ -435,6 +538,11 @@ const translationEn = {
         },
         tasca: {
             title: "Task",
+            dataLimitEstat: {
+                expirada: "Deadline passed",
+                propera: "Deadline approaching",
+                finalitzadaForaTermini: "Finished after the deadline",
+            },
             view: {
                 title: "View type",
                 table: "Table view",
@@ -1249,7 +1357,7 @@ const translationEn = {
 			}
         },
         dada: {
-            title: "value for data '{{metaDada}}'",
+            title: "value",
             noRowsText: "There are no values for this data",
             grid: {
                 valor: "Data value",
@@ -2350,6 +2458,7 @@ const translationEn = {
         propietats: {
             title: "Property",
             empty: "No properties found",
+            noEditable: 'Not editable: the value is defined in the server properties files',
             action: {
                 sync: {
                     label: "Synchronize with JBoss",
@@ -2479,6 +2588,8 @@ const translationEn = {
             menu: {
                 title: "Menu",
 
+                inici: "Home",
+                alertes: "Case alerts",
                 entitat: "Entities",
                 expedient: "Cases",
                 monitoritzar: "Monitor",
@@ -2535,16 +2646,29 @@ const translationEn = {
                 csv: "Copy CSV link",
                 anexos: "Attach pending annexes from accepted annotations",
                 anotacio: "Update annotation status in Distribution",
-                prioritat: "Change case priority",
-                refresh: "Refresh data every 10 seconds"
+                prioritat: "Change case priority"
             },
             action: {
-                masives: {
+                massives: {
                     label: "View massive actions",
-                    title: "{{name}} mass executions",
+                    grid: {
+                        elements: "Items",
+                        progres: "Progress",
+                        activaRefresc: "Enable refresh every 10s",
+                        desactivaRefresc: "Disable refresh every 10s",
+                    },
                     detail: "Detail of the mass action: {{tipus}}",
                     ok: "The document has been downloaded successfully",
                     pending: "This item is currently being processed",
+                    cancelar: {
+                        label: "Cancel the mass execution",
+                        title: "Cancel the mass execution",
+                        confirm: "Are you sure you want to cancel this mass execution? If it is running, the item being processed will finish and the rest will be cancelled.",
+                        ok: "The mass execution has been cancelled",
+                        sollicitadaOk: "Cancellation requested. The item being processed will finish and the rest will be cancelled.",
+                        sollicitada: "Cancelling…",
+                        noCancelable: "Exports and moves between cases cannot be cancelled: they run in a single step and stopping them halfway would leave inconsistent data.",
+                    },
                 },
             },
             perfil: {
@@ -2584,6 +2708,90 @@ const translationEn = {
                 metaNode: "There are documents without an assigned document type",
                 noFinalitzades: "There are notifications whose status is not final",
                 interessatObligatori: "A required interested party is missing",
+            },
+        },
+        alertaExpedient: {
+            estat: {
+                llegida: "Read",
+                noLlegida: "Unread",
+            },
+            detail: {
+                title: "Alert details",
+                obrirExpedient: "Open the case",
+            },
+        },
+        inici: {
+            title: "Home",
+            buit: "There are no indicators available yet.",
+            error: "The indicators could not be loaded.",
+            indicadors: "Indicators",
+            noDisponible: "Not available",
+            tempsEsgotat: "Taking too long to calculate",
+            deTotal: "of {{total}}",
+            errorLlistes: "The lists could not be loaded.",
+            veureTot: "View all",
+            llistaBuida: "There are no items.",
+            llistaError: "This list could not be loaded.",
+            llistaTempsEsgotat: "This list is taking too long to calculate. Please try again later.",
+            estatIntegracio: { OK: "Successful", ERROR: "Error" },
+            columna: {
+                tasca: "Task",
+                expedient: "Case",
+                dataLimit: "Deadline",
+                numero: "Number",
+                titol: "Title",
+                procediment: "Procedure",
+                dataCreacio: "Created",
+                responsables: "Assignees",
+                darreraActivitat: "Last activity",
+                data: "Date",
+                integracio: "Integration",
+                descripcio: "Description",
+                estat: "Status",
+                darreraOcurrencia: "Last time",
+                tipus: "Type",
+                missatge: "Message",
+                ocurrencies: "Times",
+                autor: "Author",
+                comentari: "Comment",
+                codi: "Code",
+                nom: "Name",
+                organ: "Managing body",
+                darreraModificacio: "Modified",
+                darrerComentari: "Last comment",
+            },
+            llista: {
+                TASQUES_PER_DATA_LIMIT: { titol: "Pending tasks by deadline", descripcio: "Pending tasks you take part in, from the earliest deadline to the latest." },
+                EXPEDIENTS_LLESTOS_TANCAR: { titol: "Oldest cases that could be closed", descripcio: "These cases pass the validations required to be closed." },
+                TASQUES_SENSE_ACTIVITAT: { titol: "Inactive tasks", descripcio: "Tasks with no changes or comments in the last {{dies}} days." },
+                DARRERES_INTEGRACIONS: { titol: "Latest integrations", descripcio: "Latest calls to external systems, successful or failed." },
+                DARRERES_EXCEPCIONS: { titol: "Latest exceptions", descripcio: "Most recently logged exceptions (those repeated within {{minuts}} min. are grouped).", descripcioSenseMinuts: "Most recently logged exceptions." },
+                DARRERS_COMENTARIS: { titol: "Latest comments on procedures or services", descripcio: "Most recent comments on the procedures or services you can view." },
+                PROCEDIMENTS_PENDENTS_REVISIO: { titol: "Procedures or services pending review", descripcio: "Procedures or services that have been waiting for review the longest." },
+                PROCEDIMENTS_REBUTJATS: { titol: "Rejected procedures or services", descripcio: "Most recently rejected procedures or services, with the last comment." },
+            },
+            indicador: {
+                EXPEDIENTS_AGAFATS: { titol: "Cases taken by me", descripcio: "Open cases you have taken." },
+                EXPEDIENTS_ANTICS: { titol: "Old cases", descripcio: "Open cases created more than {{dies}} days ago." },
+                EXPEDIENTS_OBERTS: { titol: "Open cases", descripcio: "Open cases you can view." },
+                EXPEDIENTS_TANCATS_RECENTS: { titol: "Recently closed cases", descripcio: "Cases closed in the last {{dies}} days." },
+                ALERTES_NO_LLEGIDES: { titol: "Unread alerts", descripcio: "Unread alerts of the cases you can view." },
+                ANOTACIONS_PENDENTS: { titol: "Pending registry entries", descripcio: "Registry entries pending processing." },
+                TASQUES_EN_CURS: { titol: "Tasks in progress", descripcio: "Started or taken tasks you take part in (responsible, delegate or observer)." },
+                TASQUES_PENDENTS: { titol: "Pending tasks", descripcio: "Tasks to start you take part in (responsible, delegate or observer)." },
+                TASQUES_VENCIMENT_PROPER: { titol: "Tasks due soon", descripcio: "Pending tasks due in the next {{dies}} days." },
+                TASQUES_FORA_TERMINI: { titol: "Overdue tasks", descripcio: "Pending or in-progress tasks past their deadline." },
+                TASQUES_SENSE_ACTIVITAT: { titol: "Inactive tasks", descripcio: "Tasks with no changes or comments in the last {{dies}} days." },
+                PROCEDIMENTS_PENDENTS_REVISIO: { titol: "Procedures or services pending review", descripcio: "Procedures or services in review status." },
+                PROCEDIMENTS_EN_DISSENY: { titol: "Procedures or services in design", descripcio: "Procedures or services in design status." },
+                PROCEDIMENTS_REBUTJATS: { titol: "Rejected procedures or services", descripcio: "Rejected procedures or services pending correction." },
+                PROCEDIMENTS_REVISATS: { titol: "Reviewed procedures or services", descripcio: "Reviewed and approved procedures or services." },
+                PROCEDIMENTS_ACTIUS: { titol: "Active procedures or services", descripcio: "Reviewed and active procedures or services of the entity." },
+                PROCEDIMENTS_INACTIUS: { titol: "Inactive procedures or services", descripcio: "Procedures or services that are not active or are being designed or reviewed." },
+                INTEGRACIONS_ERROR: { titol: "Integration errors (24 h)", descripcio: "Calls to external systems with errors in the last 24 hours." },
+                EXCEPCIONS: { titol: "Exceptions (24 h)", descripcio: "Exceptions logged with at least one occurrence in the last 24 hours." },
+                MEMORIA_LLIURE: { titol: "Free memory", descripcio: "Free Java virtual machine memory of the server that responded." },
+                DISC_LLIURE: { titol: "Free disk", descripcio: "Free space on the main disk of the server that responded." },
             },
         },
         accesibilitat: {

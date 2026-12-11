@@ -30,6 +30,7 @@ import es.caib.ripea.service.intf.dto.UsuariDto;
 import es.caib.ripea.service.intf.service.AplicacioService;
 import es.caib.ripea.service.intf.service.EntitatService;
 import es.caib.ripea.service.intf.service.SegonPlaService;
+import es.caib.ripea.service.intf.utils.Utils;
 
 /**
  * Controlador per a les consultes ajax dels usuaris normals.
@@ -152,7 +153,7 @@ public class AjaxUserController extends BaseUserController {
 		// If there is logo defined for entitat (in database) return it, if not return logo defined for application (in properties file)
 		byte [] logo = entitatActual.getLogoImgBytes() != null ? entitatActual.getLogoImgBytes() : entitatService.getLogo();
 		try {
-			writeFileToResponse(null, logo, response);
+			writeImatgeEntitat(logo, response);
 		} catch (Exception ex) {}
 		return null;
 	}
@@ -161,9 +162,17 @@ public class AjaxUserController extends BaseUserController {
 	public String getFaviconLogo(HttpServletRequest request, HttpServletResponse response) throws IOException {
 		EntitatDto entitatActual = EntitatHelper.getEntitatActual(request, entitatService);
 		try {
-			writeFileToResponse(null, entitatActual.getFaviconImgBytes(), response);
+			writeImatgeEntitat(entitatActual.getFaviconImgBytes(), response);
 		} catch (Exception ex) {}
 		return null;
+	}
+
+	/** El navegador dedueix el tipus de les imatges binàries, però un SVG només el pinta si s'indica. */
+	private void writeImatgeEntitat(byte[] imatge, HttpServletResponse response) throws IOException {
+		if (Utils.isSvg(imatge)) {
+			response.setContentType("image/svg+xml");
+		}
+		writeFileToResponse(null, imatge, response);
 	}
 
 	@RequestMapping(value = "/stats/{dataTextddmmyyyy}", method = RequestMethod.GET)

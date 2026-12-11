@@ -1,5 +1,6 @@
 package es.caib.ripea.back.controller;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -91,7 +92,7 @@ import io.micrometer.core.instrument.Timer;
 
 /**
  * Controlador per al manteniment de meta-expedients.
- * 
+ *
  * @author Limit Tecnologies <limit@limit.es>
  */
 @Controller
@@ -106,13 +107,13 @@ public class MetaExpedientController extends BaseAdminController {
 	@Autowired private AplicacioService aplicacioService;
 	@Autowired private PortafirmesFluxService portafirmesFluxService;
 	@Autowired private Validator validator;
-	
+
 	@RequestMapping(method = RequestMethod.GET)
 	public String get(
 			@CookieValue(value = COOKIE_PERMIS_DIRECTE, defaultValue = "false") boolean permisDirecte,
 			HttpServletRequest request,
 			Model model) {
-		
+
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		MetaExpedientFiltreCommand command = getFiltreCommand(request);
 		model.addAttribute(command);
@@ -121,10 +122,10 @@ public class MetaExpedientController extends BaseAdminController {
         model.addAttribute("isRolDissenyadorOrgan", RolHelper.isRolActualDissenyadorOrgan(request));
 		model.addAttribute("isRolAdminOrgan", RolHelper.isRolActualAdministradorOrgan(request));
 		model.addAttribute("isActiveGestioPermisPerAdminOrgan", Boolean.parseBoolean(aplicacioService.propertyFindByNom(PropertyConfig.ADMIN_ORGAN_GESTIO_PERMISOS)));
-		
+
 		model.addAttribute("nomCookiePermisDirecte", COOKIE_PERMIS_DIRECTE);
 		model.addAttribute("permisDirecteActive", permisDirecte);
-		
+
 		if (isRolAdmin) {
 			boolean revisioActiva = metaExpedientService.isRevisioActiva();
 			int count = metaExpedientService.countMetaExpedientsPendentRevisar(entitatActual.getId());
@@ -134,7 +135,7 @@ public class MetaExpedientController extends BaseAdminController {
 		}
 
 		model.addAttribute("isRevisioActiva", metaExpedientService.isRevisioActiva());
-		
+
 		return "metaExpedientList";
 	}
 
@@ -168,7 +169,7 @@ public class MetaExpedientController extends BaseAdminController {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		OrganGestorDto organActual = EntitatHelper.getOrganGestorActual(request);
 		MetaExpedientFiltreCommand filtreCommand = getFiltreCommand(request);
-		
+
 		MetaExpedientFiltreDto filtreDto = filtreCommand.asDto();
 		filtreDto.setRevisioEstats(new MetaExpedientRevisioEstatEnumDto[] { filtreCommand.getRevisioEstat() });
 
@@ -192,10 +193,10 @@ public class MetaExpedientController extends BaseAdminController {
 
 	@RequestMapping(value = "/{metaExpedientId}", method = RequestMethod.GET)
 	public String get(HttpServletRequest request, @PathVariable Long metaExpedientId, Model model) {
-		getMetaExpedient(request, metaExpedientId, model);		
+		getMetaExpedient(request, metaExpedientId, model);
 		return "metaExpedientForm";
 	}
-	
+
 	@RequestMapping(value = "/getDadesProcediment/{metaExpedientId}", method = RequestMethod.GET)
 	@ResponseBody
 	public MetaExpedientDto get(HttpServletRequest request, @PathVariable Long metaExpedientId) {
@@ -203,18 +204,18 @@ public class MetaExpedientController extends BaseAdminController {
 				EntitatHelper.getEntitatActual(request).getId(),
 				metaExpedientId);
 	}
-	
+
 	public void getMetaExpedient(HttpServletRequest request, Long metaExpedientId, Model model) {
-		
+
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 
 		MetaExpedientDto metaExpedient = null;
 		if (metaExpedientId != null)
 			metaExpedient = comprovarAccesMetaExpedient(request, metaExpedientId);
-		
+
 		MetaExpedientCommand command = null;
 		boolean isRolActualAdminOrgan = RolHelper.isRolActualAdministradorOrgan(request);
-		
+
 		if (metaExpedient != null) {
 			command = MetaExpedientCommand.asCommand(metaExpedient);
 		} else {
@@ -226,12 +227,12 @@ public class MetaExpedientController extends BaseAdminController {
 			}
 			command.setTipusClassificacio(TipusClassificacioEnumDto.SIA);
 		}
-		
+
 		command.setRolAdminOrgan(isRolActualAdminOrgan);
 		command.setEntitatId(entitatActual.getId());
 		model.addAttribute(command);
 		boolean isCarpetesDefecte = Boolean.parseBoolean(aplicacioService.propertyFindByNom(PropertyConfig.CARPETES_PER_DEFECTE));
-		
+
 		if (isCarpetesDefecte) {
 			List<ArbreDto<MetaExpedientCarpetaDto>> carpetes = null;
 			if (metaExpedientId != null)
@@ -240,7 +241,7 @@ public class MetaExpedientController extends BaseAdminController {
 				carpetes = new ArrayList<ArbreDto<MetaExpedientCarpetaDto>>();
 			model.addAttribute("carpetes", carpetes);
 		}
-		
+
 		if (metaExpedient != null && metaExpedientService.isRevisioActiva()) { // es tracta d'una modificació
 			if (RolHelper.isRolActualAdministradorOrgan(request)  && metaExpedient.getRevisioEstat() == MetaExpedientRevisioEstatEnumDto.REVISAT){
 				MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.adminOrgan.bloquejada.alerta"));
@@ -254,14 +255,14 @@ public class MetaExpedientController extends BaseAdminController {
 				model.addAttribute("consultar", true);
 			}
 		}
-		
+
 		model.addAttribute("isRolActualAdminOrgan", RolHelper.isRolActualAdministradorOrgan(request));
 		model.addAttribute("metaExpedientDto", metaExpedient);
 		model.addAttribute("tipus", EnumHelper.getOptionsForEnum(TipusClassificacioEnumDto.class, "tipus.classificacio."));
-		
+
 		fillFormModel(request, metaExpedient, model);
 	}
-	
+
 	@RequestMapping(method = RequestMethod.POST)
 	public String save(
 			HttpServletRequest request,
@@ -286,7 +287,7 @@ public class MetaExpedientController extends BaseAdminController {
 		}
 		String rolActual = RolHelper.getRolActual(request);
 		OrganGestorDto organActual = EntitatHelper.getOrganGestorActual(request);
-		
+
 		dto.setNotificacioActiva(true);
 
 		if (command.getId() != null) {
@@ -295,8 +296,8 @@ public class MetaExpedientController extends BaseAdminController {
 			MetaExpedientDto metaExpedient = comprovarAccesMetaExpedient(request, command.getId());
 			MetaExpedientRevisioEstatEnumDto estatAnterior = metaExpedient.getRevisioEstat();
 			metaExpedientService.update(entitatActual.getId(), dto, rolActual, estatAnterior, organActual != null ? organActual.getId() : null);
-		
-			if (rolActual.equals("IPA_ORGAN_ADMIN") && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
+
+			if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual) && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
 				MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.alerta"));
 			}
 			return getModalControllerReturnValueSuccess(
@@ -314,13 +315,13 @@ public class MetaExpedientController extends BaseAdminController {
 						organActual != null ? organActual.getId() : null);
 
 				CrearReglaResponseDto crearReglaResponse = metaExpedientDto.getCrearReglaResponse();
-				
+
 				MissatgesHelper.success(
 						request,
 						getMessage(request,
 								"metaexpedient.controller.creat.ok",
 								new Object[] { command.getNom() }));
-				
+
 				if (crearReglaResponse != null) {
 					if (crearReglaResponse.getStatus() == StatusEnumDto.OK) {
 						MissatgesHelper.success(
@@ -360,7 +361,7 @@ public class MetaExpedientController extends BaseAdminController {
 			}
 		}
 	}
-	
+
 	@RequestMapping(value = "/calculateClassificacioId/{organGestorId}", method = RequestMethod.GET)
 	@ResponseBody
 	public String calculateClassificacioId(
@@ -370,21 +371,21 @@ public class MetaExpedientController extends BaseAdminController {
 		OrganGestorDto organGestor = organGestorService.findById(entitatActual.getId(), organGestorId);
 		return organGestor.getCodi() +  "_PRO_" + String.format("%030d", System.currentTimeMillis()) + "3F";
 	}
-	
+
 	@RequestMapping(value = "/checkIfExistsInRolsac/{codiSia}", method = RequestMethod.GET)
 	@ResponseBody
 	public JsonResponse checkIfExistsInRolsac(
 			HttpServletRequest request,
 			@PathVariable String codiSia) {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisos(request);
-		
+
 		String codiDir3;
 		if (RolHelper.isRolActualAdministradorOrgan(request)) {
 			codiDir3 = EntitatHelper.getOrganGestorActual(request).getCodi();
 		} else {
 			codiDir3 = entitatActual.getUnitatArrel();
 		}
-		
+
 		ProcedimentDto procedimentDto = null;
 		try {
 			procedimentDto = metaExpedientService.findProcedimentByCodiSia(
@@ -395,35 +396,35 @@ public class MetaExpedientController extends BaseAdminController {
 			logger.error("Error al comprobar procediment en ROLSAC", e);
 			return new JsonResponse(true, null);
 		}
-		
+
 		if (procedimentDto == null) {
 			return new JsonResponse(false);
 		} else {
 			return new JsonResponse(true);
 		}
 	}
-	
+
 	@RequestMapping(value = "/{metaExpedientId}/export", method = RequestMethod.GET)
 	public String export(HttpServletRequest request, HttpServletResponse response, @PathVariable Long metaExpedientId) {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
-		
+
 		MetaExpedientDto metaExpedient = comprovarAccesMetaExpedient(request, metaExpedientId);
-		
+
 		String json = metaExpedientService.export(
 				entitatActual.getId(),
 				metaExpedientId,
 				EntitatHelper.getOrganGestorActualId(request));
 
 		try {
-			
+
 			String fileNom = metaExpedient.getCodi().replaceAll("[^a-zA-Z0-9-]", "_");
 			if (fileNom.length() > 60) {
 				fileNom = fileNom.substring(0, 60);
 			}
-			
+
 			response.setContentType("application/json; charset=UTF-8");
 			response.setCharacterEncoding("UTF-8");
-			
+
 			writeFileToResponse(
 					fileNom + "_export.json",
 					json.getBytes(StandardCharsets.UTF_8),
@@ -434,7 +435,7 @@ public class MetaExpedientController extends BaseAdminController {
 
 		return null;
 	}
-	
+
 	@RequestMapping(value = "/importFitxer", method = RequestMethod.GET)
 	public String importFitxerGet(
 			HttpServletRequest request,
@@ -444,7 +445,7 @@ public class MetaExpedientController extends BaseAdminController {
 		model.addAttribute("isRolAdminOrgan", isRolAdminOrgan);
 		return "importMetaExpedientFileForm";
 	}
-	
+
 	@RequestMapping(value = "/importFitxer", method = RequestMethod.POST)
 	public String importFitxerPost(
 			HttpServletRequest request,
@@ -459,19 +460,19 @@ public class MetaExpedientController extends BaseAdminController {
 		if (bindingResult.hasErrors()) {
 			return "importMetaExpedientFileForm";
 		}
-		
+
 		MetaExpedientExportDto metaExpedientExport = Utils.convertirJsonToMetaExpedientDto(command.getFile().getBytes());
-		
+
 		MetaExpedientImportEditCommand metaExpedientImportEditCommand = new MetaExpedientImportEditCommand();
 		fillImportEditForm(metaExpedientExport, model, entitatActual, request, metaExpedientImportEditCommand);
-		
+
 		request.getSession().setAttribute(SESSION_ATTRIBUTE_IMPORT_TEMPORAL, metaExpedientExport);
-		
+
 		model.addAttribute("tipus", EnumHelper.getOptionsForEnum(TipusClassificacioEnumDto.class, "tipus.classificacio."));
-		
+
 		return "importMetaExpedientEditForm";
 	}
-	
+
 	@RequestMapping(value = "/importFitxerEditJson", method = RequestMethod.POST)
 	@ResponseBody
 	public List<ObjectError> importFitxerEditPostJson(
@@ -479,9 +480,9 @@ public class MetaExpedientController extends BaseAdminController {
 			@RequestBody String commandStr,
 			BindingResult bindingResult,
 			Model model) throws JsonParseException, IOException {
-		
+
 		Timer.Sample sample = Timer.start(aplicacioService.getMeterRegistry());
-		
+
 		ObjectMapper objectMapper = new ObjectMapper();
 		objectMapper.configure(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY, true);
 		MetaExpedientImportEditCommand command = objectMapper.readValue(commandStr, MetaExpedientImportEditCommand.class);
@@ -491,13 +492,13 @@ public class MetaExpedientController extends BaseAdminController {
 		if (bindingResult.hasErrors()) {
 			return bindingResultToJquery(request, bindingResult);
 		}
-		
+
 		try {
-			
+
 			MetaExpedientExportDto metaExpedientExport = (MetaExpedientExportDto) request.getSession().getAttribute(SESSION_ATTRIBUTE_IMPORT_TEMPORAL);
 			String rolActual = RolHelper.getRolActual(request);
 			EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
-			
+
 			//El JSON original té documents
 			if (metaExpedientExport.getMetaDocuments() != null) {
 				//Recuperam totes les plantilles disponibles a PF
@@ -517,7 +518,7 @@ public class MetaExpedientController extends BaseAdminController {
 							}
 							if (!trobat) {
 								MissatgesHelper.warning(
-										request, 
+										request,
 										getMessage(
 												request,
 												"metaexpedient.import.controller.fluxIdNotFound",
@@ -537,7 +538,7 @@ public class MetaExpedientController extends BaseAdminController {
 					}
 				}
 			}
-			
+
 			if (command.getTasques() != null) {
 				for (MetaExpedientTascaCommand metaExpedientTascaCommand : command.getTasques()) {
 					for (MetaExpedientTascaDto metaExpedientTascaDto : metaExpedientExport.getTasques()) {
@@ -547,7 +548,7 @@ public class MetaExpedientController extends BaseAdminController {
 					}
 				}
 			}
-			
+
 			metaExpedientExport.setId(command.getId());
 			metaExpedientExport.setCodi(command.getCodi());
 			metaExpedientExport.setNom(command.getNom());
@@ -567,7 +568,7 @@ public class MetaExpedientController extends BaseAdminController {
 			} else {
 				metaExpedientExport.setOrganGestor(null);
 			}
-			
+
 			String messageSuccess = null;
 			if (metaExpedientExport.getId()==null) {
 				metaExpedientService.createFromImport(entitatActual.getId(), metaExpedientExport, rolActual, EntitatHelper.getOrganGestorActualId(request));
@@ -578,13 +579,13 @@ public class MetaExpedientController extends BaseAdminController {
 			}
 
 			MissatgesHelper.success(request, getMessage(request, messageSuccess, new String[] {command.getNom() }));
-			
+
 			aplicacioService.stopTimer(sample, "METRICS@Subsystem_Procediment.import", "resultado", "exito");
-			
+
 			return null;
-			
+
 		} catch (Exception e) {
-			
+
 			logger.error("Error al importar procediment", e);
 			MissatgesHelper.error(
 					request,
@@ -593,16 +594,16 @@ public class MetaExpedientController extends BaseAdminController {
 							"metaexpedient.import.controller.import.error",
 							new Object[] { command.getNom(), ExceptionHelper.getRootCauseOrItself(e).getMessage() }),
 					e);
-			aplicacioService.stopTimer(sample, "METRICS@Subsystem_Procediment.import", "resultado", "error");			
+			aplicacioService.stopTimer(sample, "METRICS@Subsystem_Procediment.import", "resultado", "error");
 			return null;
-			
+
 		} finally {
 			request.getSession().removeAttribute(SESSION_ATTRIBUTE_IMPORT_TEMPORAL);
 		}
 	}
-	
+
 	private void fillImportEditForm(MetaExpedientExportDto metaExpedientExport, Model model, EntitatDto entitatActual, HttpServletRequest request, MetaExpedientImportEditCommand metaExpedientImportEditCommand) {
-		
+
 		if (metaExpedientExport.getMetaDocuments()!=null) {
 			for (MetaDocumentDto metaDocumentDto : metaExpedientExport.getMetaDocuments()) {
 				if (metaDocumentDto.getPortafirmesFluxTipus() == MetaDocumentFirmaFluxTipusEnumDto.SIMPLE && metaDocumentDto.getPortafirmesResponsables() != null && metaDocumentDto.getPortafirmesResponsables().length != 0) {
@@ -615,12 +616,12 @@ public class MetaExpedientController extends BaseAdminController {
 						}
 					}
 					metaDocumentDto.setPortafirmesResponsables(respons.toArray(new String[0]));
-					
+
 					metaExpedientImportEditCommand.getMetaDocuments().add(ConversioTipusHelper.convertir(metaDocumentDto, MetaDocumentCommand.class));
 				}
 			}
 		}
-		
+
 		if (metaExpedientExport.getEstats()!=null) {
 			for (ExpedientEstatDto expedientEstatDto : metaExpedientExport.getEstats()) {
 				if (expedientEstatDto.getResponsableCodi() != null) {
@@ -633,14 +634,14 @@ public class MetaExpedientController extends BaseAdminController {
 						} else {
 							logger.error("Pocediment import. Error al cercar usuari per estat", e);
 						}
-						
+
 						expedientEstatDto.setResponsableCodi(null);
 					}
 					metaExpedientImportEditCommand.getEstats().add(ConversioTipusHelper.convertir(expedientEstatDto, ExpedientEstatCommand.class));
 				}
 			}
 		}
-		
+
 		if (metaExpedientExport.getTasques()!=null) {
 			for (MetaExpedientTascaDto metaExpedientTascaDto : metaExpedientExport.getTasques()) {
 				if (metaExpedientTascaDto.getResponsable() != null) {
@@ -659,12 +660,12 @@ public class MetaExpedientController extends BaseAdminController {
 				}
 			}
 		}
-		
+
 		metaExpedientImportEditCommand.setCodi(metaExpedientExport.getCodi());
 		metaExpedientImportEditCommand.setNom(metaExpedientExport.getNom());
 		metaExpedientImportEditCommand.setDescripcio(metaExpedientExport.getDescripcio());
-		
-		TipusClassificacioEnumDto tipus = metaExpedientExport.getTipusClassificacio() != null ? metaExpedientExport.getTipusClassificacio() : TipusClassificacioEnumDto.SIA; 
+
+		TipusClassificacioEnumDto tipus = metaExpedientExport.getTipusClassificacio() != null ? metaExpedientExport.getTipusClassificacio() : TipusClassificacioEnumDto.SIA;
 		metaExpedientImportEditCommand.setTipusClassificacio(tipus);
 		if (tipus == TipusClassificacioEnumDto.SIA) {
 			metaExpedientImportEditCommand.setClassificacioSia(metaExpedientExport.getClassificacio());
@@ -673,13 +674,13 @@ public class MetaExpedientController extends BaseAdminController {
 		}
 
 		metaExpedientImportEditCommand.setSerieDocumental(metaExpedientExport.getSerieDocumental());
-		
+
 		metaExpedientImportEditCommand.setComu(metaExpedientExport.isComu());
 		if (!metaExpedientExport.isComu()) {
 			OrganGestorDto organGestorDto = null;
 			try {
 				organGestorDto = organGestorService.findItemByEntitatAndCodi(entitatActual.getId(), metaExpedientExport.getOrganGestor().getCodi());
-				
+
 				if (RolHelper.isRolAmbFiltreOrgan(request)) {
 					List<OrganGestorDto> organs = organGestorService.findAccessiblesUsuariActualRolAdminOrDisseny(entitatActual.getId(), organGestorDto.getId());
 					if (organs == null || organs.isEmpty()) {
@@ -702,11 +703,11 @@ public class MetaExpedientController extends BaseAdminController {
 		model.addAttribute("isObligarInteressatActiu", isObligarInteressatActiu());
 		model.addAttribute(metaExpedientImportEditCommand);
 		model.addAttribute("hasPermisAdmComu", hasPermisAdmComu(request));
-		
+
 		//Procediments possibles per actualitzar, depen del rol
-		
+
 		OrganGestorDto organActual = EntitatHelper.getOrganGestorActual(request);
-		
+
 		PaginaDto<MetaExpedientDto> metaExps = metaExpedientService.findByEntitatOrOrganGestor(
 				entitatActual.getId(),
 				organActual == null ? null : organActual.getId(),
@@ -715,40 +716,40 @@ public class MetaExpedientController extends BaseAdminController {
 				Utils.sensePaginacio(),
 				RolHelper.getRolActual(request),
 				hasPermisAdmComu(request));
-		
+
 		model.addAttribute("procedimentsActuals", metaExps.getContingut());
 	}
-	
-	private void importEditValidation(			
+
+	private void importEditValidation(
 			HttpServletRequest request,
 			MetaExpedientImportEditCommand command,
 			BindingResult bindingResult) {
-		
+
 		validator.validate(command, bindingResult);
-		
-		if (command.getTipusClassificacio()!=null && 
+
+		if (command.getTipusClassificacio()!=null &&
 			command.getTipusClassificacio().equals(TipusClassificacioEnumDto.ID) &&
 			Utils.isEmpty(command.getClassificacioId())) {
 			bindingResult.reject("classificacioId", "metaexpedient.import.form.validation.notId");
 		}
-		
-		if (command.getTipusClassificacio()!=null && 
+
+		if (command.getTipusClassificacio()!=null &&
 			command.getTipusClassificacio().equals(TipusClassificacioEnumDto.SIA) &&
 			Utils.isEmpty(command.getClassificacioSia())) {
 			bindingResult.reject("classificacioSia", "metaexpedient.import.form.validation.notSia");
 		}
-		
+
 		if (!command.isComu() && command.getOrganGestorId() == null) {
 			bindingResult.reject("organGestorId", "metaexpedient.import.form.validation.organ.obligatori");
 		}
-		
+
 		for (int i = 0; i < command.getMetaDocuments().size(); i++) {
 			MetaDocumentCommand metaDocumentCommand = command.getMetaDocuments().get(i);
 			if (metaDocumentCommand.isFirmaPortafirmesActiva() && metaDocumentCommand.getPortafirmesFluxTipus() == MetaDocumentFirmaFluxTipusEnumDto.SIMPLE && (metaDocumentCommand.getPortafirmesResponsables() == null || metaDocumentCommand.getPortafirmesResponsables().length == 0)) {
 				bindingResult.rejectValue("metaDocuments[" + i + "].portafirmesResponsables", "NotNull");
 			}
 		}
-		
+
 		List<MetaExpedientDto> metaExpedients = metaExpedientService.findByClassificacio(
 				command.getEntitatId(),
 				command.getClassificacioSia());
@@ -770,7 +771,7 @@ public class MetaExpedientController extends BaseAdminController {
 			bindingResult.reject("classificacioSia", "metaexpedient.import.form.validation.codisia.repetit");
 		}
 	}
-	
+
 	@RequestMapping(value = "/importRolsac", method = RequestMethod.GET)
 	public String importRolsacGet(
 			HttpServletRequest request,
@@ -779,13 +780,13 @@ public class MetaExpedientController extends BaseAdminController {
 
 		boolean isRolAdminOrgan = RolHelper.isRolActualAdministradorOrgan(request);
 		model.addAttribute("isRolAdminOrgan", isRolAdminOrgan);
-		
+
 		model.addAttribute(new MetaExpedientImportRolsacCommand());
-		
+
 		return "importMetaExpedientRolsacForm";
 	}
-	
-	
+
+
 	@RequestMapping(value = "/importRolsac", method = RequestMethod.POST)
 	public String importRolsacPost(
 			HttpServletRequest request,
@@ -798,7 +799,7 @@ public class MetaExpedientController extends BaseAdminController {
 		}
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		getMetaExpedient(request, null, model);
-		
+
 		String codiDir3;
 		if (RolHelper.isRolActualAdministradorOrgan(request)) {
 			codiDir3 = EntitatHelper.getOrganGestorActual(request).getCodi();
@@ -807,11 +808,11 @@ public class MetaExpedientController extends BaseAdminController {
 		}
 //		codiDir3 = "A04003003";
 //		command.setClassificacio("879427");
-		
+
 		try {
-			
+
 			ProcedimentDto procedimentDto = metaExpedientService.findProcedimentByCodiSia(entitatActual.getId(), codiDir3, command.getClassificacioSia());
-			
+
 			if (procedimentDto == null) {
 				return getModalControllerReturnValueWarning(
 						request,
@@ -819,18 +820,18 @@ public class MetaExpedientController extends BaseAdminController {
 						"metaexpedient.form.import.rolsac.no.results",
 						null);
 			}
-			
+
 			if (RolHelper.isRolActualAdministradorOrgan(request)) {
 				if (procedimentDto.isComu() && !organGestorService.hasPermisAdminComu(EntitatHelper.getOrganGestorActual(request).getId())) {
 					MissatgesHelper.warning(
-							request, 
+							request,
 							getMessage(
-									request, 
+									request,
 									"metaexpedient.form.import.rolsac.no.permis.admin.coumns",
 									new Object[] {command.getClassificacioSia()}));
 				}
 			}
-			
+
 			MetaExpedientCommand metaExpedientCommand = (MetaExpedientCommand)model.asMap().get("metaExpedientCommand");
 			metaExpedientCommand.setClassificacioSia(command.getClassificacioSia());
 			metaExpedientCommand.setNom(procedimentDto.getNom());
@@ -839,7 +840,7 @@ public class MetaExpedientController extends BaseAdminController {
 			if (!procedimentDto.isComu()) {
 				metaExpedientCommand.setOrganGestorId(procedimentDto.getOrganId());
 			}
-			
+
 		} catch (Exception e) {
 			logger.error("Error al importar metaexpedient desde ROLSAC", e);
 			return getModalControllerReturnValueError(
@@ -849,16 +850,16 @@ public class MetaExpedientController extends BaseAdminController {
 					new Object[] {ExceptionHelper.getRootCauseOrItself(e).getMessage()},
 					e);
 		}
-		
+
 		return "metaExpedientForm";
 	}
-	
+
 	@RequestMapping(value = "/{metaExpedientId}/regla", method = RequestMethod.GET)
 	public String getRegla(
 			HttpServletRequest request,
 			@PathVariable Long metaExpedientId,
 			Model model) {
-		
+
 		try {
 			EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 			MetaExpedientDto metaExpedient = metaExpedientService.findById(entitatActual.getId(), metaExpedientId);
@@ -875,10 +876,10 @@ public class MetaExpedientController extends BaseAdminController {
 					e);
 
 		}
-		
+
 		return "metaExpedientReglaDetall";
 	}
-	
+
 	@RequestMapping(value = "/{metaExpedientId}/reglaCrear", method = RequestMethod.GET)
 	public String reglaCrear(HttpServletRequest request, @PathVariable Long metaExpedientId, Model model) {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
@@ -886,12 +887,12 @@ public class MetaExpedientController extends BaseAdminController {
 		CrearReglaResponseDto crearReglaResponseDto = metaExpedientService.reintentarCreacioReglaDistribucio(
 				entitatActual.getId(),
 				metaExpedientId);
-		
+
 		String message = getMessage(
-				request, 
+				request,
 				"metaexpedient.controller.regla.crear.result",
 				new Object[] { crearReglaResponseDto.getMsgEscapeXML() });
-		
+
 		if (crearReglaResponseDto.getStatus() == StatusEnumDto.OK) {
 			MissatgesHelper.success(request, message);
 		} else if (crearReglaResponseDto.getStatus() == StatusEnumDto.WARNING) {
@@ -899,16 +900,16 @@ public class MetaExpedientController extends BaseAdminController {
 		} else {
 			MissatgesHelper.error(request, message);
 		}
-		
+
 		MetaExpedientDto metaExpedient = metaExpedientService.findById(entitatActual.getId(), metaExpedientId);
 		ReglaDistribucioDto regla = metaExpedientService.consultarReglaDistribucio(metaExpedientId);
 		model.addAttribute("regla", regla);
 		model.addAttribute("metaExpedient", metaExpedient);
-		
+
 		return "metaExpedientReglaDetall";
-		
+
 	}
-	
+
 	@RequestMapping(value = "/{metaExpedientId}/canviarEstatReglaDistribucio/{activa}", method = RequestMethod.GET)
 	public String reglaActivar(
 			HttpServletRequest request,
@@ -918,47 +919,47 @@ public class MetaExpedientController extends BaseAdminController {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 
 		CrearReglaResponseDto crearReglaResponseDto = metaExpedientService.canviarEstatReglaDistribucio(
-				metaExpedientId, 
+				metaExpedientId,
 				activa);
-		
+
 		String message = getMessage(
-				request, 
+				request,
 				"metaexpedient.controller.regla.crear.result",
 				new Object[] { crearReglaResponseDto.getMsgEscapeXML() });
 		if (crearReglaResponseDto.getStatus() == StatusEnumDto.OK) {
-			
+
 			MissatgesHelper.success(
-					request, 
+					request,
 					message);
 
 		} else if (crearReglaResponseDto.getStatus() == StatusEnumDto.WARNING) {
-			
+
 			MissatgesHelper.warning(
-					request, 
+					request,
 					message);
-			
+
 
 		} else {
 			MissatgesHelper.error(
-					request, 
+					request,
 					message);
 		}
-		
+
 		MetaExpedientDto metaExpedient = metaExpedientService.findById(entitatActual.getId(), metaExpedientId);
 		ReglaDistribucioDto regla = metaExpedientService.consultarReglaDistribucio(metaExpedientId);
 		model.addAttribute("regla", regla);
 		model.addAttribute("metaExpedient", metaExpedient);
-		
+
 		return "metaExpedientReglaDetall";
-		
+
 	}
-	
-	
+
+
 
 	@RequestMapping(value = "/{metaExpedientCarpetaId}/deleteCarpeta", method = RequestMethod.GET)
 	@ResponseBody
 	public void deleteCarpeta(
-			HttpServletRequest request, 
+			HttpServletRequest request,
 			@PathVariable Long metaExpedientCarpetaId) {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		metaExpedientService.deleteCarpetaMetaExpedient(
@@ -988,10 +989,10 @@ public class MetaExpedientController extends BaseAdminController {
 		MetaExpedientDto metaExpedientDto = metaExpedientService.updateActiu(
 				entitatActual.getId(),
 				metaExpedientId,
-				true, 
+				true,
 				rolActual, organActual != null ? organActual.getId() : null);
-		
-		if (rolActual.equals("IPA_ORGAN_ADMIN") && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
+
+		if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual) && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
 			MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.alerta"));
 		}
 		return getAjaxControllerReturnValueSuccess(
@@ -1011,10 +1012,10 @@ public class MetaExpedientController extends BaseAdminController {
 		MetaExpedientDto metaExpedientDto = metaExpedientService.updateActiu(
 				entitatActual.getId(),
 				metaExpedientId,
-				false, 
+				false,
 				rolActual, organActual != null ? organActual.getId() : null);
-		
-		if (rolActual.equals("IPA_ORGAN_ADMIN") && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
+
+		if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual) && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
 			MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.alerta"));
 		}
 		return getAjaxControllerReturnValueSuccess(
@@ -1067,7 +1068,7 @@ public class MetaExpedientController extends BaseAdminController {
 			}
 		}
 	}
-	
+
 	@RequestMapping(value = "/{metaExpedientId}/marcarPendentRevisio", method = RequestMethod.GET)
 	public String marcarPendentRevisio(HttpServletRequest request, @PathVariable Long metaExpedientId) {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
@@ -1076,23 +1077,23 @@ public class MetaExpedientController extends BaseAdminController {
 		metaExpedientService.marcarPendentRevisio(
 				entitatActual.getId(),
 				metaExpedientId, organActual != null ? organActual.getId() : null);
-		
+
 		return getAjaxControllerReturnValueSuccess(
 				request,
 				"redirect:../../metaExpedient",
 				"metaexpedient.controller.marcar.pendent.ok");
 	}
-	
+
 	@RequestMapping(value = "/{metaExpedientId}/marcarProcesDisseny", method = RequestMethod.GET)
 	public String marcarProcesDisseny(HttpServletRequest request, @PathVariable Long metaExpedientId) {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		comprovarAccesMetaExpedient(request, metaExpedientId);
-		
+
 		metaExpedientService.marcarProcesDisseny(
 				entitatActual.getId(),
-				metaExpedientId, 
+				metaExpedientId,
 				EntitatHelper.getOrganGestorActualId(request));
-		
+
 		return getAjaxControllerReturnValueSuccess(
 				request,
 				"redirect:../../metaExpedient",
@@ -1105,9 +1106,9 @@ public class MetaExpedientController extends BaseAdminController {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		return metaExpedientService.findByEntitat(entitatActual.getId());
 	}
-	
 
-	
+
+
 	@RequestMapping(value = "/findPerLectura", method = RequestMethod.GET)
 	@ResponseBody
 	public List<MetaExpedientDto> findPerLectura(
@@ -1115,26 +1116,26 @@ public class MetaExpedientController extends BaseAdminController {
 			@RequestParam(value = "organId", required = false) Long organId,
 			Model model) {
 		long t0 = System.currentTimeMillis();
-		
+
 		if (aplicacioService.mostrarLogsRendiment())
 			logger.info("MetaExpedientController.findPerLectura start ( organId=" + organId +  ")");
-		
+
 		EntitatDto entitatActual = getEntitatActualComprovantPermisos(request);
-		
+
 		List<MetaExpedientDto> metaExpedientsPermisLectura = metaExpedientService.findActius(
 				entitatActual.getId(),
 				null,
 				RolHelper.getRolActual(request),
 				organId != null,
 				organId);
-		
+
     	if (aplicacioService.mostrarLogsRendiment())
     		logger.info("MetaExpedientController.findPerLectura end:  " + (System.currentTimeMillis() - t0) + " ms");
 
 		return metaExpedientsPermisLectura;
 	}
-	
-	
+
+
 	@RequestMapping(value = "/{metaExpedientId}/comentaris", method = RequestMethod.GET)
 	public String comentaris(
 			HttpServletRequest request,
@@ -1146,17 +1147,17 @@ public class MetaExpedientController extends BaseAdminController {
 				metaExpedientService.findById(
 						entitatActual.getId(),
 						metaExpedientId));
-		
+
 		UsuariDto usuariActual = aplicacioService.getUsuariActual();
 		model.addAttribute(
 				"usuariActual",
 				usuariActual);
-		
+
 		return "metaExpedientComentaris";
-	}	
-	
-	
-	
+	}
+
+
+
 	@RequestMapping(value = "/{metaExpedientId}/comentaris/publicar", method = RequestMethod.POST)
 	@ResponseBody
 	public List<MetaExpedientComentariDto> publicarComentari(
@@ -1165,18 +1166,18 @@ public class MetaExpedientController extends BaseAdminController {
 			@RequestParam String text,
 			Model model) {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisos(request);
-		
+
 		if (text != null && !text.isEmpty()) {
 			metaExpedientService.publicarComentariPerMetaExpedient(entitatActual.getId(), metaExpedientId, text, RolHelper.getRolActual(request));
 		}
-			
+
 		List<MetaExpedientComentariDto> coms = metaExpedientService.findComentarisPerMetaExpedient(
-				entitatActual.getId(), 
+				entitatActual.getId(),
 				metaExpedientId,
 				RolHelper.getRolActual(request));
 		return coms;
 	}
-	
+
 
 	private MetaExpedientFiltreCommand getFiltreCommand(
 			HttpServletRequest request) {
@@ -1191,10 +1192,10 @@ public class MetaExpedientController extends BaseAdminController {
 					SESSION_ATTRIBUTE_FILTRE,
 					filtreCommand);
 		}
-		
+
 		Cookie cookie = WebUtils.getCookie(request, COOKIE_PERMIS_DIRECTE);
 		filtreCommand.setPermisDirecteActive(cookie != null && "true".equals(cookie.getValue()));
-		
+
 		return filtreCommand;
 	}
 
@@ -1230,7 +1231,7 @@ public class MetaExpedientController extends BaseAdminController {
 			model.addAttribute("organDisponible", organGestorsList.get(0));
 		}
 		model.addAttribute("organsGestors", organGestorsList);
-		
+
 		model.addAttribute("tipus", EnumHelper.getOptionsForEnum(TipusClassificacioEnumDto.class, "tipus.classificacio."));
 
 		model.addAttribute("isObligarInteressatActiu", isObligarInteressatActiu());
@@ -1281,10 +1282,10 @@ public class MetaExpedientController extends BaseAdminController {
 		EntitatDto entitat = getEntitatActualComprovantPermisos(request);
 		return metaExpedientService.getProgresActualitzacio(entitat.getCodi());
 	}
-	
+
 	private boolean isObligarInteressatActiu() {
 		return aplicacioService.propertyBooleanFindByKey(PropertyConfig.PERMETRE_OBLIGAR_INTERESSAT);
 	}
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(MetaExpedientController.class);
 }

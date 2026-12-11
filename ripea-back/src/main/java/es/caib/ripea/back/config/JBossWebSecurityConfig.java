@@ -14,9 +14,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnWarDeployme
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.security.authentication.AuthenticationDetailsSource;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -52,7 +49,7 @@ import java.util.Set;
 
 /**
  * Configuració de Spring Security per a desplegar l'aplicació sobre JBoss.
- * 
+ *
  * @author Limit Tecnologies
  */
 @Slf4j
@@ -148,8 +145,8 @@ public class JBossWebSecurityConfig extends BaseWebSecurityConfig {
 			@Override
 			public PreAuthenticatedGrantedAuthoritiesWebAuthenticationDetails buildDetails(HttpServletRequest context) {
 				Collection<String> j2eeUserRoles = getUserRoles(context);
-				if (!j2eeUserRoles.contains("tothom")) {
-					j2eeUserRoles.add("tothom");
+				if (!j2eeUserRoles.contains(BaseConfig.ROLE_USER)) {
+					j2eeUserRoles.add(BaseConfig.ROLE_USER);
 				}
 				logger.debug("Roles from ServletRequest for " + context.getUserPrincipal().getName() + ": " + j2eeUserRoles);
 				PreAuthenticatedGrantedAuthoritiesWebAuthenticationDetails result;

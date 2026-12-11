@@ -10,6 +10,7 @@ import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
 import javax.persistence.FetchType;
+import javax.persistence.ForeignKey;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
@@ -66,8 +67,9 @@ public class MetaExpedientTascaResourceEntity extends BaseAuditableEntity<MetaEx
     private MetaExpedientEstatResourceEntity estatFinalitzarTasca;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "meta_expedient_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_metaexptas_fk")
+    @JoinColumn(
+            name = "meta_expedient_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_metaexptas_fk"))
     private MetaExpedientResourceEntity metaExpedient;
 
     @OneToMany(

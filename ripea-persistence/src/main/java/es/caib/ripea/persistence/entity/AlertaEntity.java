@@ -5,7 +5,6 @@ package es.caib.ripea.persistence.entity;
 
 import es.caib.ripea.service.intf.config.BaseConfig;
 import org.apache.commons.lang3.StringUtils;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -30,8 +29,9 @@ public class AlertaEntity extends RipeaAuditable<Long> {
 	@Column(name = "llegida", nullable = false)
 	private Boolean llegida;
 	@ManyToOne(optional = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "contingut_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "contingut_alerta_fk")
+	@JoinColumn(
+			name = "contingut_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "contingut_alerta_fk"))
 	protected ContingutEntity contingut;
 
 	public String getText() {
@@ -53,7 +53,7 @@ public class AlertaEntity extends RipeaAuditable<Long> {
 			boolean llegida) {
 		this.text = text;
 		this.error = StringUtils.abbreviate(error, ERROR_MAX_LENGTH);
-		this.llegida = new Boolean(llegida);
+		this.llegida = Boolean.valueOf(llegida);
 	}
 	public void updateContingut(
 			ContingutEntity contingut) {
@@ -81,7 +81,7 @@ public class AlertaEntity extends RipeaAuditable<Long> {
 			built = new AlertaEntity();
 			built.text	= StringUtils.abbreviate(text , TEXT_MAX_LENGTH);
 			built.error = StringUtils.abbreviate(error, ERROR_MAX_LENGTH);
-			built.llegida = new Boolean(llegida);
+			built.llegida = Boolean.valueOf(llegida);
 			built.contingut = contingut;
 		}
 		public AlertaEntity build() {

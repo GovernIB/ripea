@@ -15,6 +15,8 @@ import useVisualitzar from "../actions/Visualitzar.tsx";
 import useAnnexFirma from "./AnnexFirma.tsx";
 import { icons as iconsAppMenu } from '@src/util/icons';
 import {icons} from "@src/util/icons.ts";
+import { useCloseDialogButtons } from "@src/util/buttonsOverride.tsx";
+import {InteressatCell} from '@src/components/PersonaCell.tsx';
 
 const Resum = (props:any) => {
     const { entity, setNumInteressats, setNumAnnexos } = props;
@@ -133,11 +135,7 @@ const interessatsColumns = [
     {
         field: 'nom',
         flex: 1,
-        valueFormatter: (value:any, row:any) => {
-            return row?.tipus == 'PERSONA_FISICA'
-                ? value + " " + row?.llinatge1 + " " + row?.llinatge2
-                : row?.raoSocial;
-        },
+        renderCell: (params:any) => <InteressatCell interessat={params?.row} senseDocument/>,
     },
 ];
 
@@ -347,7 +345,7 @@ const useAnotacioDetail = () => {
     //undefined = encara no consultat a l'Arxiu; null = consultat i sense dades
     const [justificant, setJustificant] = useState<any>();
 
-    const handleOpen = (id:any, row:any) => {
+    const handleOpen = (_id:any, row:any) => {
         setEntity(row);
         setJustificant(undefined);
         setOpen(true);
@@ -378,13 +376,13 @@ const useAnotacioDetail = () => {
         {
             value: "interessats",
             label: t('page.anotacio.tabs.interessats'),
-            content: <Interessats entity={entity?.registreInfo} onRowCountChange={setNumInteressats}/>,
+            content: <Interessats entity={entity?.registreInfo} onRowCountChange={setNumInteressats} autoHeight/>,
             badge: numInteressats,
         },
         {
             value: "annexos",
             label: t('page.anotacio.tabs.annexos'),
-            content: <Annexos entity={entity?.registreInfo} onRowCountChange={setNumAnnexos}/>,
+            content: <Annexos entity={entity?.registreInfo} onRowCountChange={setNumAnnexos} autoHeight/>,
             badge: numAnnexos,
         },
         {
@@ -395,6 +393,7 @@ const useAnotacioDetail = () => {
         },
     ]
 
+    const closeButtons = useCloseDialogButtons('close');
     const dialog =
         <MuiDialog
             open={open}
@@ -402,13 +401,7 @@ const useAnotacioDetail = () => {
             title={t('page.anotacio.detall.title')}
             componentProps={{ fullWidth: true, maxWidth: 'lg' }}
             dialogContentProps={{ sx: { height: '100%', px: 2, py: 0 } }}
-            buttons={[
-                {
-                    value: 'close',
-                    text: t('common.close'),
-                    componentProps: { variant: 'outlined' }
-                },
-            ]}
+            buttons={closeButtons}
             buttonCallback={(value :any) :void=>{
                 if (value=='close') {
                     handleClose();

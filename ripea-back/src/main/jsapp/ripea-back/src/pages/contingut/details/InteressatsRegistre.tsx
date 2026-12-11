@@ -5,6 +5,8 @@ import { FormControl, Typography } from "@mui/material";
 import { GridRowSelectionModel } from '@mui/x-data-grid-pro';
 import { toSelectionModel, fromSelectionModel } from '../../../util/selectionModelUtils.ts';
 import { DataGridPro } from "@mui/x-data-grid-pro";
+import { nomCompletInteressat } from '../../../util/personaUtils.ts';
+import {InteressatCell, RepresentantCell} from '@src/components/PersonaCell.tsx';
 
 
 const mapInteressat = (src?: any): any | null => {
@@ -81,23 +83,56 @@ const InteressatsRegistre = (props: any) => {
 		"3": t('page.document.action.importSgd.interessat.tipus.3'),
 	};
 	
-	const columns = useMemo(() => [
-		{ field: 'tipus', headerName: t('page.interessat.detall.tipus'), flex: 0.9 },
-		{ field: 'nom', headerName: t('page.interessat.detall.nom'), flex: 1 },
-		{ field: 'documentNum', headerName: t('page.interessat.detall.nif'), flex: 0.6 },
-		{ field: 'representant', headerName: t('page.interessat.rep'), flex: 1 },
-	], [t]);
+	const columns = useMemo(
+        () => [
+            { field: 'tipus', headerName: t('page.interessat.detall.tipus'), flex: 0.9 },
+            {
+                field: 'nom',
+                headerName: t('page.interessat.detall.nom'),
+                flex: 1,
+                renderCell: (params: any) => (
+                    <InteressatCell
+                        senseDocument
+                        interessat={{
+                            id: params.row.id,
+                            tipus: params.row.__raw.interessat?.tipusInteressat,
+                            documentNum: params.row.documentNum,
+                            nomComplet: params.row.nom,
+                        }}
+                    />
+                ),
+            },
+            { field: 'documentNum', headerName: t('page.interessat.detall.nif'), flex: 0.6 },
+            {
+                field: 'representant',
+                headerName: t('page.interessat.rep'),
+                flex: 1,
+                renderCell: (params: any) =>
+                    params.row.__raw.representant ? (
+                        <RepresentantCell
+                            info={{
+                                id: params.row.id,
+                                documentNum: params.row.__raw.representant.documentNum,
+                                nomComplet: params.row.representant,
+                            }}
+                        />
+                    ) : (
+                        params.formattedValue
+                    ),
+            },
+        ],
+        [t]
+    );
 	
 	const rows = useMemo(() => {
-	console.log(interessats);
 	  return interessats?.map((item: any, index: number) => ({
 	    id: index,
 	    __raw: item,
-	    nom: item.interessat?.nom,
+	    nom: nomCompletInteressat(item.interessat),
 	    documentNum: item.interessat?.documentNum,
 	    tipus: tipusMap[item.interessat?.tipusInteressat] ?? item.interessat?.tipusInteressat,
 	    representant: item.representant
-	      ? item.representant.nom
+	      ? nomCompletInteressat(item.representant)
 	      : '-',
 	  })) ?? [];
 	}, [interessats]);

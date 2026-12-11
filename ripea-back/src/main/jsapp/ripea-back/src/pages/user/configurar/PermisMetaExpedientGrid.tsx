@@ -3,7 +3,8 @@ import {
     GridPage,
     useMuiDataGridApiRef, useResourceApiService,
 } from "reactlib";
-import {CardPage} from "../../../components/CardData.tsx";
+import {ScreenFrame} from "../../../components/ScreenFrame.tsx";
+import {icons} from "../../../util/icons.ts";
 import StyledMuiGrid, {ToolbarButton} from "../../../components/StyledMuiGrid.tsx";
 import {Box, Button, Icon, Typography} from "@mui/material";
 import {useEffect, useMemo, useState} from "react";
@@ -16,6 +17,7 @@ import {
     usePermisMetaExpedientOrganCreate, usePermisMetaExpedientOrganModify
 } from "../actions/ModifyPermis.tsx";
 import Load from "../../../components/Load.tsx";
+import {PermisSidCell} from '@src/components/PersonaCell.tsx';
 
 // MetaExpedientOrgan
 const PermisMetaExpedientOrganGrid = (props:any) => {
@@ -37,7 +39,7 @@ const PermisMetaExpedientOrganGrid = (props:any) => {
             field: 'sid',
             headerName: t('page.permision.grid.sid'),
             flex: 1,
-            renderCell: (params:any) => (params?.row?.nomComplet),
+            renderCell: (params:any) => <PermisSidCell {...params?.row} />,
         },
         {
             field: 'create',
@@ -105,6 +107,7 @@ const PermisMetaExpedientOrganGrid = (props:any) => {
 
     return <Load value={apiIsReady}>
         <StyledMuiGrid
+            autoHeight
             apiRef={gridApiRef}
             resourceName={"aclObjIdentityResource"}
             columns={columnsOrgan}
@@ -181,7 +184,7 @@ const columnsNode = [
     {
         field: 'sid',
         flex: 1,
-        renderCell: (params:any) => (params?.row?.nomComplet),    },
+        renderCell: (params:any) => <PermisSidCell {...params?.row} />,    },
     {
         field: 'create',
         flex: 0.5,
@@ -246,6 +249,7 @@ const PermisMetaExpedientNodeGrid = (props:any) => {
 
     return <>
         <StyledMuiGrid
+            autoHeight
             apiRef={gridApiRef}
             resourceName={"aclSidResource"}
             persistentStateActive={false}
@@ -309,20 +313,13 @@ const PermisMetaExpedientGrid = ()=> {
         setTitlePage('page.user.menu.procedimentPermis', {nom: entity?.nom})
     }, [entity]);
 
-    return <GridPage autoHeight>
+    return <GridPage>
         <Load value={entity}>
-            <CardPage title={t('page.user.menu.procedimentPermis', {nom: entity?.nom})}
-                      header={<>
-                          <Button
-                              variant="outlined"
-                              color={"inherit"}
-                              sx={{ borderRadius: '4px', padding: '0px 10px', marginLeft: "auto !important" }}
-                              onClick={()=>navigate('/metaExpedient')}
-                          >
-                              <Icon>arrow_back</Icon>
-                              {t('common.back')}
-                          </Button>
-                      </>}>
+            <ScreenFrame icon={icons.permis} title={t('page.user.menu.procedimentPermis', {nom: entity?.nom})}
+                      actions={<Button variant="outlined" onClick={()=>navigate('/metaExpedient')}>
+                          <Icon>arrow_back</Icon>
+                          {t('common.back')}
+                      </Button>}>
                 {(entity?.procedimentComu || entity?.errorPermisos) &&
                     <PermisMetaExpedientOrganGrid id={id} esErronea={!entity?.procedimentComu && entity?.errorPermisos}/>
                 }
@@ -331,7 +328,7 @@ const PermisMetaExpedientGrid = ()=> {
                         <PermisMetaExpedientNodeGrid id={id} esErronea={entity?.procedimentComu && entity?.errorPermisos}/>
                     </Box>
                 }
-            </CardPage>
+            </ScreenFrame>
         </Load>
     </GridPage>
 }

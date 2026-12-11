@@ -5,7 +5,6 @@ package es.caib.ripea.persistence.entity;
 
 import es.caib.ripea.service.intf.config.BaseConfig;
 import lombok.Getter;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -34,13 +33,15 @@ public class FluxFirmaUsuariEntity extends RipeaAuditable<Long> {
 	private String destinataris;
 	
 	@ManyToOne(optional = false, fetch = FetchType.LAZY)
-	@JoinColumn(name = "entitat_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "flux_firma_usuari_ent_fk")
+	@JoinColumn(
+			name = "entitat_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "flux_firma_usuari_ent_fk"))
 	protected EntitatEntity entitat;
 
 	@ManyToOne(optional = false, fetch = FetchType.LAZY)
-	@JoinColumn(name = "usuari_codi")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "flux_firma_usuari_usu_fk")
+	@JoinColumn(
+			name = "usuari_codi",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "flux_firma_usuari_usu_fk"))
 	protected UsuariEntity usuari;
 
 	public void update(

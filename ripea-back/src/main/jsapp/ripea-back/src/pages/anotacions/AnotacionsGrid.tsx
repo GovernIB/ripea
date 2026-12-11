@@ -3,15 +3,17 @@ import {useTranslation} from "react-i18next";
 import useAnotacioActions from "./details/AnotacioActions.tsx";
 import {formatDate} from "../../util/dateUtils.ts";
 import StyledMuiGrid from '../../components/StyledMuiGrid.tsx';
-import {CardPage} from "../../components/CardData.tsx";
+import {ScreenFrame} from "../../components/ScreenFrame.tsx";
+import {icons} from "../../util/icons.ts";
 import AnotacioFilter from "./AnotacioFilter.tsx";
 import Load from "../../components/Load.tsx";
 import {useMemo, useState} from "react";
-import {Box, Grid} from "@mui/material";
+import {Box, Grid, Icon} from "@mui/material";
 import GridFormField from "../../components/GridFormField.tsx";
 import {GridSortDirection} from "@mui/x-data-grid-pro";
 import useAnotacioDetail from "./details/AnotacioDetail.tsx";
 import {useUserSession} from "../../components/Session.tsx";
+import {InteressatsCell} from '@src/components/PersonaCell.tsx';
 
 const sortModel:any = [{field: 'registreInfo.data', sort: 'desc'}];
 const perspectives = ['REGISTRE', 'ESTAT_VIEW', 'ANNEXOS_ERROR'];
@@ -79,13 +81,8 @@ const AnotacionsGrid = () => {
             field: 'registreInfo.interessats',
             headerName: t('page.registre.grid.interessats'),
             sortable: false,
-            flex: 0.5,
-            valueFormatter: (value: any) => value.map((i:any)=>i?.description).join(", \n"),
-            renderCell: (params: any)=> (
-                <Box sx={{ whiteSpace: 'pre-line' }} title={params?.formattedValue}>
-                    {params?.formattedValue}
-                </Box>
-            ),
+            flex: 1,
+            renderCell: (params: any) => <InteressatsCell interessats={params?.row?.registreInfo?.interessatsInfo}/>,
         },
         {
             field: 'grup',
@@ -96,6 +93,13 @@ const AnotacionsGrid = () => {
             field: 'estat',
             sortable: false,
             flex: 0.5,
+            renderCell: (params: any)=> (
+                <Box sx={{ display: 'flex', whiteSpace: 'pre-line' }}>
+                    {params?.formattedValue}
+                    {params?.row?.pendentCanviEstatDistribucio
+                        && <Icon title={t('page.anotacio.detall.pendentDistribucio')} color={"error"}>warning</Icon>}
+                </Box>
+            ),
         },
         {
             field: 'dataActualitzacio',
@@ -112,8 +116,8 @@ const AnotacionsGrid = () => {
     const {actions, components} = useAnotacioActions(refresh);
     const {handleOpen, dialog} = useAnotacioDetail();
 
-    return <GridPage autoHeight>
-        <CardPage title={t('page.anotacio.filter.title')}>
+    return <GridPage>
+        <ScreenFrame icon={icons.anotacio} title={t('page.anotacio.filter.title')}>
             <AnotacioFilter onSpringFilterChange={(value:any)=>{
                 setSpringFilter(value)
                 setLoad(true)
@@ -145,7 +149,7 @@ const AnotacionsGrid = () => {
             </Load>
             {components}
             {dialog}
-        </CardPage>
+        </ScreenFrame>
     </GridPage>
 }
 

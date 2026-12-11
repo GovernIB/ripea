@@ -6,6 +6,7 @@ import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
 import javax.persistence.FetchType;
+import javax.persistence.ForeignKey;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
@@ -69,12 +70,14 @@ public class RegistreInteressatResourceEntity extends BaseAuditableEntity<Regist
     @Column(name = "tipus", length = 40, nullable = false)
     private RegistreInteressatTipusEnum tipus;
     @ManyToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "representant_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "interessat_representant_fk")
+    @JoinColumn(
+            name = "representant_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "interessat_representant_fk"))
     private RegistreInteressatResourceEntity representant;
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "registre_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "interessat_registre_fk")
+    @JoinColumn(
+            name = "registre_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "interessat_registre_fk"))
     private RegistreResourceEntity registre;
     @Column(name = "organ_codi", length = 9)
     private String organCodi;

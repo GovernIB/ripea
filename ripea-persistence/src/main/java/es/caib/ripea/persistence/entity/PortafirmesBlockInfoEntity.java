@@ -5,7 +5,6 @@ package es.caib.ripea.persistence.entity;
 
 import es.caib.ripea.service.intf.config.BaseConfig;
 import lombok.Getter;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -22,8 +21,9 @@ import java.util.Date;
 public class PortafirmesBlockInfoEntity extends RipeaAuditable<Long> {
 
 	@ManyToOne(optional = false, fetch = FetchType.LAZY)
-	@JoinColumn(name = "portafirmes_block_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "signinfo_signblk_fk")
+	@JoinColumn(
+			name = "portafirmes_block_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "signinfo_signblk_fk"))
 	private PortafirmesBlockEntity portafirmesBlock;
 	
 	@Column(name = "portafirmes_signer_nom", length = 50)

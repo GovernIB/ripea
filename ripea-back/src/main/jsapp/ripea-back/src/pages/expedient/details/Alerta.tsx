@@ -3,11 +3,14 @@ import {MuiDialog, useBaseAppContext, useMuiDataGridApiRef, useResourceApiServic
 import {useTranslation} from "react-i18next";
 import StyledMuiGrid from "../../../components/StyledMuiGrid.tsx";
 import Load from "../../../components/Load.tsx";
+import GridDialogBody, {gridDialogProps} from "../../../components/GridDialogBody.tsx";
 import {formatDate} from "../../../util/dateUtils.ts";
 import * as builder from "../../../util/springFilterUtils.ts";
 import {useUserSession} from "../../../components/Session.tsx";
+import { useCloseDialogButtons } from "@src/util/buttonsOverride.tsx";
 
-const useActions = (refresh?: () => void) => {
+/** Accions «Marca com a llegida» (individual i massiva) de les alertes. També les fa servir la consulta d'alertes. */
+export const useAlertaActions = (refresh?: () => void) => {
     const { t } = useTranslation();
     const {temporalMessageShow} = useBaseAppContext();
     const {
@@ -29,7 +32,8 @@ const useActions = (refresh?: () => void) => {
         apiAction(undefined, {code :code, data:{ ids: ids, masivo: true }})
             .then(() => {
                 refresh?.()
-                temporalMessageShow(null, msg, 'info');
+                // L'acció es fa a l'instant (no es programa en segon pla): missatge d'èxit
+                temporalMessageShow(null, msg, 'success');
             })
             .catch((error) => {
                 temporalMessageShow(null, error?.message, 'error');
@@ -67,7 +71,7 @@ const Alerta = (props:any) => {
         apiRef?.current?.refresh?.();
     }
 
-    const {llegit, massiveLlegit} = useActions(refresh);
+    const {llegit, massiveLlegit} = useAlertaActions(refresh);
     const actions = user?.rolActual != "IPA_ADMIN_LECTURA" ?[
         {
             label: t('page.alert.action.read.label'),
@@ -85,7 +89,7 @@ const Alerta = (props:any) => {
         },
     ] :undefined
 
-    return <StyledMuiGrid
+    return <GridDialogBody><StyledMuiGrid
         resourceName={"alertaResource"}
         columns={columns}
         filter={builder.and(
@@ -101,7 +105,7 @@ const Alerta = (props:any) => {
         onRowCountChange={onRowCountChange}
 
         toolbarHideCreate
-    />
+    /></GridDialogBody>
 }
 const useAlerta = () => {
     const { t } = useTranslation();
@@ -110,7 +114,7 @@ const useAlerta = () => {
     const [entity, setEntity] = useState<any>();
     const [count, setCount] = useState<number>();
 
-    const handleOpen = (id:any, row:any) => {
+    const handleOpen = (_id:any, row:any) => {
         setEntity(row);
         setOpen(true);
     }
@@ -128,18 +132,13 @@ const useAlerta = () => {
         }
     }, [count]);
 
+    const closeButtons = useCloseDialogButtons('close');
     const dialog = <MuiDialog
         open={open}
         closeCallback={handleClose}
         title={t('page.alert.action.read.title')}
-        componentProps={{ fullWidth: true, maxWidth: 'md'}}
-        buttons={[
-            {
-                value: 'close',
-                text: t('common.close'),
-                componentProps: { variant: 'outlined' }
-            },
-        ]}
+        componentProps={gridDialogProps('md')}
+        buttons={closeButtons}
         buttonCallback={(value :any) :void=>{
             if (value=='close') {
                 handleClose();

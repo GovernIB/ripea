@@ -11,6 +11,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.test.context.support.WithMockUser;
 
+import es.caib.ripea.service.helper.ConfigHelperRolsMock;
 import es.caib.ripea.service.intf.base.model.ResourceReference;
 import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.config.PropertyConfig;
@@ -54,6 +55,7 @@ public class MetaExpedientResourceServiceIT extends BaseServiceIT {
 
         Mockito.lenient().when(configHelper.getEntitatActualCodi()).thenReturn("ENT_TEST");
         Mockito.lenient().when(configHelper.getRolActual()).thenReturn(BaseConfig.ROLE_ADMIN);
+        ConfigHelperRolsMock.delegaFuncionsRol(configHelper);
         Mockito.lenient().when(configHelper.getOrganActualCodi()).thenReturn(null);
     }
 
@@ -408,20 +410,20 @@ public class MetaExpedientResourceServiceIT extends BaseServiceIT {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-    	
+
     	assertThat(metaExpedientExport).isNotNull();
-    	
+
     	//Emplenam alguns atributs que s'emplenaríen desde el formulari de importació:
     	metaExpedientExport.setCodi("IMPORTAT_JUNIT");
     	metaExpedientExport.setClassificacio("IMPORTAT_JUNIT");
-    	
+
     	metaExpedientService.createFromImport(testData.entitat.getId(), metaExpedientExport, BaseConfig.ROLE_ADMIN, null);
-    	
+
         Page<MetaExpedientResource> pagina = metaExpedientResourceService.findPage(
         		"IMPORTAT_JUNIT", null, null, null,
                 PageRequest.of(0, 10, Sort.by(Sort.Direction.ASC, "nom"))
         );
-        
+
         assertThat(pagina.getTotalElements()).isEqualTo(1);
 
         // flush+clear needed: Hibernate initializes the `estats` lazy collection as empty for the newly
@@ -432,15 +434,15 @@ public class MetaExpedientResourceServiceIT extends BaseServiceIT {
         metaExpedientService.delete(testData.entitat.getId(), pagina.getContent().get(0).getId(), null);
         entityManager.flush();
         entityManager.clear();
-        
+
         pagina = metaExpedientResourceService.findPage(
         		"IMPORTAT_JUNIT", null, null, null,
                 PageRequest.of(0, 10, Sort.by(Sort.Direction.ASC, "nom"))
         );
-        
+
         assertThat(pagina.getTotalElements()).isEqualTo(0);
     }
-    
+
     // =========================================================================
     // Accions: VINCULAR_GRUP, DESVINCULAR_GRUP, TOGGLE_GRUP_DEF
     // =========================================================================

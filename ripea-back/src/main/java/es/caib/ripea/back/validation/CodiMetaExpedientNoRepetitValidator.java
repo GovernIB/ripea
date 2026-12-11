@@ -42,7 +42,7 @@ public class CodiMetaExpedientNoRepetitValidator implements ConstraintValidator<
 		try {
 			final String id = BeanUtils.getProperty(value, campId);
 			final String codi = BeanUtils.getProperty(value, campCodi);
-			final Long entitatId = new Long(BeanUtils.getSimpleProperty(value, campEntitatId));
+			final Long entitatId = Long.valueOf(BeanUtils.getSimpleProperty(value, campEntitatId));
 			MetaExpedientDto metaExpedient = metaExpedientService.findByEntitatCodi(
 					entitatId,
 					codi);

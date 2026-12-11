@@ -183,7 +183,7 @@ public class DatatablesHelper {
 								ex);
 					}
 				} else {
-					valorId = new Long(index);
+					valorId = Long.valueOf(index);
 				}
 				mapRegistre.put(
 						ATRIBUT_ROW_ID,

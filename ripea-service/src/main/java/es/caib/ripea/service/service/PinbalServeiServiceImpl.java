@@ -33,14 +33,14 @@ public class PinbalServeiServiceImpl implements PinbalServeiService {
 	@Transactional(readOnly = true)
 	@Override
 	public PinbalServeiDto findById(Long id) {
-		PinbalServeiEntity pinbalServei = pinbalServeiRepository.getOne(id);
+		PinbalServeiEntity pinbalServei = pinbalServeiRepository.getReferenceById(id);
 		return conversioTipusHelper.convertir(pinbalServei, PinbalServeiDto.class);
 	}
 	
 	@Transactional
 	@Override
 	public PinbalServeiDto update(PinbalServeiDto pinbalServei) {
-		PinbalServeiEntity pinbalServeiEntity =  pinbalServeiRepository.getOne(pinbalServei.getId());
+		PinbalServeiEntity pinbalServeiEntity =  pinbalServeiRepository.getReferenceById(pinbalServei.getId());
 		pinbalServeiEntity.update(pinbalServei.getPinbalServeiDocsPermesos());
 		pinbalServeiEntity.setActiu(pinbalServei.isActiu());
 		pinbalServeiEntity.setNom(pinbalServei.getNom());

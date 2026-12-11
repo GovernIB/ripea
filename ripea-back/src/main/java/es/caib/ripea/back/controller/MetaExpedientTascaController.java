@@ -1,5 +1,6 @@
 package es.caib.ripea.back.controller;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -44,7 +45,7 @@ import es.caib.ripea.service.intf.service.MetaExpedientService;
 
 /**
  * Controlador pel llistat de tasques del meta-expedient.
- * 
+ *
  * @author Limit Tecnologies <limit@limit.es>
  */
 @Controller
@@ -56,9 +57,9 @@ public class MetaExpedientTascaController extends BaseAdminController {
 	@Autowired private MetaDocumentService metaDocumentService;
 	@Autowired private ExpedientEstatService expedientEstatService;
 	@Autowired private ConfigService configService;
-	
+
 	public static final String SESSION_ATTRIBUTE_VALIDACIONS = "ValidacionsTasca.UserActual";
-	
+
 	@RequestMapping(value = "/{metaExpedientId}/tasca", method = RequestMethod.GET)
 	public String get(
 			HttpServletRequest request,
@@ -67,16 +68,16 @@ public class MetaExpedientTascaController extends BaseAdminController {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 
 		String rolActual = RolHelper.getRolActual(request);
-		model.addAttribute("esRevisor",	rolActual.equals("IPA_REVISIO"));
-		if (!rolActual.equals("IPA_REVISIO")) {
+		model.addAttribute("esRevisor",	BaseConfig.ROLE_REVISIO.equals(rolActual));
+		if (!BaseConfig.ROLE_REVISIO.equals(rolActual)) {
 			comprovarAccesMetaExpedient(request, metaExpedientId);
 		}
 		MetaExpedientDto metaExpedient = metaExpedientService.findByIdAmbElements(
 				entitatActual.getId(),
-				metaExpedientId, 
+				metaExpedientId,
 				RolHelper.isRolActualAdministradorOrgan(request) ? EntitatHelper.getOrganGestorActualId(request) : null);
 		model.addAttribute("metaExpedient", metaExpedient);
-		
+
 		if (metaExpedient != null && metaExpedientService.isRevisioActiva()) { // es tracta d'una modificació
 			if (RolHelper.isRolActualAdministradorOrgan(request)  && metaExpedient.getRevisioEstat() == MetaExpedientRevisioEstatEnumDto.REVISAT){
 				MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.adminOrgan.bloquejada.alerta"));
@@ -101,9 +102,9 @@ public class MetaExpedientTascaController extends BaseAdminController {
 		String rolActual = RolHelper.getRolActual(request);
 		model.addAttribute(
 				"esRevisor",
-				rolActual.equals("IPA_REVISIO"));
-		
-		if (!rolActual.equals("IPA_REVISIO")) {
+				BaseConfig.ROLE_REVISIO.equals(rolActual));
+
+		if (!BaseConfig.ROLE_REVISIO.equals(rolActual)) {
 			comprovarAccesMetaExpedient(request, metaExpedientId);
 		}
 		DatatablesResponse dtr = DatatablesHelper.getDatatableResponse(
@@ -135,11 +136,11 @@ public class MetaExpedientTascaController extends BaseAdminController {
 			//Ja tenim la tasca creada, per tant podem extreurer les validacions de BBDD (findByTascaId)
 			resultat = metaExpedientService.findValidacionsTasca(metaExpedientTascaId);
 		}
-		
+
 		DatatablesResponse dtr = DatatablesHelper.getDatatableResponse(request, resultat, "id");
 		return dtr;
 	}
-	
+
 	@RequestMapping(value = "/{metaExpedientId}/getElements/{tipus}", method = RequestMethod.GET)
 	@ResponseBody
 	public List<GenericDto> onChangeTipusElement(
@@ -147,10 +148,10 @@ public class MetaExpedientTascaController extends BaseAdminController {
 			@PathVariable Long metaExpedientId,
 			@PathVariable ItemValidacioTascaEnum tipus,
 			Model model) {
-		
+
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		List<GenericDto> resultat = new ArrayList<GenericDto>();
-		
+
 		if (ItemValidacioTascaEnum.DADA.equals(tipus)) {
 			List<MetaDadaDto> aux = metaDadaService.findActiveByMetaNode(entitatActual.getId(), metaExpedientId);
 			if (aux!=null) {
@@ -160,7 +161,7 @@ public class MetaExpedientTascaController extends BaseAdminController {
 			}
 		} else {
 			List<MetaDocumentDto> items = metaDocumentService. findByMetaExpedient(entitatActual.getId(), metaExpedientId);
-			if (items!=null) {	
+			if (items!=null) {
 				for (MetaDocumentDto mD: items) {
 					if (mD.isActiu()) {
 						resultat.add(new GenericDto(mD.getId(), null, mD.getNom()));
@@ -168,10 +169,10 @@ public class MetaExpedientTascaController extends BaseAdminController {
 				}
 			}
 		}
-		
+
 		return resultat;
 	}
-	
+
 	@RequestMapping(value = "/{metaExpedientId}/tasca/{tascaId}/validacioAccio", method = RequestMethod.GET)
 	@ResponseBody
 	public boolean validacioAccio(
@@ -181,7 +182,7 @@ public class MetaExpedientTascaController extends BaseAdminController {
 			@RequestParam(value="validacioId") Long validacioId,
 			@RequestParam(value="accioRealitzar") String accioRealitzar,
 			Model model) {
-		
+
 		MetaExpedientTascaValidacioDto validacioDto = null;
 		if (tascaId==0) {
 			validacioDto = updateValidacioSessioById(request, validacioId, accioRealitzar);
@@ -190,17 +191,17 @@ public class MetaExpedientTascaController extends BaseAdminController {
 		}
 		return true;
 	}
-	
+
 	private MetaExpedientTascaValidacioDto updateValidacioSessioById(HttpServletRequest request, Long validacioId, String accioRealitzar) {
-		
+
 		Object aux = request.getSession().getAttribute(SESSION_ATTRIBUTE_VALIDACIONS);
 		List<MetaExpedientTascaValidacioDto> resultat = new ArrayList<MetaExpedientTascaValidacioDto>();
 		MetaExpedientTascaValidacioDto validacioModificada = null;
-		
+
 		if (aux!=null) {
 			resultat = (List<MetaExpedientTascaValidacioDto>)aux;
 		}
-		
+
 		for (MetaExpedientTascaValidacioDto validacioSessio: resultat) {
 			if (validacioSessio.getId().equals(validacioId)) {
 				validacioModificada = validacioSessio;
@@ -214,13 +215,13 @@ public class MetaExpedientTascaController extends BaseAdminController {
 				break;
 			}
 		}
-		
+
 		//Actualitza el objecte de sessió
 		request.getSession().setAttribute(SESSION_ATTRIBUTE_VALIDACIONS, resultat);
-		
+
 		return validacioModificada;
 	}
-	
+
 	@RequestMapping(value = "/{metaExpedientId}/validacions/{tascaId}/newValidacio", method = RequestMethod.GET)
 	@ResponseBody
 	public boolean newValidacio(
@@ -232,7 +233,7 @@ public class MetaExpedientTascaController extends BaseAdminController {
 			@RequestParam(value="itemNom") String itemNom,
 			@RequestParam(value="validacio") TipusValidacioTascaEnum validacio,
 			Model model) {
-		
+
 		MetaExpedientTascaValidacioDto nouElement = new MetaExpedientTascaValidacioDto();
 		nouElement.setActiva(true);
 		nouElement.setItemId(itemId);
@@ -242,17 +243,17 @@ public class MetaExpedientTascaController extends BaseAdminController {
 		MetaExpedientTascaDto metaExpedientTascaDto = new MetaExpedientTascaDto();
 		metaExpedientTascaDto.setId(tascaId);
 		nouElement.setMetaExpedientTasca(metaExpedientTascaDto);
-		
+
 		if (tascaId==0) {
-			
+
 			//Guardam en sessio
 			List<MetaExpedientTascaValidacioDto> resultat = new ArrayList<MetaExpedientTascaValidacioDto>();
 			Object aux = request.getSession().getAttribute(SESSION_ATTRIBUTE_VALIDACIONS);
-			
+
 			if (aux!=null) {
 				resultat = (List<MetaExpedientTascaValidacioDto>)aux;
 			}
-			
+
 			boolean repetitEnSessio = false;
 			Long identificadorTemporal = 0l;
 			for (MetaExpedientTascaValidacioDto validacioSessio: resultat) {
@@ -263,7 +264,7 @@ public class MetaExpedientTascaController extends BaseAdminController {
 				}
 				validacioSessio.setId(identificadorTemporal++);
 			}
-			
+
 			if (!repetitEnSessio) {
 				nouElement.setId(identificadorTemporal++);
 				resultat.add(nouElement);
@@ -271,20 +272,20 @@ public class MetaExpedientTascaController extends BaseAdminController {
 				MissatgesHelper.success(request, getMessage(request, "metaexpedient.tasca.validacio.ok.sessio"));
 			} else {
 				MissatgesHelper.error(request, getMessage(request, "metaexpedient.tasca.validacio.repetida"));
-			}				
-			
+			}
+
 		} else {
 			//Guardam a BBDD
 			if (metaExpedientService.createValidacioTasca(nouElement)) {
 				MissatgesHelper.success(request, getMessage(request, "metaexpedient.tasca.validacio.ok"));
 			} else {
 				MissatgesHelper.error(request, getMessage(request, "metaexpedient.tasca.validacio.repetida"));
-			}			
+			}
 		}
-		
+
 		return true;
 	}
-	
+
 	@RequestMapping(value = "/{metaExpedientId}/tasca/new", method = RequestMethod.GET)
 	public String getNew(
 			HttpServletRequest request,
@@ -303,14 +304,14 @@ public class MetaExpedientTascaController extends BaseAdminController {
 			@PathVariable Long metaExpedientId,
 			@PathVariable Long id,
 			Model model) {
-		
+
 		request.getSession().removeAttribute(SESSION_ATTRIBUTE_VALIDACIONS);
-		
+
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		MetaExpedientDto metaExpedient = comprovarAccesMetaExpedient(request, metaExpedientId);
 		model.addAttribute("metaExpedient", metaExpedientService.findById(entitatActual.getId(), metaExpedientId));
 		MetaExpedientTascaDto tasca = null;
-		
+
 		if (id != null) {
 			tasca = metaExpedientService.tascaFindById(entitatActual.getId(), metaExpedientId, id);
 			model.addAttribute(tasca);
@@ -323,26 +324,26 @@ public class MetaExpedientTascaController extends BaseAdminController {
 				tasca.setDuracio(10);
 			}
 		}
-		
+
 		List<ExpedientEstatDto> expedientEstats = expedientEstatService.findExpedientEstatsByMetaExpedient(
 				entitatActual.getId(),
 				metaExpedientId);
-		
+
 		model.addAttribute("expedientEstats", expedientEstats);
 		model.addAttribute("itemValidacioOptions", EnumHelper.getOptionsForEnum(ItemValidacioTascaEnum.class, "metaexpedient.tasca.validacio.tipus."));
 		model.addAttribute("itemsOptions", metaDadaService.findActiveByMetaNode(entitatActual.getId(), metaExpedientId));
 		model.addAttribute("tipusValidacioOptions", EnumHelper.getOptionsForEnum(TipusValidacioTascaEnum.class, "metaexpedient.tasca.validacio.enum."));
-		
+
 		MetaExpedientTascaCommand command = null;
 		if (tasca != null)
 			command = MetaExpedientTascaCommand.asCommand(tasca);
 		else
 			command = new MetaExpedientTascaCommand();
-		
+
 		command.setEntitatId(entitatActual.getId());
 		command.setMetaExpedientId(metaExpedientId);
 		model.addAttribute(command);
-		
+
 		if (metaExpedient != null && metaExpedientService.isRevisioActiva()) { // es tracta d'una modificació
 			if (RolHelper.isRolActualAdministradorOrgan(request)  && metaExpedient.getRevisioEstat() == MetaExpedientRevisioEstatEnumDto.REVISAT){
 				MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.adminOrgan.bloquejada.alerta"));
@@ -375,20 +376,20 @@ public class MetaExpedientTascaController extends BaseAdminController {
 			request.getSession().setAttribute(MissatgesHelper.SESSION_ATTRIBUTE_BINDING_ERRORS, bindingResult.getGlobalErrors());
 			return "metaExpedientTascaForm";
 		}
-		
+
 		if (command.getDuracio()!=null && command.getDuracio()<0) { command.setDuracio(null); }
-		
+
 		if (command.getId() == null) {
 			//CREATE
 			MetaExpedientTascaDto tascaCreada = metaExpedientService.tascaCreate(
 					entitatActual.getId(),
 					metaExpedientId,
 					MetaExpedientTascaCommand.asDto(command), rolActual, organActual != null ? organActual.getId() : null);
-			
-			if (rolActual.equals("IPA_ORGAN_ADMIN") && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
+
+			if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual) && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
 				MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.alerta"));
 			}
-			
+
 			Object aux = request.getSession().getAttribute(SESSION_ATTRIBUTE_VALIDACIONS);
 			int validacionsCreades = 0;
 			if (aux!=null) {
@@ -400,16 +401,16 @@ public class MetaExpedientTascaController extends BaseAdminController {
 					"redirect:expedientEstat/" + metaExpedientId,
 					"metaexpedient.controller.tasca.creada.ok",
 					new Object[] { command.getNom(), validacionsCreades });
-		
+
 		} else {
-			
+
 			//UPDATE
 			metaExpedientService.tascaUpdate(
 					entitatActual.getId(),
 					metaExpedientId,
 					MetaExpedientTascaCommand.asDto(command), rolActual, organActual != null ? organActual.getId() : null);
-			
-			if (rolActual.equals("IPA_ORGAN_ADMIN") && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
+
+			if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual) && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
 				MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.alerta"));
 			}
 			return getModalControllerReturnValueSuccess(
@@ -429,16 +430,16 @@ public class MetaExpedientTascaController extends BaseAdminController {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		String rolActual = RolHelper.getRolActual(request);
 		boolean metaExpedientPendentRevisio = metaExpedientService.isMetaExpedientPendentRevisio(entitatActual.getId(), metaExpedientId);
-		
+
 		comprovarAccesMetaExpedient(request, metaExpedientId);
 		MetaExpedientTascaDto metaExpedientTascaDto = metaExpedientService.tascaUpdateActiu(
 				entitatActual.getId(),
 				metaExpedientId,
 				id,
 				true, rolActual, organActual != null ? organActual.getId() : null);
-		
 
-		if (rolActual.equals("IPA_ORGAN_ADMIN") && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
+
+		if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual) && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
 			MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.alerta"));
 		}
 		return getAjaxControllerReturnValueSuccess(
@@ -456,16 +457,16 @@ public class MetaExpedientTascaController extends BaseAdminController {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		String rolActual = RolHelper.getRolActual(request);
 		boolean metaExpedientPendentRevisio = metaExpedientService.isMetaExpedientPendentRevisio(entitatActual.getId(), metaExpedientId);
-		
+
 		comprovarAccesMetaExpedient(request, metaExpedientId);
 		MetaExpedientTascaDto metaExpedientTascaDto = metaExpedientService.tascaUpdateActiu(
 				entitatActual.getId(),
 				metaExpedientId,
 				id,
 				false, rolActual, organActual != null ? organActual.getId() : null);
-		
 
-		if (rolActual.equals("IPA_ORGAN_ADMIN") && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
+
+		if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual) && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
 			MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.alerta"));
 		}
 		return getAjaxControllerReturnValueSuccess(
@@ -484,14 +485,14 @@ public class MetaExpedientTascaController extends BaseAdminController {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		String rolActual = RolHelper.getRolActual(request);
 		boolean metaExpedientPendentRevisio = metaExpedientService.isMetaExpedientPendentRevisio(entitatActual.getId(), metaExpedientId);
-		
+
 		comprovarAccesMetaExpedient(request, metaExpedientId);
 		MetaExpedientTascaDto metaExpedientTascaDto = metaExpedientService.tascaDelete(
 				entitatActual.getId(),
 				metaExpedientId,
 				id, rolActual, organActual != null ? organActual.getId() : null);
-		
-		if (rolActual.equals("IPA_ORGAN_ADMIN") && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
+
+		if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual) && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
 			MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.alerta"));
 		}
 		return getAjaxControllerReturnValueSuccess(

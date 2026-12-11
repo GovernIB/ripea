@@ -1,6 +1,5 @@
 package es.caib.ripea.service.intf.resourcevalidation;
 
-import es.caib.ripea.service.intf.model.DocumentResource;
 import es.caib.ripea.service.intf.model.ExpedientResource;
 
 import javax.validation.Constraint;

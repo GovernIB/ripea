@@ -82,7 +82,7 @@ public class DocumentEnviamentServiceImpl implements DocumentEnviamentService {
 	@Transactional
 	@Override
 	public boolean checkIfDocumentIsZip(Long documentId) {
-		DocumentEntity doc = documentRepository.getOne(documentId);
+		DocumentEntity doc = documentRepository.getReferenceById(documentId);
 		return doc.getFitxerContentType().equals("application/zip");
 	}
 	

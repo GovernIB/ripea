@@ -35,6 +35,7 @@ import es.caib.ripea.service.intf.model.sse.ErrorsValidacioChangedEvent;
 import es.caib.ripea.service.intf.model.sse.FirmaEstatCanviatEvent;
 import es.caib.ripea.service.intf.model.sse.FirmaFinalitzadaEvent;
 import es.caib.ripea.service.intf.model.sse.NotificacioEstatCanviatEvent;
+import es.caib.ripea.service.intf.model.sse.ProcesSegonPlaEvent;
 import es.caib.ripea.service.intf.model.sse.ScanFinalitzatEvent;
 import es.caib.ripea.service.intf.model.sse.TasquesPendentsEvent;
 import lombok.extern.slf4j.Slf4j;
@@ -144,6 +145,20 @@ public class EventHelper {
     	});
     }
 
+    /**
+     * Notifica als clients que veuen l'element que hi ha començat o acabat un procés en segon pla (veure
+     * ProcesSegonPlaHelper). Es publica directament, sense esperar cap commit: el bloqueig és en memòria i ja és
+     * visible, i en acabar el procés no hi ha cap transacció oberta.
+     */
+    public void notifyProcesSegonPla(ProcesSegonPlaEvent procesEvent) {
+    	try {
+    		log.debug("notifyProcesSegonPla a clients suscrits");
+    		jmsTemplate.convertAndSend("procesSegonPla", procesEvent);
+    	} catch (Exception ex) {
+    		log.error("Error al notifyProcesSegonPla a clients suscrits", ex);
+    	}
+    }
+
     public List<ValidacioErrorDto> getValidacionsInicialsExpedient(Long expedientId) {
     	return cacheHelper.findErrorsValidacioPerNode(expedientId);
     }
@@ -210,7 +225,7 @@ public class EventHelper {
 				if (usuariCodi.getOrganId()!=null)
 					organGestorEntity = organGestorRepository.findById(usuariCodi.getOrganId()).orElse(null);
 
-				UsuariEntity usuari = usuariRepository.getOne(usuariCodi.getCodi());
+				UsuariEntity usuari = usuariRepository.getReferenceById(usuariCodi.getCodi());
 				// ROL_ACTUAL (BD) és el rol seleccionat per l'usuari (es persisteix a cada canvi i en iniciar
 				// sessió). Només és null si l'usuari no ha iniciat sessió des que SessioHelper el sincronitza;
 				// en aquest cas s'usa el del DTO per no petar a findPermisosPerAnotacions (rolActual.equals).
@@ -361,7 +376,7 @@ public class EventHelper {
 		List<AvisDto> avisos;
 		Date dataActual = DateUtils.truncate(new Date(), Calendar.DATE);
 
-		if (BaseConfig.ROLE_SUPER.equals(rol)) {
+		if (RolHelper.isSuper(rol)) {
 			// Només avisos globals
 			avisos = conversioTipusHelper.convertirList(
 					avisRepository.findActiveGlobal(dataActual),AvisDto.class);

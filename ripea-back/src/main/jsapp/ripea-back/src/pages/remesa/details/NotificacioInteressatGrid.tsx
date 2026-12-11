@@ -6,11 +6,24 @@ import * as builder from "../../../util/springFilterUtils.ts";
 import useNotificacioInteressatActions from "./NotificacioInteressatActions.tsx";
 import StyledMuiGrid from "../../../components/StyledMuiGrid.tsx";
 import Load from "../../../components/Load.tsx";
+import GridDialogBody, {gridDialogProps} from "../../../components/GridDialogBody.tsx";
+import { useCloseDialogButtons } from "@src/util/buttonsOverride.tsx";
+import {InteressatsCell} from '@src/components/PersonaCell.tsx';
+
+// La perspectiva DETAIL porta les dades de l'interessat i del seu representant per separat
+const interessatAmbRepresentant = (row: any) => {
+    const {interessatInfo, representantInfo} = row ?? {};
+    return [
+        interessatInfo && {...interessatInfo, representant: representantInfo && {id: representantInfo.id}},
+        representantInfo && {...representantInfo, esRepresentant: true},
+    ].filter(Boolean);
+};
 
 const columns = [
     {
         field: 'interessat',
         flex: 1,
+        renderCell: (params: any) => <InteressatsCell interessats={interessatAmbRepresentant(params?.row)} />,
     },
     {
         field: 'enviamentDatatEstat',
@@ -38,7 +51,7 @@ const useNotificacioInteressatGrid = (expedient: any, refresh?: () => void) => {
 
     const {actions, components} = useNotificacioInteressatActions(entity, expedient, refresh);
 
-    const handleOpen = (id:any, row:any) => {
+    const handleOpen = (_id:any, row:any) => {
         setEntity(row);
         setOpen(true);
     }
@@ -50,19 +63,14 @@ const useNotificacioInteressatGrid = (expedient: any, refresh?: () => void) => {
         }
     };
 
+    const closeButtons = useCloseDialogButtons('close');
     const dialog =
         <MuiDialog
             open={open}
             title={t('page.notificacio.action.notificacioInteressat.title')}
             closeCallback={handleClose}
-            componentProps={{ fullWidth: true, maxWidth: 'lg' }}
-            buttons={[
-                {
-                    value: 'close',
-                    text: t('common.close'),
-                    componentProps: { variant: 'outlined' }
-                },
-            ]}
+            componentProps={gridDialogProps('lg')}
+            buttons={closeButtons}
             buttonCallback={(value :any) :void=>{
                 if (value=='close') {
                     handleClose();
@@ -70,6 +78,7 @@ const useNotificacioInteressatGrid = (expedient: any, refresh?: () => void) => {
             }}
         >
             <Load value={entity}>
+            <GridDialogBody>
             <StyledMuiGrid
                 resourceName={'documentEnviamentInteressatResource'}
                 perspectives={['DETAIL']}
@@ -82,6 +91,7 @@ const useNotificacioInteressatGrid = (expedient: any, refresh?: () => void) => {
 
                 rowAdditionalActions={actions}
             />
+            </GridDialogBody>
             </Load>
             {components}
         </MuiDialog>

@@ -1,5 +1,6 @@
 package es.caib.ripea.back.config;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.Collections;
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
@@ -91,7 +92,7 @@ public class SsePingSchedulingConfig implements SchedulingConfigurer {
      */
     private void createAuthenticationContext() {
         if (SecurityContextHolder.getContext().getAuthentication() == null) {
-            User user = new User("SYSTEM_RIPEA", "", Collections.singletonList(new SimpleGrantedAuthority("IPA_ADMIN")));
+            User user = new User("SYSTEM_RIPEA", "", Collections.singletonList(new SimpleGrantedAuthority(BaseConfig.ROLE_ADMIN)));
             SecurityContextHolder.getContext().setAuthentication(
                     new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities()));
         }

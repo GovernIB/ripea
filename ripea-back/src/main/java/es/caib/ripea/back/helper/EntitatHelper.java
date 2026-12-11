@@ -16,8 +16,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.context.support.WebApplicationContextUtils;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
@@ -63,7 +61,7 @@ public class EntitatHelper {
 			LOGGER.debug("Processant canvi entitat (id=" + canviEntitat + ")");
 			boolean entitatCanviada = false;
 			try {
-				Long canviEntitatId = new Long(canviEntitat);
+				Long canviEntitatId = Long.valueOf(canviEntitat);
 				List<EntitatDto> entitats = findEntitatsAccessibles(request, entitatService);
 				for (EntitatDto entitat : entitats) {
 					if (canviEntitatId.equals(entitat.getId())) {
@@ -241,7 +239,7 @@ public class EntitatHelper {
 			LOGGER.debug("Processant canvi òrgan gestor (id=" + canviOrganGestor + ")");
 			Long organActualId = null;
 			try {
-				Long canviOrganGestorId = new Long(canviOrganGestor);
+				Long canviOrganGestorId = Long.valueOf(canviOrganGestor);
 				List<OrganGestorDto> OrgansGestors = findOrganGestorsAccessibles(request);
 				for (OrganGestorDto organGestor : OrgansGestors) {
 					if (canviOrganGestorId.equals(organGestor.getId())) {

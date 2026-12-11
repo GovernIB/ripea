@@ -174,7 +174,7 @@ public class DocumentFirmaPortafirmesHelper extends DocumentFirmaHelper{
 		List<DocumentEntity> annexos = new ArrayList<DocumentEntity>();
 		if (annexosIds != null) {
 			for (Long annexId : annexosIds) {
-				DocumentEntity annex = documentRepository.getOne(annexId);
+				DocumentEntity annex = documentRepository.getReferenceById(annexId);
 				annexos.add(annex);
 			}
 		}
@@ -193,7 +193,7 @@ public class DocumentFirmaPortafirmesHelper extends DocumentFirmaHelper{
 	}
 	
 	public DocumentPortafirmesDto portafirmesInfo(Long enviamentId) {
-		DocumentPortafirmesEntity enviament = documentPortafirmesRepository.getOne(enviamentId);
+		DocumentPortafirmesEntity enviament = documentPortafirmesRepository.getReferenceById(enviamentId);
 		return conversioTipusHelper.convertir(enviament, DocumentPortafirmesDto.class);
 	}	
 	
@@ -577,7 +577,7 @@ public class DocumentFirmaPortafirmesHelper extends DocumentFirmaHelper{
 		List<PortafirmesBlockDto> portafirmesBlockDto = null;
 		DocumentPortafirmesEntity documentPortafirmes = null;
 		if (enviamentId != null) {
-			documentPortafirmes = documentPortafirmesRepository.getOne(enviamentId);
+			documentPortafirmes = documentPortafirmesRepository.getReferenceById(enviamentId);
 		} else {
 			List<DocumentPortafirmesEntity> enviamentsPendents = documentPortafirmesRepository.findByDocumentAndEstatInOrderByCreatedDateDesc(
 					document,

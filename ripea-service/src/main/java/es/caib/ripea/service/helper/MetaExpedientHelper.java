@@ -364,7 +364,7 @@ public class MetaExpedientHelper {
 							auth)) {
 				return procedimentIds;
 			}
-			OrganGestorEntity organGestor = organGestorRepository.getOne(organGestorId);
+			OrganGestorEntity organGestor = organGestorRepository.getReferenceById(organGestorId);
 
 			List<OrganGestorEntity> all = organGestor.getAllChildren();
 			// if there are 1000+ values in IN clause, exception is thrown ORA-01795: el número máximo de expresiones en una lista es 1000
@@ -399,7 +399,7 @@ public class MetaExpedientHelper {
 			String filtre) {
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitatPerMetaExpedients(entitatId);
-		OrganGestorEntity organGestorEntity = organGestorRepository.getOne(organGestorId);
+		OrganGestorEntity organGestorEntity = organGestorRepository.getReferenceById(organGestorId);
 		List<MetaExpedientEntity> metaExpedients = metaExpedientRepository.findByOrganGestorAndActiuAndFiltreTrueOrderByNomAsc(
 				organGestorEntity,
 				!nomesActius,
@@ -457,8 +457,8 @@ public class MetaExpedientHelper {
 				ExtendedPermission.READ,
 				true,
 				filtreNomOrCodiSia,
-				"IPA_ADMIN".equals(rolActual) || "IPA_ADMIN_LECTURA".equals(rolActual),
-				"IPA_ORGAN_ADMIN".equals(rolActual),
+				RolHelper.isAdminOrAdminLectura(rolActual),
+				RolHelper.isAdminOrgan(rolActual),
 				organId,
 				comu);
 	}
@@ -469,8 +469,8 @@ public class MetaExpedientHelper {
 				ExtendedPermission.WRITE,
 				true,
 				null,
-				"IPA_ADMIN".equals(rolActual),
-				"IPA_ORGAN_ADMIN".equals(rolActual),
+				RolHelper.isAdminEntitat(rolActual),
+				RolHelper.isAdminOrgan(rolActual),
 				null,
 				false);
 	}
@@ -481,7 +481,7 @@ public class MetaExpedientHelper {
 
 		MetaExpedientEntity metaExpedient = null;
 		List<PermisDto> permisos = new ArrayList<PermisDto>();
-		MetaNodeEntity metaNode = (MetaNodeEntity)Hibernate.unproxy(metaNodeRepository.getOne(id));
+		MetaNodeEntity metaNode = (MetaNodeEntity)Hibernate.unproxy(metaNodeRepository.getReferenceById(id));
 		if (metaNode instanceof MetaExpedientEntity) {
 			metaExpedient = (MetaExpedientEntity) metaNode;
 		} else if (metaNode instanceof MetaDocumentEntity){
@@ -526,7 +526,7 @@ public class MetaExpedientHelper {
 				filtre.getActiu() == null,
 				filtre.getActiu() != null ? filtre.getActiu().getValue() : null,
 				filtre.getOrganGestorId() == null,
-				filtre.getOrganGestorId() != null ? organGestorRepository.getOne(filtre.getOrganGestorId()) : null,
+				filtre.getOrganGestorId() != null ? organGestorRepository.getReferenceById(filtre.getOrganGestorId()) : null,
 				filtre.getAmbit() == null ,
 				filtre.getAmbit() == MetaExpedientAmbitEnumDto.COMUNS ? true : false,
 				filtre.getRevisioEstats()==null || filtre.getRevisioEstats()[0] == null,
@@ -676,7 +676,7 @@ public class MetaExpedientHelper {
 				.metaExpedientOrganIdPermesos(permisosProcediments.getMetaExpedientOrganIds())
 				.revisioActiva(isRevisioActiva())
 				.organGestorIComu(comu && organId != null)
-				.organ(organId != null ? organGestorRepository.getOne(organId) : null)
+				.organ(organId != null ? organGestorRepository.getReferenceById(organId) : null)
 				.allComuns(permisosProcediments.isAllComuns())
 				.build();
 //		List<MetaExpedientEntity> metaExpedients = metaExpedientRepository.findByEntitatAndActiuAndFiltreAndPermes(filtre); --> Ho deixam preparat per quan passem a jboss7
@@ -795,7 +795,7 @@ public class MetaExpedientHelper {
                     false,
 					estatCrearTasca,
 					estatFinalitzarTasca).build();
-			if (rolActual.equals("IPA_ORGAN_ADMIN")) {
+			if (RolHelper.isAdminOrgan(rolActual)) {
 				canviarRevisioADisseny(entitatId, metaExpedient.getId(), organId);
 			}
 
@@ -1002,7 +1002,7 @@ public class MetaExpedientHelper {
 
 		List<MetaExpedientEntity> procedimentsDeOrganIDeDescendentsDeOrgan = new ArrayList<>();
 
-		OrganGestorEntity organ = organGestorRepository.getOne(organId);
+		OrganGestorEntity organ = organGestorRepository.getReferenceById(organId);
 		List<String> codisOrgansDescendents = organGestorHelper.findCodisDescendents(organ.getEntitat().getCodi(), organId);
 
 		// if there are 1000+ values in IN clause, exception is thrown ORA-01795: el número máximo de expresiones en una lista es 1000
@@ -1038,10 +1038,10 @@ public class MetaExpedientHelper {
 				metaExpedient.isNotificacioActiva(),
 				entitat,
 				metaExpedientPare,
-				organGestorId == null ? null : organGestorRepository.getOne(organGestorId),
+				organGestorId == null ? null : organGestorRepository.getReferenceById(organGestorId),
 				metaExpedient.isGestioAmbGrupsActiva(),
 				metaExpedient.isInteressatObligatori(),
-				rolActual.equals("IPA_ADMIN")?metaExpedient.isPermisDirecte():false).
+				RolHelper.isAdminEntitat(rolActual)?metaExpedient.isPermisDirecte():false).
 				expressioNumero(metaExpedient.getExpressioNumero()).
 				tipusClassificacio(metaExpedient.getTipusClassificacio()).
 				tipusProcedimentServei(metaExpedient.getTipusProcedimentServei()).build();
@@ -1056,7 +1056,7 @@ public class MetaExpedientHelper {
 		//crear tipus de document per defecte
 		metaDocumentHelper.crearMetaDocumentsPerDefecte(metaExpedientEntity);
 
-		if ("IPA_ORGAN_ADMIN".equals(rolActual)) {
+		if (RolHelper.isAdminOrgan(rolActual)) {
 			canviarRevisioADisseny(entitatId, metaExpedientEntity.getId(), organId);
 		} else {
 			metaExpedientEntity.updateRevisioEstat(MetaExpedientRevisioEstatEnumDto.REVISAT);
@@ -1095,11 +1095,11 @@ public class MetaExpedientHelper {
 				metaExpedient.getExpressioNumero(),
 				metaExpedient.isNotificacioActiva(),
 				metaExpedientPare,
-				organGestorId == null ? null : organGestorRepository.getOne(organGestorId),
+				organGestorId == null ? null : organGestorRepository.getReferenceById(organGestorId),
 				metaExpedient.isGestioAmbGrupsActiva(),
 				metaExpedient.getTipusClassificacio(),
 				metaExpedient.isInteressatObligatori(),
-				rolActual.equals("IPA_ADMIN")?metaExpedient.isPermisDirecte():metaExpedientEntity.isPermisDirecte());
+				RolHelper.isAdminEntitat(rolActual)?metaExpedient.isPermisDirecte():metaExpedientEntity.isPermisDirecte());
 
 		metaExpedientEntity.setTipusProcedimentServei(metaExpedient.getTipusProcedimentServei());
 
@@ -1115,12 +1115,12 @@ public class MetaExpedientHelper {
 				validacioCacheEvictHelper.evictValidacioExpedientsPerMetaExpedientEnBackground(
 						metaExpedientIdPerEvict, null));
 
-		if ("IPA_ORGAN_ADMIN".equals(rolActual)) {
+		if (RolHelper.isAdminOrgan(rolActual)) {
 			if (estatAnterior == MetaExpedientRevisioEstatEnumDto.DISSENY && metaExpedient.getRevisioEstat() == MetaExpedientRevisioEstatEnumDto.PENDENT)
 				canviarRevisioAPendentEnviarEmail(entitatId, metaExpedient.getId(), organId);
 			else
 				canviarRevisioADisseny(entitatId, metaExpedientEntity.getId(), organId);
-		} else if ("IPA_ADMIN".equals(rolActual)){
+		} else if (RolHelper.isAdminEntitat(rolActual)){
 			canviarEstatRevisioASellecionat(
 					entitatId,
 					metaExpedient.getId(),
@@ -1258,7 +1258,7 @@ public class MetaExpedientHelper {
 	}
 
 	public CrearReglaResponseDto crearReglaDistribucio(Long metaExpedientId) {
-		MetaExpedientEntity metaExpedient = metaExpedientRepository.getOne(metaExpedientId);
+		MetaExpedientEntity metaExpedient = metaExpedientRepository.getReferenceById(metaExpedientId);
 		metaExpedient.updateCrearReglaDistribucio(CrearReglaDistribucioEstatEnumDto.PENDENT);
 
 		try {
@@ -1500,7 +1500,7 @@ public class MetaExpedientHelper {
 			String rolActual) {
 
 		EntitatEntity entitat = null;
-		if (rolActual.equals("IPA_REVISIO")) {
+		if (RolHelper.isRevisio(rolActual)) {
 			entitat = entityComprovarHelper.comprovarEntitat(entitatId, false, false, false, false, false);
 		} else {
 			entitat = entityComprovarHelper.comprovarEntitat(entitatId, false, false, false, false, true);
@@ -1548,7 +1548,7 @@ public class MetaExpedientHelper {
 				procedimentImportat.isNotificacioActiva(),
 				entitat,
 				metaExpedientPare,
-				organGestorId == null ? null : organGestorRepository.getOne(organGestorId),
+				organGestorId == null ? null : organGestorRepository.getReferenceById(organGestorId),
 				procedimentImportat.isGestioAmbGrupsActiva(),
 				procedimentImportat.isInteressatObligatori(),
 				procedimentImportat.isPermisDirecte()).
@@ -1569,7 +1569,7 @@ public class MetaExpedientHelper {
 					metaExpedientEntity);
 		}
 
-		if ("IPA_ORGAN_ADMIN".equals(rolActual)) {
+		if (RolHelper.isAdminOrgan(rolActual)) {
 			canviarRevisioADisseny(entitatId, metaExpedientEntity.getId(), organId);
 		} else {
 			metaExpedientEntity.updateRevisioEstat(MetaExpedientRevisioEstatEnumDto.REVISAT);
@@ -1648,7 +1648,7 @@ public class MetaExpedientHelper {
 		GrupEntity grup = grupRepository.findByEntitatIdAndCodi(entitatId, grupDto.getCodi());
 		if (grup == null) {
 			GrupDto grupCreated = grupHelper.create(entitatId, grupDto);
-			grup = grupRepository.getOne(grupCreated.getId());
+			grup = grupRepository.getReferenceById(grupCreated.getId());
 		}
 		entity.addGrup(grup);
 	}
@@ -1673,7 +1673,7 @@ public class MetaExpedientHelper {
 
 		MetaExpedientEntity procedimentOriginal = entityComprovarHelper.comprovarMetaExpedient(entitat, procedimentImportat.getId());
 		Long organGestorId = procedimentImportat.getOrganGestor() != null ? procedimentImportat.getOrganGestor().getId() : null;
-		OrganGestorEntity organGestorEntity = organGestorId == null ? null : organGestorRepository.getOne(organGestorId);
+		OrganGestorEntity organGestorEntity = organGestorId == null ? null : organGestorRepository.getReferenceById(organGestorId);
 
 		procedimentOriginal.update(
 				procedimentOriginal.getCodi(), //El codi no s'actualitza, s'agafa del entity no del metaExpedientDto
@@ -1863,7 +1863,7 @@ public class MetaExpedientHelper {
 		MetaExpedientEntity metaExpedientEntity = entityComprovarHelper.comprovarAccesMetaExpedient(entitat, id, organId, true);
 		metaExpedientEntity.updateActiu(actiu);
 
-		if (rolActual.equals("IPA_ORGAN_ADMIN")) {
+		if (RolHelper.isAdminOrgan(rolActual)) {
 			canviarRevisioADisseny(entitatId, metaExpedientEntity.getId(), organId);
 		}
 

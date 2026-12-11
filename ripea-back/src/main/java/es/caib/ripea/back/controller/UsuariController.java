@@ -1,5 +1,6 @@
 package es.caib.ripea.back.controller;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -43,7 +44,7 @@ import lombok.Data;
 @Controller
 @RequestMapping("/usuari")
 public class UsuariController  extends BaseAdminController {
-	
+
 	@Autowired private AplicacioService aplicacioService;
 	@Autowired private OrganGestorService organGestorService;
 	@Autowired private EntitatService entitatService;
@@ -54,7 +55,7 @@ public class UsuariController  extends BaseAdminController {
 		UsuariCommand usuariCommand = UsuariCommand.asCommand(usuari);
 		List<String> filteredRoles = new ArrayList<>();
         for (String role : usuari.getRols()) {
-            if (role.startsWith("IPA") || role.equalsIgnoreCase("tothom")) {
+            if (role.startsWith("IPA") || BaseConfig.ROLE_USER.equalsIgnoreCase(role)) {
                 filteredRoles.add(role);
             }
         }
@@ -158,7 +159,7 @@ public class UsuariController  extends BaseAdminController {
 		SessioHelper.updateMoureVista(
 				request,
 				command.getVistaMoureActual());
-		
+
 		UsuariDto usuari = aplicacioService.updateUsuariActual(UsuariCommand.asDto(command));
 		SessioHelper.setUsuariActual(request, usuari);
 
@@ -244,7 +245,7 @@ public class UsuariController  extends BaseAdminController {
 				false,
 				null);
 	}
-	
+
 	/**
 	 * Només per Jboss
 	 *
@@ -263,7 +264,7 @@ public class UsuariController  extends BaseAdminController {
 		entitatService.evictEntitatsAccessiblesUsuari();
 		aplicacioService.evictRolsPerUsuari(usuari.getCodi());
 		aplicacioService.evictCountAnotacionsPendents(usuari.getCodi());
-		
+
 		// Es itera sobre totes les cookies
 		for(Cookie c : request.getCookies()) {
 			// Es sobre escriu el valor de cada cookie a NULL
@@ -273,7 +274,7 @@ public class UsuariController  extends BaseAdminController {
 		}
 		return "redirect:/";
 	}
-	
+
 	/**
 	 * CANVI DE CODIS D'USUARI
 	 */
@@ -286,7 +287,7 @@ public class UsuariController  extends BaseAdminController {
  		model.addAttribute("usuariCodiCommand", usuariCodiCommand);
  		return "usuariCodiForm";
  	}
-	
+
 	@RequestMapping(value = "/username/{codiAntic}/validateTo/{codiNou}", method = RequestMethod.POST, produces = "application/json" )
 	@ResponseBody
 	public UsuariChangeValidation validarCodiPost(
@@ -303,15 +304,15 @@ public class UsuariController  extends BaseAdminController {
 			usuariAntic = aplicacioService.findUsuariAmbCodi(codiAntic);
 		} catch (Exception ex) {}
 		try {
-			usuariNou = aplicacioService.findUsuariAmbCodi(codiNou);	
+			usuariNou = aplicacioService.findUsuariAmbCodi(codiNou);
 		} catch (Exception ex) {}
-		
+
 		return UsuariChangeValidation.builder()
 				.usuariAnticExists(usuariAntic != null)
 				.usuariNouExists(usuariNou != null)
 				.build();
 	}
-	
+
 	@RequestMapping(value = "/username/{codiAntic}/changeTo/{codiNou}", method = RequestMethod.POST, produces = "application/json" )
 	@ResponseBody
 	public UsuariChangeResponse canviCodiPost(
@@ -339,7 +340,7 @@ public class UsuariController  extends BaseAdminController {
 					.build();
 		}
 	}
-	
+
 	@Data
 	@Builder
 	public static class UsuariChangeValidation {

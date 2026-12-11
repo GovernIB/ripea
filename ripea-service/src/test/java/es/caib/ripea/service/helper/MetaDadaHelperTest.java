@@ -131,7 +131,7 @@ class MetaDadaHelperTest {
         MetaDadaDto dto = buildDto(MetaDadaTipusEnumDto.BOOLEA);
         dto.setValorBoolea(Boolean.TRUE);
 
-        MetaDadaEntity resultat = helper.create(ENTITAT_ID, META_NODE_ID, dto, "IPA_ADMIN", ORGAN_ID);
+        MetaDadaEntity resultat = helper.create(ENTITAT_ID, META_NODE_ID, dto, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         assertThat(resultat).isNotNull();
         verify(metaDadaRepository).save(any(MetaDadaEntity.class));
@@ -145,7 +145,7 @@ class MetaDadaHelperTest {
         MetaDadaDto dto = buildDto(MetaDadaTipusEnumDto.DATA);
         dto.setValorData(new java.util.Date());
 
-        MetaDadaEntity resultat = helper.create(ENTITAT_ID, META_NODE_ID, dto, "IPA_ADMIN", ORGAN_ID);
+        MetaDadaEntity resultat = helper.create(ENTITAT_ID, META_NODE_ID, dto, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         assertThat(resultat).isNotNull();
         verify(metaDadaRepository).save(any(MetaDadaEntity.class));
@@ -159,7 +159,7 @@ class MetaDadaHelperTest {
         MetaDadaDto dto = buildDto(MetaDadaTipusEnumDto.FLOTANT);
         dto.setValorFlotant(3.14);
 
-        MetaDadaEntity resultat = helper.create(ENTITAT_ID, META_NODE_ID, dto, "IPA_ADMIN", ORGAN_ID);
+        MetaDadaEntity resultat = helper.create(ENTITAT_ID, META_NODE_ID, dto, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         assertThat(resultat).isNotNull();
         verify(metaDadaRepository).save(any(MetaDadaEntity.class));
@@ -173,7 +173,7 @@ class MetaDadaHelperTest {
         MetaDadaDto dto = buildDto(MetaDadaTipusEnumDto.IMPORT);
         dto.setValorImport(java.math.BigDecimal.TEN);
 
-        MetaDadaEntity resultat = helper.create(ENTITAT_ID, META_NODE_ID, dto, "IPA_ADMIN", ORGAN_ID);
+        MetaDadaEntity resultat = helper.create(ENTITAT_ID, META_NODE_ID, dto, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         assertThat(resultat).isNotNull();
         verify(metaDadaRepository).save(any(MetaDadaEntity.class));
@@ -187,7 +187,7 @@ class MetaDadaHelperTest {
         MetaDadaDto dto = buildDto(MetaDadaTipusEnumDto.SENCER);
         dto.setValorSencer(42L);
 
-        MetaDadaEntity resultat = helper.create(ENTITAT_ID, META_NODE_ID, dto, "IPA_ADMIN", ORGAN_ID);
+        MetaDadaEntity resultat = helper.create(ENTITAT_ID, META_NODE_ID, dto, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         assertThat(resultat).isNotNull();
         verify(metaDadaRepository).save(any(MetaDadaEntity.class));
@@ -201,7 +201,7 @@ class MetaDadaHelperTest {
         MetaDadaDto dto = buildDto(MetaDadaTipusEnumDto.TEXT);
         dto.setValorString("valor text");
 
-        MetaDadaEntity resultat = helper.create(ENTITAT_ID, META_NODE_ID, dto, "IPA_ADMIN", ORGAN_ID);
+        MetaDadaEntity resultat = helper.create(ENTITAT_ID, META_NODE_ID, dto, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         assertThat(resultat).isNotNull();
         verify(metaDadaRepository).save(any(MetaDadaEntity.class));
@@ -215,7 +215,7 @@ class MetaDadaHelperTest {
         MetaDadaDto dto = buildDto(MetaDadaTipusEnumDto.DOMINI);
         dto.setValorString("valor domini");
 
-        MetaDadaEntity resultat = helper.create(ENTITAT_ID, META_NODE_ID, dto, "IPA_ADMIN", ORGAN_ID);
+        MetaDadaEntity resultat = helper.create(ENTITAT_ID, META_NODE_ID, dto, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         assertThat(resultat).isNotNull();
         verify(metaDadaRepository).save(any(MetaDadaEntity.class));
@@ -229,7 +229,7 @@ class MetaDadaHelperTest {
         prepararCreate(entitat, metaNode);
         MetaDadaDto dto = buildDto(MetaDadaTipusEnumDto.TEXT);
 
-        helper.create(ENTITAT_ID, META_NODE_ID, dto, "IPA_ORGAN_ADMIN", ORGAN_ID);
+        helper.create(ENTITAT_ID, META_NODE_ID, dto, BaseConfig.ROLE_ORGAN_ADMIN, ORGAN_ID);
 
         verify(metaExpedientHelper).canviarRevisioADisseny(ENTITAT_ID, META_NODE_ID, ORGAN_ID);
     }
@@ -244,7 +244,7 @@ class MetaDadaHelperTest {
         prepararCreate(entitat, metaNode);
         MetaDadaDto dto = buildDto(MetaDadaTipusEnumDto.TEXT);
 
-        helper.create(ENTITAT_ID, META_NODE_ID, dto, "IPA_ORGAN_ADMIN", ORGAN_ID);
+        helper.create(ENTITAT_ID, META_NODE_ID, dto, BaseConfig.ROLE_ORGAN_ADMIN, ORGAN_ID);
 
         verify(metaExpedientHelper).canviarRevisioADisseny(ENTITAT_ID, META_NODE_ID, ORGAN_ID);
     }
@@ -256,7 +256,7 @@ class MetaDadaHelperTest {
         prepararCreate(entitat, metaNode);
         MetaDadaDto dto = buildDto(MetaDadaTipusEnumDto.TEXT);
 
-        helper.create(ENTITAT_ID, META_NODE_ID, dto, "IPA_ADMIN", ORGAN_ID);
+        helper.create(ENTITAT_ID, META_NODE_ID, dto, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(metaExpedientHelper, never()).canviarRevisioADisseny(any(), any(), any());
     }
@@ -269,7 +269,7 @@ class MetaDadaHelperTest {
         prepararCreate(entitat, metaNode);
         MetaDadaDto dto = buildDto(MetaDadaTipusEnumDto.TEXT);
 
-        helper.create(ENTITAT_ID, META_NODE_ID, dto, "IPA_ADMIN", ORGAN_ID);
+        helper.create(ENTITAT_ID, META_NODE_ID, dto, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(contingutLogHelper).logProcedimentObjecte(
                 any(), any(), any(), any(), any(), any(), any());
@@ -284,7 +284,7 @@ class MetaDadaHelperTest {
         prepararCreate(entitat, metaNode);
         MetaDadaDto dto = buildDto(MetaDadaTipusEnumDto.TEXT);
 
-        helper.create(ENTITAT_ID, META_NODE_ID, dto, "IPA_ADMIN", ORGAN_ID);
+        helper.create(ENTITAT_ID, META_NODE_ID, dto, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(contingutLogHelper, never()).logProcedimentObjecte(
                 any(), any(), any(), any(), any(), any(), any());
@@ -353,7 +353,7 @@ class MetaDadaHelperTest {
         when(entityComprovarHelper.comprovarMetaDada(entitat, metaNode, META_DADA_ID)).thenReturn(metaDadaEntity);
         MetaDadaDto dto = buildDtoAmbId(MultiplicitatEnumDto.M_1);
 
-        helper.update(ENTITAT_ID, META_NODE_ID, dto, "IPA_ADMIN", ORGAN_ID);
+        helper.update(ENTITAT_ID, META_NODE_ID, dto, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(validacioCacheEvictHelper, never()).evictValidacioExpedientsPerMetaExpedientEnBackground(any(), any());
         verify(validacioCacheEvictHelper, never()).evictValidacioDocumentsPerMetaDocumentEnBackground(any());
@@ -371,7 +371,7 @@ class MetaDadaHelperTest {
         when(entityComprovarHelper.comprovarMetaDada(entitat, metaNode, META_DADA_ID)).thenReturn(metaDadaEntity);
         MetaDadaDto dto = buildDtoAmbId(MultiplicitatEnumDto.M_0_N);
 
-        helper.update(ENTITAT_ID, META_NODE_ID, dto, "IPA_ADMIN", ORGAN_ID);
+        helper.update(ENTITAT_ID, META_NODE_ID, dto, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(validacioCacheEvictHelper).evictValidacioExpedientsPerMetaExpedientEnBackground(
                 META_NODE_ID, ExpedientEstatEnumDto.OBERT);
@@ -389,7 +389,7 @@ class MetaDadaHelperTest {
         when(entityComprovarHelper.comprovarMetaDada(entitat, metaNode, META_DADA_ID)).thenReturn(metaDadaEntity);
         MetaDadaDto dto = buildDtoAmbId(MultiplicitatEnumDto.M_1);
 
-        helper.update(ENTITAT_ID, META_NODE_ID, dto, "IPA_ORGAN_ADMIN", ORGAN_ID);
+        helper.update(ENTITAT_ID, META_NODE_ID, dto, BaseConfig.ROLE_ORGAN_ADMIN, ORGAN_ID);
 
         verify(metaExpedientHelper).canviarRevisioADisseny(ENTITAT_ID, META_NODE_ID, ORGAN_ID);
     }
@@ -408,7 +408,7 @@ class MetaDadaHelperTest {
         when(entityComprovarHelper.comprovarMetaDada(entitat, metaNode, META_DADA_ID)).thenReturn(metaDadaEntity);
         MetaDadaDto dto = buildDtoAmbId(MultiplicitatEnumDto.M_1);
 
-        helper.update(ENTITAT_ID, META_NODE_ID, dto, "IPA_ORGAN_ADMIN", ORGAN_ID);
+        helper.update(ENTITAT_ID, META_NODE_ID, dto, BaseConfig.ROLE_ORGAN_ADMIN, ORGAN_ID);
 
         verify(metaExpedientHelper).canviarRevisioADisseny(ENTITAT_ID, META_NODE_ID, ORGAN_ID);
     }
@@ -425,7 +425,7 @@ class MetaDadaHelperTest {
         when(entityComprovarHelper.comprovarMetaDada(entitat, metaNode, META_DADA_ID)).thenReturn(metaDadaEntity);
         MetaDadaDto dto = buildDtoAmbId(MultiplicitatEnumDto.M_1);
 
-        helper.update(ENTITAT_ID, META_NODE_ID, dto, "IPA_ADMIN", ORGAN_ID);
+        helper.update(ENTITAT_ID, META_NODE_ID, dto, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(contingutLogHelper).logProcedimentObjecte(
                 any(), any(), any(), any(), any(), any(), any());
@@ -442,7 +442,7 @@ class MetaDadaHelperTest {
         when(entityComprovarHelper.comprovarMetaDada(entitat, metaNode, META_DADA_ID)).thenReturn(metaDadaEntity);
         MetaDadaDto dto = buildDtoAmbId(MultiplicitatEnumDto.M_1);
 
-        MetaDadaEntity resultat = helper.update(ENTITAT_ID, META_NODE_ID, dto, "IPA_ADMIN", ORGAN_ID);
+        MetaDadaEntity resultat = helper.update(ENTITAT_ID, META_NODE_ID, dto, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         assertThat(resultat).isSameAs(metaDadaEntity);
     }
@@ -464,7 +464,7 @@ class MetaDadaHelperTest {
         when(metaExpedientTascaValidacioRepository.findByItemValidacioAndItemId(
                 ItemValidacioTascaEnum.DADA, META_DADA_ID)).thenReturn(validacions);
 
-        helper.delete(ENTITAT_ID, META_NODE_ID, META_DADA_ID, "IPA_ADMIN", ORGAN_ID);
+        helper.delete(ENTITAT_ID, META_NODE_ID, META_DADA_ID, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(metaExpedientTascaValidacioRepository).deleteAll(validacions);
         verify(metaDadaRepository).delete(metaDadaEntity);
@@ -481,7 +481,7 @@ class MetaDadaHelperTest {
         when(metaExpedientTascaValidacioRepository.findByItemValidacioAndItemId(
                 ItemValidacioTascaEnum.DADA, META_DADA_ID)).thenReturn(Collections.emptyList());
 
-        helper.delete(ENTITAT_ID, META_NODE_ID, META_DADA_ID, "IPA_ADMIN", ORGAN_ID);
+        helper.delete(ENTITAT_ID, META_NODE_ID, META_DADA_ID, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(metaExpedientTascaValidacioRepository, never()).deleteAll(any(List.class));
         verify(metaDadaRepository).delete(metaDadaEntity);
@@ -499,7 +499,7 @@ class MetaDadaHelperTest {
         when(metaExpedientTascaValidacioRepository.findByItemValidacioAndItemId(any(), any()))
                 .thenReturn(Collections.emptyList());
 
-        helper.delete(ENTITAT_ID, META_NODE_ID, META_DADA_ID, "IPA_ORGAN_ADMIN", ORGAN_ID);
+        helper.delete(ENTITAT_ID, META_NODE_ID, META_DADA_ID, BaseConfig.ROLE_ORGAN_ADMIN, ORGAN_ID);
 
         verify(metaExpedientHelper).canviarRevisioADisseny(ENTITAT_ID, META_NODE_ID, ORGAN_ID);
     }
@@ -516,7 +516,7 @@ class MetaDadaHelperTest {
         when(metaExpedientTascaValidacioRepository.findByItemValidacioAndItemId(any(), any()))
                 .thenReturn(Collections.emptyList());
 
-        helper.delete(ENTITAT_ID, META_NODE_ID, META_DADA_ID, "IPA_ADMIN", ORGAN_ID);
+        helper.delete(ENTITAT_ID, META_NODE_ID, META_DADA_ID, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(contingutLogHelper).logProcedimentObjecte(
                 any(),
@@ -538,7 +538,7 @@ class MetaDadaHelperTest {
         when(metaExpedientTascaValidacioRepository.findByItemValidacioAndItemId(any(), any()))
                 .thenReturn(Collections.emptyList());
 
-        MetaDadaEntity resultat = helper.delete(ENTITAT_ID, META_NODE_ID, META_DADA_ID, "IPA_ADMIN", ORGAN_ID);
+        MetaDadaEntity resultat = helper.delete(ENTITAT_ID, META_NODE_ID, META_DADA_ID, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         assertThat(resultat).isSameAs(metaDadaEntity);
     }
@@ -556,7 +556,7 @@ class MetaDadaHelperTest {
         when(entityComprovarHelper.comprovarMetaNode(entitat, META_NODE_ID)).thenReturn(metaNode);
         when(entityComprovarHelper.comprovarMetaDada(entitat, metaNode, META_DADA_ID)).thenReturn(metaDadaEntity);
 
-        helper.updateActiva(ENTITAT_ID, META_NODE_ID, META_DADA_ID, true, "IPA_ADMIN", ORGAN_ID);
+        helper.updateActiva(ENTITAT_ID, META_NODE_ID, META_DADA_ID, true, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(metaDadaEntity).updateActiva(true);
     }
@@ -571,7 +571,7 @@ class MetaDadaHelperTest {
         when(entityComprovarHelper.comprovarMetaNode(entitat, META_NODE_ID)).thenReturn(metaNode);
         when(entityComprovarHelper.comprovarMetaDada(entitat, metaNode, META_DADA_ID)).thenReturn(metaDadaEntity);
 
-        helper.updateActiva(ENTITAT_ID, META_NODE_ID, META_DADA_ID, true, "IPA_ORGAN_ADMIN", ORGAN_ID);
+        helper.updateActiva(ENTITAT_ID, META_NODE_ID, META_DADA_ID, true, BaseConfig.ROLE_ORGAN_ADMIN, ORGAN_ID);
 
         verify(metaExpedientHelper).canviarRevisioADisseny(ENTITAT_ID, META_NODE_ID, ORGAN_ID);
     }
@@ -586,7 +586,7 @@ class MetaDadaHelperTest {
         when(entityComprovarHelper.comprovarMetaNode(entitat, META_NODE_ID)).thenReturn(metaNode);
         when(entityComprovarHelper.comprovarMetaDada(entitat, metaNode, META_DADA_ID)).thenReturn(metaDadaEntity);
 
-        helper.updateActiva(ENTITAT_ID, META_NODE_ID, META_DADA_ID, true, "IPA_ADMIN", ORGAN_ID);
+        helper.updateActiva(ENTITAT_ID, META_NODE_ID, META_DADA_ID, true, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(contingutLogHelper).logProcedimentObjecte(
                 any(), any(), any(), any(),
@@ -604,7 +604,7 @@ class MetaDadaHelperTest {
         when(entityComprovarHelper.comprovarMetaNode(entitat, META_NODE_ID)).thenReturn(metaNode);
         when(entityComprovarHelper.comprovarMetaDada(entitat, metaNode, META_DADA_ID)).thenReturn(metaDadaEntity);
 
-        helper.updateActiva(ENTITAT_ID, META_NODE_ID, META_DADA_ID, false, "IPA_ADMIN", ORGAN_ID);
+        helper.updateActiva(ENTITAT_ID, META_NODE_ID, META_DADA_ID, false, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(contingutLogHelper).logProcedimentObjecte(
                 any(), any(), any(), any(),
@@ -623,7 +623,7 @@ class MetaDadaHelperTest {
         when(entityComprovarHelper.comprovarMetaNode(entitat, META_NODE_ID)).thenReturn(metaNode);
         when(entityComprovarHelper.comprovarMetaDada(entitat, metaNode, META_DADA_ID)).thenReturn(metaDadaEntity);
 
-        helper.updateActiva(ENTITAT_ID, META_NODE_ID, META_DADA_ID, false, "IPA_ADMIN", ORGAN_ID);
+        helper.updateActiva(ENTITAT_ID, META_NODE_ID, META_DADA_ID, false, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(validacioCacheEvictHelper).evictValidacioExpedientsPerMetaExpedientEnBackground(
                 META_NODE_ID, ExpedientEstatEnumDto.OBERT);
@@ -639,7 +639,7 @@ class MetaDadaHelperTest {
         when(entityComprovarHelper.comprovarMetaNode(entitat, META_NODE_ID)).thenReturn(metaNode);
         when(entityComprovarHelper.comprovarMetaDada(entitat, metaNode, META_DADA_ID)).thenReturn(metaDadaEntity);
 
-        helper.updateActiva(ENTITAT_ID, META_NODE_ID, META_DADA_ID, false, "IPA_ADMIN", ORGAN_ID);
+        helper.updateActiva(ENTITAT_ID, META_NODE_ID, META_DADA_ID, false, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(validacioCacheEvictHelper, never()).evictValidacioExpedientsPerMetaExpedientEnBackground(any(), any());
         verify(validacioCacheEvictHelper, never()).evictValidacioDocumentsPerMetaDocumentEnBackground(any());
@@ -654,7 +654,7 @@ class MetaDadaHelperTest {
         when(entityComprovarHelper.comprovarMetaNode(entitat, META_NODE_ID)).thenReturn(metaNode);
         when(entityComprovarHelper.comprovarMetaDada(entitat, metaNode, META_DADA_ID)).thenReturn(metaDadaEntity);
 
-        MetaDadaEntity resultat = helper.updateActiva(ENTITAT_ID, META_NODE_ID, META_DADA_ID, true, "IPA_ADMIN", ORGAN_ID);
+        MetaDadaEntity resultat = helper.updateActiva(ENTITAT_ID, META_NODE_ID, META_DADA_ID, true, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         assertThat(resultat).isSameAs(metaDadaEntity);
     }
@@ -687,7 +687,7 @@ class MetaDadaHelperTest {
         mockMetaNodeAmbModificacioDenegada();
         MetaDadaDto dto = buildDto(MetaDadaTipusEnumDto.TEXT);
 
-        assertThatThrownBy(() -> helper.create(ENTITAT_ID, META_NODE_ID, dto, "IPA_DISSENY", ORGAN_ID))
+        assertThatThrownBy(() -> helper.create(ENTITAT_ID, META_NODE_ID, dto, BaseConfig.ROLE_DISSENY, ORGAN_ID))
                 .isInstanceOf(PermissionDeniedException.class);
 
         verify(metaDadaRepository, never()).save(any(MetaDadaEntity.class));
@@ -700,7 +700,7 @@ class MetaDadaHelperTest {
         when(entityComprovarHelper.comprovarMetaDada(any(), any(), any())).thenReturn(metaDadaEntity);
         MetaDadaDto dto = buildDtoAmbId(MultiplicitatEnumDto.M_1);
 
-        assertThatThrownBy(() -> helper.update(ENTITAT_ID, META_NODE_ID, dto, "IPA_DISSENY", ORGAN_ID))
+        assertThatThrownBy(() -> helper.update(ENTITAT_ID, META_NODE_ID, dto, BaseConfig.ROLE_DISSENY, ORGAN_ID))
                 .isInstanceOf(PermissionDeniedException.class);
 
         verify(metaDadaEntity, never()).update(any(MetaDadaDto.class));
@@ -711,7 +711,7 @@ class MetaDadaHelperTest {
     void delete_metaDocumentAmbModificacioRestringida_llancaPermissionDeniedINoEsborra() {
         mockMetaNodeAmbModificacioDenegada();
 
-        assertThatThrownBy(() -> helper.delete(ENTITAT_ID, META_NODE_ID, META_DADA_ID, "IPA_DISSENY", ORGAN_ID))
+        assertThatThrownBy(() -> helper.delete(ENTITAT_ID, META_NODE_ID, META_DADA_ID, BaseConfig.ROLE_DISSENY, ORGAN_ID))
                 .isInstanceOf(PermissionDeniedException.class);
 
         verify(metaDadaRepository, never()).delete(any(MetaDadaEntity.class));
@@ -724,7 +724,7 @@ class MetaDadaHelperTest {
         when(entityComprovarHelper.comprovarMetaDada(any(), any(), any())).thenReturn(metaDadaEntity);
 
         assertThatThrownBy(() -> helper.updateActiva(
-                ENTITAT_ID, META_NODE_ID, META_DADA_ID, false, "IPA_DISSENY", ORGAN_ID))
+                ENTITAT_ID, META_NODE_ID, META_DADA_ID, false, BaseConfig.ROLE_DISSENY, ORGAN_ID))
                 .isInstanceOf(PermissionDeniedException.class);
 
         verify(metaDadaEntity, never()).updateActiva(anyBoolean());

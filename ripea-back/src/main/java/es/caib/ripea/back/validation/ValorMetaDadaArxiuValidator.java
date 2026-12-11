@@ -38,7 +38,7 @@ public class ValorMetaDadaArxiuValidator implements ConstraintValidator<ValorMet
  			context.disableDefaultConstraintViolation();
 			context.buildConstraintViolationWithTemplate(
 					MessageHelper.getInstance().getMessage("metadada.form.camp.metadada.arxiu.validator", null, new RequestContext(request).getLocale()))
-			.addNode("metadadaArxiu")
+			.addPropertyNode("metadadaArxiu")
 			.addConstraintViolation();
 			return false;
 		}

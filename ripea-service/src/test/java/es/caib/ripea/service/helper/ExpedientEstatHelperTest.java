@@ -5,7 +5,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -24,6 +23,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.persistence.entity.EntitatEntity;
 import es.caib.ripea.persistence.entity.ExpedientEntity;
 import es.caib.ripea.persistence.entity.ExpedientEstatEntity;
@@ -32,7 +32,6 @@ import es.caib.ripea.persistence.entity.UsuariEntity;
 import es.caib.ripea.persistence.repository.ExpedientEstatRepository;
 import es.caib.ripea.persistence.repository.ExpedientRepository;
 import es.caib.ripea.service.intf.dto.ExpedientEstatDto;
-import es.caib.ripea.service.intf.dto.ExpedientEstatEnumDto;
 import es.caib.ripea.service.intf.dto.LogTipusEnumDto;
 
 /**
@@ -105,11 +104,11 @@ class ExpedientEstatHelperTest {
         when(estat2.getId()).thenReturn(EXPEDIENT_ESTAT_ID);
         when(estat2.getMetaExpedient()).thenReturn(metaExpedient);
 
-        when(expedientEstatRepository.getOne(EXPEDIENT_ESTAT_ID)).thenReturn(estat2);
+        when(expedientEstatRepository.getReferenceById(EXPEDIENT_ESTAT_ID)).thenReturn(estat2);
         List<ExpedientEstatEntity> llista = new ArrayList<>(Arrays.asList(estat0, estat1, estat2));
         when(expedientEstatRepository.findByMetaExpedientOrderByOrdreAsc(metaExpedient)).thenReturn(llista);
 
-        helper.moveTo(ENTITAT_ID, META_EXPEDIENT_ID, EXPEDIENT_ESTAT_ID, 0, "IPA_ADMIN");
+        helper.moveTo(ENTITAT_ID, META_EXPEDIENT_ID, EXPEDIENT_ESTAT_ID, 0, BaseConfig.ROLE_ADMIN);
 
         verify(estat2).updateOrdre(0);
         verify(estat0).updateOrdre(anyInt());
@@ -123,11 +122,11 @@ class ExpedientEstatHelperTest {
         when(estat.getId()).thenReturn(EXPEDIENT_ESTAT_ID);
         when(estat.getMetaExpedient()).thenReturn(metaExpedient);
 
-        when(expedientEstatRepository.getOne(EXPEDIENT_ESTAT_ID)).thenReturn(estat);
+        when(expedientEstatRepository.getReferenceById(EXPEDIENT_ESTAT_ID)).thenReturn(estat);
         when(expedientEstatRepository.findByMetaExpedientOrderByOrdreAsc(metaExpedient))
                 .thenReturn(new ArrayList<>(Collections.singletonList(estat)));
 
-        helper.moveTo(ENTITAT_ID, META_EXPEDIENT_ID, EXPEDIENT_ESTAT_ID, 0, "IPA_ADMIN");
+        helper.moveTo(ENTITAT_ID, META_EXPEDIENT_ID, EXPEDIENT_ESTAT_ID, 0, BaseConfig.ROLE_ADMIN);
 
         verify(estat).updateOrdre(0);
     }
@@ -139,11 +138,11 @@ class ExpedientEstatHelperTest {
         when(estat.getId()).thenReturn(EXPEDIENT_ESTAT_ID);
         when(estat.getMetaExpedient()).thenReturn(metaExpedient);
 
-        when(expedientEstatRepository.getOne(EXPEDIENT_ESTAT_ID)).thenReturn(estat);
+        when(expedientEstatRepository.getReferenceById(EXPEDIENT_ESTAT_ID)).thenReturn(estat);
         when(expedientEstatRepository.findByMetaExpedientOrderByOrdreAsc(metaExpedient))
                 .thenReturn(new ArrayList<>(Collections.singletonList(estat)));
 
-        ExpedientEstatEntity resultat = helper.moveTo(ENTITAT_ID, META_EXPEDIENT_ID, EXPEDIENT_ESTAT_ID, 0, "IPA_ADMIN");
+        ExpedientEstatEntity resultat = helper.moveTo(ENTITAT_ID, META_EXPEDIENT_ID, EXPEDIENT_ESTAT_ID, 0, BaseConfig.ROLE_ADMIN);
 
         assertThat(resultat).isSameAs(estat);
     }
@@ -158,7 +157,7 @@ class ExpedientEstatHelperTest {
         ExpedientEstatEntity expEstatEntity = mock(ExpedientEstatEntity.class);
         ExpedientEstatDto dto = buildEstatDto();
 
-        helper.updateExpedientEstat(metaExpedient, expEstatEntity, ENTITAT_ID, dto, "IPA_ADMIN", ORGAN_ID);
+        helper.updateExpedientEstat(metaExpedient, expEstatEntity, ENTITAT_ID, dto, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(expEstatEntity).update(dto.getCodi(), dto.getNom(), dto.getColor(), metaExpedient, dto.getResponsableCodi());
     }
@@ -169,7 +168,7 @@ class ExpedientEstatHelperTest {
         ExpedientEstatEntity expEstatEntity = mock(ExpedientEstatEntity.class);
         ExpedientEstatDto dto = buildEstatDto();
 
-        ExpedientEstatEntity resultat = helper.updateExpedientEstat(metaExpedient, expEstatEntity, ENTITAT_ID, dto, "IPA_ADMIN", ORGAN_ID);
+        ExpedientEstatEntity resultat = helper.updateExpedientEstat(metaExpedient, expEstatEntity, ENTITAT_ID, dto, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         assertThat(resultat).isSameAs(expEstatEntity);
     }
@@ -197,7 +196,7 @@ class ExpedientEstatHelperTest {
         ExpedientEstatEntity estatNou = mock(ExpedientEstatEntity.class);
         when(entityComprovarHelper.comprovarExpedient(EXPEDIENT_ID, false, false, true, false, false, null))
                 .thenReturn(expedient);
-        when(expedientEstatRepository.getOne(EXPEDIENT_ESTAT_ID)).thenReturn(estatNou);
+        when(expedientEstatRepository.getReferenceById(EXPEDIENT_ESTAT_ID)).thenReturn(estatNou);
         when(expedient.getEstatAdditional()).thenReturn(null);
         when(estatNou.getCodi()).thenReturn("NOU");
         when(messageHelper.getMessage("expedient.estat.enum.OBERT")).thenReturn("OBERT");
@@ -219,7 +218,7 @@ class ExpedientEstatHelperTest {
 
         when(entityComprovarHelper.comprovarExpedient(EXPEDIENT_ID, false, false, true, false, false, null))
                 .thenReturn(expedient);
-        when(expedientEstatRepository.getOne(EXPEDIENT_ESTAT_ID)).thenReturn(estatNou);
+        when(expedientEstatRepository.getReferenceById(EXPEDIENT_ESTAT_ID)).thenReturn(estatNou);
         when(expedient.getEstatAdditional())
                 .thenReturn(estatAnterior)  // null-check before update
                 .thenReturn(estatAnterior)  // getCodi() before update
@@ -246,7 +245,7 @@ class ExpedientEstatHelperTest {
 
         when(entityComprovarHelper.comprovarExpedient(EXPEDIENT_ID, false, false, true, false, false, null))
                 .thenReturn(expedient);
-        when(expedientEstatRepository.getOne(EXPEDIENT_ESTAT_ID)).thenReturn(estatActual);
+        when(expedientEstatRepository.getReferenceById(EXPEDIENT_ESTAT_ID)).thenReturn(estatActual);
         when(expedient.getEstatAdditional()).thenReturn(estatActual);
 
         helper.updateEstatAdditional(ENTITAT_ID, EXPEDIENT_ID, EXPEDIENT_ESTAT_ID);
@@ -265,10 +264,10 @@ class ExpedientEstatHelperTest {
 
         when(entityComprovarHelper.comprovarExpedient(EXPEDIENT_ID, false, false, true, false, false, null))
                 .thenReturn(expedient);
-        when(expedientEstatRepository.getOne(EXPEDIENT_ESTAT_ID)).thenReturn(estatNou);
+        when(expedientEstatRepository.getReferenceById(EXPEDIENT_ESTAT_ID)).thenReturn(estatNou);
         when(expedient.getEstatAdditional()).thenReturn(null);
         when(messageHelper.getMessage("expedient.estat.enum.OBERT")).thenReturn("OBERT");
-        when(expedientRepository.getOne(EXPEDIENT_ID)).thenReturn(expedient);
+        when(expedientRepository.getReferenceById(EXPEDIENT_ID)).thenReturn(expedient);
         when(usuariHelper.getUsuariByCodi("USR001")).thenReturn(usuariNou);
         when(expedient.getAgafatPer()).thenReturn(null);
 
@@ -289,10 +288,10 @@ class ExpedientEstatHelperTest {
 
         when(entityComprovarHelper.comprovarExpedient(EXPEDIENT_ID, false, false, true, false, false, null))
                 .thenReturn(expedient);
-        when(expedientEstatRepository.getOne(EXPEDIENT_ESTAT_ID)).thenReturn(estatNou);
+        when(expedientEstatRepository.getReferenceById(EXPEDIENT_ESTAT_ID)).thenReturn(estatNou);
         when(expedient.getEstatAdditional()).thenReturn(null);
         when(messageHelper.getMessage("expedient.estat.enum.OBERT")).thenReturn("OBERT");
-        when(expedientRepository.getOne(EXPEDIENT_ID)).thenReturn(expedient);
+        when(expedientRepository.getReferenceById(EXPEDIENT_ID)).thenReturn(expedient);
         when(usuariHelper.getUsuariByCodi("USR001")).thenReturn(usuariNou);
         when(expedient.getAgafatPer()).thenReturn(null);
 
@@ -319,10 +318,10 @@ class ExpedientEstatHelperTest {
 
         when(entityComprovarHelper.comprovarExpedient(EXPEDIENT_ID, false, false, true, false, false, null))
                 .thenReturn(expedient);
-        when(expedientEstatRepository.getOne(EXPEDIENT_ESTAT_ID)).thenReturn(estatNou);
+        when(expedientEstatRepository.getReferenceById(EXPEDIENT_ESTAT_ID)).thenReturn(estatNou);
         when(expedient.getEstatAdditional()).thenReturn(null);
         when(messageHelper.getMessage("expedient.estat.enum.OBERT")).thenReturn("OBERT");
-        when(expedientRepository.getOne(EXPEDIENT_ID)).thenReturn(expedient);
+        when(expedientRepository.getReferenceById(EXPEDIENT_ID)).thenReturn(expedient);
         when(usuariHelper.getUsuariByCodi("USR001")).thenReturn(usuariNou);
         when(expedient.getAgafatPer()).thenReturn(usuariOriginal);
 
@@ -352,7 +351,7 @@ class ExpedientEstatHelperTest {
     void createExpedientEstat_desaElNouEstat() {
         ExpedientEstatEntity saved = prepararCreate(false);
 
-        helper.createExpedientEstat(ENTITAT_ID, buildEstatDto(), "IPA_ADMIN", ORGAN_ID);
+        helper.createExpedientEstat(ENTITAT_ID, buildEstatDto(), BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(expedientEstatRepository).save(any(ExpedientEstatEntity.class));
     }
@@ -375,7 +374,7 @@ class ExpedientEstatHelperTest {
         ExpedientEstatDto dto = buildEstatDto();
         dto.setInicial(true);
 
-        helper.createExpedientEstat(ENTITAT_ID, dto, "IPA_ADMIN", ORGAN_ID);
+        helper.createExpedientEstat(ENTITAT_ID, dto, BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(estatExistent).updateInicial(false);
     }
@@ -384,7 +383,7 @@ class ExpedientEstatHelperTest {
     void createExpedientEstat_inicialFalse_noModificaAltresEstats() {
         prepararCreate(false);
 
-        helper.createExpedientEstat(ENTITAT_ID, buildEstatDto(), "IPA_ADMIN", ORGAN_ID);
+        helper.createExpedientEstat(ENTITAT_ID, buildEstatDto(), BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(expedientEstatRepository, never()).findByMetaExpedientOrderByOrdreAsc(any());
     }
@@ -393,7 +392,7 @@ class ExpedientEstatHelperTest {
     void createExpedientEstat_rolOrganAdmin_crideaCanviarRevisioADisseny() {
         MetaExpedientEntity metaExpedient = prepararCreateAmbMetaExpedient(false);
 
-        helper.createExpedientEstat(ENTITAT_ID, buildEstatDto(), "IPA_ORGAN_ADMIN", ORGAN_ID);
+        helper.createExpedientEstat(ENTITAT_ID, buildEstatDto(), BaseConfig.ROLE_ORGAN_ADMIN, ORGAN_ID);
 
         verify(metaExpedientHelper).canviarRevisioADisseny(ENTITAT_ID, META_EXPEDIENT_ID, ORGAN_ID);
     }
@@ -402,7 +401,7 @@ class ExpedientEstatHelperTest {
     void createExpedientEstat_rolNoOrganAdmin_nocrideaCanviarRevisio() {
         prepararCreate(false);
 
-        helper.createExpedientEstat(ENTITAT_ID, buildEstatDto(), "IPA_ADMIN", ORGAN_ID);
+        helper.createExpedientEstat(ENTITAT_ID, buildEstatDto(), BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         verify(metaExpedientHelper, never()).canviarRevisioADisseny(any(), any(), any());
     }
@@ -413,7 +412,7 @@ class ExpedientEstatHelperTest {
         ExpedientEstatDto dtoEsperat = new ExpedientEstatDto("Nom", EXPEDIENT_ESTAT_ID);
         when(conversioTipusHelper.convertir(saved, ExpedientEstatDto.class)).thenReturn(dtoEsperat);
 
-        ExpedientEstatDto resultat = helper.createExpedientEstat(ENTITAT_ID, buildEstatDto(), "IPA_ADMIN", ORGAN_ID);
+        ExpedientEstatDto resultat = helper.createExpedientEstat(ENTITAT_ID, buildEstatDto(), BaseConfig.ROLE_ADMIN, ORGAN_ID);
 
         assertThat(resultat).isSameAs(dtoEsperat);
     }

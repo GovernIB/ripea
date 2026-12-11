@@ -6,6 +6,7 @@ import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
 import javax.persistence.FetchType;
+import javax.persistence.ForeignKey;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 
@@ -57,7 +58,8 @@ public class DocumentViaFirmaResourceEntity extends DocumentEnviamentResourceEnt
 	private String validateCode;
 	
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "vf_viafirma_dispositiu")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "document_enviament_dis_fk")
+    @JoinColumn(
+            name = "vf_viafirma_dispositiu",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "document_enviament_dis_fk"))
     protected DispositiuEnviamentResourceEntity dispositiuEnviament;
 }

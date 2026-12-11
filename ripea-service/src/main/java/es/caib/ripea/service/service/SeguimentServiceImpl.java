@@ -13,6 +13,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import es.caib.ripea.service.helper.RolHelper;
 import es.caib.ripea.persistence.entity.ConsultaPinbalEntity;
 import es.caib.ripea.persistence.entity.DocumentEntity;
 import es.caib.ripea.persistence.entity.DocumentNotificacioEntity;
@@ -90,16 +91,16 @@ public class SeguimentServiceImpl implements SeguimentService {
 	@Transactional(readOnly = true)
 	public PaginaDto<SeguimentDto> findPortafirmesEnviaments(
 			Long entitatId,
-			SeguimentFiltreDto filtre, 
+			SeguimentFiltreDto filtre,
 			PaginacioParamsDto paginacioParams,
 			String rolActual) {
-		
+
 		// Un enviament es veu si es veu el seu expedient: mateixa comprovació d'entitat i mateixes llistes de permisos
 		// que el llistat d'expedients JSP (ExpedientRepository.SUBCONSULTA_EXPEDIENTS_PERMESOS). Les pantalles de
 		// seguiment només són per a l'administrador d'entitat i l'usuari, que no treballen amb òrgan actual.
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(entitatId, false, false, false, true, false);
 		PermisosPerExpedientsDto permisos = expedientHelper.findPermisosPerExpedients(entitatId, rolActual, null);
-		
+
 		Map<String, String[]> ordenacioMap = new HashMap<String, String[]>();
 		ordenacioMap.put("expedientNom", new String[] { "expedient.nom" });
 		ordenacioMap.put("documentNom", new String[] { "document.nom" });
@@ -135,67 +136,67 @@ public class SeguimentServiceImpl implements SeguimentService {
 				filtre.getExpedientNom() != null ? filtre.getExpedientNom().trim() : "",
 				filtre.getDocumentNom() == null || filtre.getDocumentNom().isEmpty(),
 				filtre.getDocumentNom() != null ? filtre.getDocumentNom().trim() : "",
-				filtre.getDataEnviamentInici() == null, 
-				filtre.getDataEnviamentInici(), 
-				filtre.getDataEnviamentFinal() == null, 
-				DateHelper.toDateFinalDia(filtre.getDataEnviamentFinal()), 
-				filtre.getPortafirmesEstat() == null, 
-				filtre.getPortafirmesEstat(), 
+				filtre.getDataEnviamentInici() == null,
+				filtre.getDataEnviamentInici(),
+				filtre.getDataEnviamentFinal() == null,
+				DateHelper.toDateFinalDia(filtre.getDataEnviamentFinal()),
+				filtre.getPortafirmesEstat() == null,
+				filtre.getPortafirmesEstat(),
 				paginacioHelper.toSpringDataPageable(paginacioParams, ordenacioMap));
-		
+
 		return paginacioHelper.toPaginaDto(docsEnvs, SeguimentDto.class);
 	}
-	
+
 	@Override
 	@Transactional(readOnly = true)
 	public PaginaDto<SeguimentConsultaPinbalDto> findConsultesPinbal(
 			Long entitatId,
-			SeguimentConsultaFiltreDto filtre, 
+			SeguimentConsultaFiltreDto filtre,
 			PaginacioParamsDto paginacioParams) {
-		
+
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(entitatId, false, true, false, false, false);
 		Map<String, String[]> ordenacioMap = new HashMap<String, String[]>();
 		ordenacioMap.put("expedientNumeroTitol", new String[] { "exp.nom" });
 		ordenacioMap.put("procedimentCodiNom", new String[] { "metaexp.nom" });
-		
+
 		Page<ConsultaPinbalEntity> cons = consultaPinbalRepository.findAmbFiltrePaginat(
 				entitat,
 				filtre.getExpedientId() == null,
 				filtre.getExpedientId(),
 				filtre.getMetaExpedientId() == null,
 				filtre.getMetaExpedientId(),
-				!Utils.hasValue(filtre.getServei()), 
+				!Utils.hasValue(filtre.getServei()),
 				filtre.getServei(),
 				filtre.getCreatedByCodi() == null,
 				filtre.getCreatedByCodi(),
-				filtre.getDataInici() == null, 
-				DateUtil.getLocalDateTimeFromDate(filtre.getDataInici(), true, false), 
-				filtre.getDataFinal() == null, 
-				DateUtil.getLocalDateTimeFromDate(filtre.getDataFinal(), false, true), 
-				filtre.getEstat() == null, 
-				filtre.getEstat(), 
+				filtre.getDataInici() == null,
+				DateUtil.getLocalDateTimeFromDate(filtre.getDataInici(), true, false),
+				filtre.getDataFinal() == null,
+				DateUtil.getLocalDateTimeFromDate(filtre.getDataFinal(), false, true),
+				filtre.getEstat() == null,
+				filtre.getEstat(),
 				paginacioHelper.toSpringDataPageable(paginacioParams, ordenacioMap));
-		
-		return paginacioHelper.toPaginaDto(cons, SeguimentConsultaPinbalDto.class);		
+
+		return paginacioHelper.toPaginaDto(cons, SeguimentConsultaPinbalDto.class);
 	}
-	
+
 	@Override
 	@Transactional(readOnly = true)
 	public ResultDto<SeguimentDto> findNotificacionsEnviaments(
 			Long entitatId,
-			SeguimentNotificacionsFiltreDto filtre, 
-			PaginacioParamsDto paginacioParams, 
+			SeguimentNotificacionsFiltreDto filtre,
+			PaginacioParamsDto paginacioParams,
 			ResultEnumDto resultEnum,
 			String rolActual) {
-		
+
 		// Un enviament es veu si es veu el seu expedient: mateixa comprovació d'entitat i mateixes llistes de permisos
 		// que el llistat d'expedients JSP (ExpedientRepository.SUBCONSULTA_EXPEDIENTS_PERMESOS). Les pantalles de
 		// seguiment només són per a l'administrador d'entitat i l'usuari, que no treballen amb òrgan actual.
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(entitatId, false, false, false, true, false);
 		PermisosPerExpedientsDto permisos = expedientHelper.findPermisosPerExpedients(entitatId, rolActual, null);
-		
+
 		ResultDto<SeguimentDto> result = new ResultDto<SeguimentDto>();
-		
+
 		DocumentNotificacioTipusEnumDto tipus = null;
 		if (filtre.getEnviamentTipus() != null) {
 			switch (filtre.getEnviamentTipus()) {
@@ -207,7 +208,7 @@ public class SeguimentServiceImpl implements SeguimentService {
 				break;
 			}
 		}
-		
+
 		DocumentNotificacioEstatEnumDto estatNotificacio = null;
 		String estatEnviament = null;
 		if (filtre.getNotificacioEstat() != null) {
@@ -220,7 +221,7 @@ public class SeguimentServiceImpl implements SeguimentService {
 				break;
 			case REGISTRADA:
 				estatNotificacio = DocumentNotificacioEstatEnumDto.REGISTRADA;
-				break;				
+				break;
 			case FINALITZADA:
 				estatNotificacio = DocumentNotificacioEstatEnumDto.FINALITZADA;
 				break;
@@ -240,7 +241,7 @@ public class SeguimentServiceImpl implements SeguimentService {
 		}
 
 		if (resultEnum == ResultEnumDto.PAGE) {
-			
+
 			Map<String, String[]> ordenacioMap = new HashMap<String, String[]>();
 			ordenacioMap.put("expedientNom", new String[] { "expedient.nom" });
 			ordenacioMap.put("documentNom", new String[] { "document.nom" });
@@ -248,7 +249,7 @@ public class SeguimentServiceImpl implements SeguimentService {
 			ordenacioMap.put("dataEnviament", new String[] { "createdDate" });
 			ordenacioMap.put("concepte", new String[] { "assumpte" });
 			ordenacioMap.put("dataFinalitzacio", new String[] { "processatData" });
-			
+
 			// ================================  RETURNS PAGE (DATATABLE) ==========================================
 			Page<DocumentNotificacioEntity> docsEnvs = documentNotificacioRepository.findAmbFiltrePaginat(
 					entitat,
@@ -276,14 +277,14 @@ public class SeguimentServiceImpl implements SeguimentService {
 					filtre.getExpedientId(),
 					Utils.isEmpty(filtre.getDocumentNom()),
 					filtre.getDocumentNom() != null ? filtre.getDocumentNom() : "",
-					filtre.getDataInici() == null, 
-					DateUtil.getLocalDateTimeFromDate(filtre.getDataInici(), true, false), 
-					filtre.getDataFinal() == null, 
-					DateUtil.getLocalDateTimeFromDate(filtre.getDataFinal(), false, true), 
-					estatNotificacio == null, 
-					estatNotificacio, 
-					estatEnviament == null, 
-					estatEnviament, 					
+					filtre.getDataInici() == null,
+					DateUtil.getLocalDateTimeFromDate(filtre.getDataInici(), true, false),
+					filtre.getDataFinal() == null,
+					DateUtil.getLocalDateTimeFromDate(filtre.getDataFinal(), false, true),
+					estatNotificacio == null,
+					estatNotificacio,
+					estatEnviament == null,
+					estatEnviament,
 					tipus == null,
 					tipus,
 					filtre.getConcepte() == null,
@@ -293,17 +294,17 @@ public class SeguimentServiceImpl implements SeguimentService {
 					filtre.getOrganId() == null,
 					filtre.getOrganId(),
 					filtre.getProcedimentId() == null,
-					filtre.getProcedimentId(),	
+					filtre.getProcedimentId(),
 					filtre.isNomesAmbError(),
 					paginacioHelper.toSpringDataPageable(paginacioParams, ordenacioMap));
-			
-	
+
+
 			PaginaDto<SeguimentDto> paginaDto = paginacioHelper.toPaginaDto(
 					docsEnvs,
 					SeguimentDto.class);
 			result.setPagina(paginaDto);
 		} else {
-			
+
 			// ==================================  RETURNS IDS (SELECCIONAR TOTS) ============================================
 			List<Long> idsDocsEnvs = documentNotificacioRepository.findIdsAmbFiltrePaginat(
 					entitat,
@@ -331,14 +332,14 @@ public class SeguimentServiceImpl implements SeguimentService {
 					filtre.getExpedientId(),
 					Utils.isEmpty(filtre.getDocumentNom()),
 					filtre.getDocumentNom() != null ? filtre.getDocumentNom() : "",
-					filtre.getDataInici() == null, 
-					DateUtil.getLocalDateTimeFromDate(filtre.getDataInici(), true, false), 
-					filtre.getDataFinal() == null, 
-					DateUtil.getLocalDateTimeFromDate(filtre.getDataFinal(), false, true), 
-					estatNotificacio == null, 
-					estatNotificacio, 
-					estatEnviament == null, 
-					estatEnviament, 					
+					filtre.getDataInici() == null,
+					DateUtil.getLocalDateTimeFromDate(filtre.getDataInici(), true, false),
+					filtre.getDataFinal() == null,
+					DateUtil.getLocalDateTimeFromDate(filtre.getDataFinal(), false, true),
+					estatNotificacio == null,
+					estatNotificacio,
+					estatEnviament == null,
+					estatEnviament,
 					tipus == null,
 					tipus,
 					filtre.getConcepte() == null,
@@ -348,25 +349,25 @@ public class SeguimentServiceImpl implements SeguimentService {
 					filtre.getOrganId() == null,
 					filtre.getOrganId(),
 					filtre.getProcedimentId() == null,
-					filtre.getProcedimentId());			
-			
+					filtre.getProcedimentId());
+
 			result.setIds(idsDocsEnvs);
 		}
 
 		return result;
-		
+
 	}
-	
-	
+
+
 	@Override
 	@Transactional(readOnly = true)
 	public PaginaDto<SeguimentDto> findTasques(
 			Long entitatId,
-			SeguimentFiltreDto filtre, 
+			SeguimentFiltreDto filtre,
 			PaginacioParamsDto paginacioParams) {
-		
+
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(entitatId, false, true, false, false, false);
-		
+
 		Map<String, String[]> ordenacioMap = new HashMap<String, String[]>();
 		ordenacioMap.put("expedientNom", new String[] { "expedient.nom" });
 		ordenacioMap.put("tascaNom", new String[] { "metaExpedientTasca.nom" });
@@ -374,56 +375,56 @@ public class SeguimentServiceImpl implements SeguimentService {
 		ordenacioMap.put("responsableActualNom", new String[] { "responsableActual.nom" });
 		ordenacioMap.put("data", new String[] { "dataInici" });
 		ordenacioMap.remove("responsable");
-		
+
 		UsuariEntity responsable = filtre.getResponsableCodi() != null ? usuariHelper.getUsuariByCodi(filtre.getResponsableCodi()) : null;
-		MetaExpedientTascaEntity metaExpedientTascaEntity = filtre.getMetaExpedientTascaId() != null ? metaExpedientTascaRepository.getOne(filtre.getMetaExpedientTascaId()) : null;
-		
+		MetaExpedientTascaEntity metaExpedientTascaEntity = filtre.getMetaExpedientTascaId() != null ? metaExpedientTascaRepository.getReferenceById(filtre.getMetaExpedientTascaId()) : null;
+
 		Page<ExpedientTascaEntity> docsEnvs = expedientTascaRepository.findAmbFiltrePaginat(
 				entitat,
 				filtre.getExpedientNom() == null || filtre.getExpedientNom().isEmpty(),
 				filtre.getExpedientNom() != null ? filtre.getExpedientNom().trim() : "",
-				metaExpedientTascaEntity == null, 
-				metaExpedientTascaEntity, 
-				filtre.getDataInici() == null, 
-				DateUtil.getLocalDateTimeFromDate(filtre.getDataInici(), true, false), 
-				filtre.getDataFinal() == null, 
-				DateUtil.getLocalDateTimeFromDate(filtre.getDataFinal(), false, true), 
-				responsable == null, 
-				responsable, 
-				filtre.getTascaEstat() == null, 
-				filtre.getTascaEstat(), 
+				metaExpedientTascaEntity == null,
+				metaExpedientTascaEntity,
+				filtre.getDataInici() == null,
+				DateUtil.getLocalDateTimeFromDate(filtre.getDataInici(), true, false),
+				filtre.getDataFinal() == null,
+				DateUtil.getLocalDateTimeFromDate(filtre.getDataFinal(), false, true),
+				responsable == null,
+				responsable,
+				filtre.getTascaEstat() == null,
+				filtre.getTascaEstat(),
 				paginacioHelper.toSpringDataPageable(paginacioParams, ordenacioMap));
-		
+
 		return paginacioHelper.toPaginaDto(docsEnvs, SeguimentDto.class);
-		
+
 	}
-	
+
 	@Override
 	@Transactional(readOnly = true)
 	public PaginaDto<ExpedientPeticioListDto> findAnotacionsPendents(
 			Long entitatId,
-			ExpedientPeticioFiltreDto filtre, 
-			PaginacioParamsDto paginacioParams, 
+			ExpedientPeticioFiltreDto filtre,
+			PaginacioParamsDto paginacioParams,
 			String rolActual) {
-		
+
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(entitatId, false, true, false, false, false);
-		
+
 		MetaExpedientEntity metaExpedientFiltre = null;
 		boolean senseMetaExpedientInformat = false;
 		if (filtre.getMetaExpedientId() != null) {
 			if (filtre.getMetaExpedientId()>0l) {
-				metaExpedientFiltre = metaExpedientRepository.getOne(filtre.getMetaExpedientId());
+				metaExpedientFiltre = metaExpedientRepository.getReferenceById(filtre.getMetaExpedientId());
 			} else {
 				senseMetaExpedientInformat = true;
 			}
 		}
-		
+
 		PermisosPerAnotacions permisosPerAnotacions = expedientPeticioHelper.findPermisosPerAnotacions(
 				entitatId,
 				null,
-				rolActual, 
+				rolActual,
 				null);
-		
+
 		Page<ExpedientPeticioEntity> paginaExpedientPeticios = expedientPeticioRepository.findByEntitatAndFiltre(
 				entitat,
 				rolActual,
@@ -441,9 +442,9 @@ public class SeguimentServiceImpl implements SeguimentService {
 				senseMetaExpedientInformat,
 				metaExpedientFiltre,
 				StringUtils.isEmpty(filtre.getNumero()),
-				filtre.getNumero() != null ? StringUtils.trim(filtre.getNumero()) : "",		
+				filtre.getNumero() != null ? StringUtils.trim(filtre.getNumero()) : "",
 				StringUtils.isEmpty(filtre.getExtracte()),
-				filtre.getExtracte() != null ? StringUtils.trim(filtre.getExtracte()) : "",							
+				filtre.getExtracte() != null ? StringUtils.trim(filtre.getExtracte()) : "",
 				StringUtils.isEmpty(filtre.getDestinacioCodi()),
 				StringUtils.trim(filtre.getDestinacioCodi()),
 				filtre.getDataInicial() == null,
@@ -453,22 +454,22 @@ public class SeguimentServiceImpl implements SeguimentService {
 				false,
 				"PENDENT",
 				filtre.getAccioEnum() == null,
-				filtre.getAccioEnum(), 
-				StringUtils.isEmpty(filtre.getInteressat()), 
+				filtre.getAccioEnum(),
+				StringUtils.isEmpty(filtre.getInteressat()),
 				filtre.getInteressat() != null ? StringUtils.trim(filtre.getInteressat()) : "",
 				filtre.getGrupId() == null,
 				filtre.getGrupId(),
 				paginacioHelper.toSpringDataPageable(
 						paginacioParams,
 						null));
-		
+
 
 		return paginacioHelper.toPaginaDto(paginaExpedientPeticios, ExpedientPeticioListDto.class);
-		
+
 	}
-	
-	
-	
+
+
+
 
 	@Override
 	@Transactional(readOnly = true)
@@ -481,7 +482,7 @@ public class SeguimentServiceImpl implements SeguimentService {
 			ArxiuPendentTipusEnumDto arxiuPendentTipusEnum,
 			Long organActual) {
 		ResultDto<SeguimentArxiuPendentsDto> result = new ResultDto<SeguimentArxiuPendentsDto>();
-	
+
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(
 				entitatId);
 
@@ -500,7 +501,7 @@ public class SeguimentServiceImpl implements SeguimentService {
 
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 		boolean nomesAgafats = true;
-		if (rolActual.equals("IPA_ADMIN") || rolActual.equals("IPA_ORGAN_ADMIN")) {
+		if (RolHelper.isAdminOrAdminOrgan(rolActual)) {
 			nomesAgafats = false;
 		}
 		List<MetaExpedientEntity> metaExpedientsPermesos = metaExpedientHelper.findPermesosAccioMassiva(
@@ -518,7 +519,7 @@ public class SeguimentServiceImpl implements SeguimentService {
 			ordenacioMap.put("dataDarrerIntent", new String[] { "arxiuIntentData" });
 
 			if (resultEnum == ResultEnumDto.PAGE) {
-				
+
 				// ============ RETURNS PAGE (DATATABLE) ===============
 				Page<ExpedientEntity> exps = expedientRepositoryCommnand.findArxiuPendents(
 						entitat,
@@ -567,7 +568,7 @@ public class SeguimentServiceImpl implements SeguimentService {
 						expedient == null,
 						expedient,
 						metaExpedient == null,
-						metaExpedient, 
+						metaExpedient,
 						filtre.getDataCreacioInici() == null,
 						DateUtil.getLocalDateTimeFromDate(filtre.getDataCreacioInici(), true, false),
 						filtre.getDataCreacioFi() == null,

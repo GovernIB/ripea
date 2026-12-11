@@ -1,34 +1,47 @@
 import { useUserSession } from '@src/components/Session';
 import { useNotificacionsSession, useTasquesSession } from '@src/components/SseClient';
-import useExecucioMassiva from '@src/pages/user/actions/ExecucioMassivaGrid';
-import { useSistemaDetail } from '@src/pages/user/monitor/SistemaDetail';
 import { useToProgramaAntic } from '@src/pages/user/UserHeadToolbar';
 import { icons as iconsAppMenu } from '@src/util/icons';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
+/** Entrada «Alertes d'expedients» del submenú Consultar: rols que veuen el llistat d'expedients i poden marcar alertes (no l'administrador de lectura). */
+const entradaAlertesExpedient = (t: (key: string) => string) => ({
+    id: 'alertes',
+    title: t('page.user.menu.alertes'),
+    icon: iconsAppMenu.alertes,
+    to: '/alertesExpedient',
+});
+
+/** Submenú Consultar dels rols que no en tenen cap altra consulta (administrador d'òrgan). */
+const menuConsultarAlertesExpedient = (t: (key: string) => string) => ({
+    id: 'consultar',
+    title: t('page.user.menu.consultar'),
+    icon: iconsAppMenu.consulta,
+    children: [entradaAlertesExpedient(t)],
+});
+
 export const useMenuSupAdmin = () => {
     const { t } = useTranslation();
-    const { handleOpen, dialog } = useSistemaDetail();
 
     return useMemo(() => {
         const appEntries: any[] = [
             {
                 id: 'entitat',
                 title: t('page.user.menu.entitat'),
-                icon: 'account_balance',
+                icon: iconsAppMenu.entitat,
                 to: '/entitat',
             },
             {
                 id: 'integracions',
                 title: t('page.user.menu.integracions'),
-                icon: 'build',
+                icon: iconsAppMenu.integracio,
                 to: '/integracio',
             },
             {
                 id: 'excepcions',
                 title: t('page.user.menu.excepcions'),
-                icon: 'warning',
+                icon: iconsAppMenu.excepcio,
                 to: '/excepcio',
             },
         ];
@@ -36,71 +49,69 @@ export const useMenuSupAdmin = () => {
             {
                 id: 'entitat',
                 title: t('page.user.menu.entitat'),
-                icon: 'account_balance',
+                icon: iconsAppMenu.entitat,
                 to: '/entitat',
             },
             {
                 id: 'avisos',
                 title: t('page.user.menu.avisos'),
-                icon: 'campaign',
+                icon: iconsAppMenu.avis,
                 to: '/avis',
             },
             {
                 id: 'usuaris',
                 title: t('page.user.menu.usuaris'),
-                icon: 'manage_accounts',
+                icon: iconsAppMenu.usuari,
                 to: '/usuari',
             },
             {
                 id: 'monitoritzar',
                 title: t('page.user.menu.monitoritzar'),
                 // description: '',
-                icon: 'monitor',
+                icon: iconsAppMenu.monitoritzacio,
                 children: [
                     {
                         id: 'integracions',
                         title: t('page.user.menu.integracions'),
-                        // icon: '',
+                        icon: iconsAppMenu.integracio,
                         to: '/integracio',
                     },
                     {
                         id: 'excepcions',
                         title: t('page.user.menu.excepcions'),
-                        // icon: '',
+                        icon: iconsAppMenu.excepcio,
                         to: 'excepcio',
                     },
                     {
                         id: 'monitor',
                         title: t('page.user.menu.monitor'),
-                        // icon: '',
-                        onClick: handleOpen,
+                        icon: iconsAppMenu.monitorSistema,
+                        to: '/monitor',
                     },
                 ],
             },
             {
                 id: 'config',
                 title: t('page.user.menu.config'),
-                icon: 'settings',
+                icon: iconsAppMenu.configuracio,
                 children: [
                     {
                         id: 'props',
                         title: t('page.user.menu.props'),
-                        // icon: '',
+                        icon: iconsAppMenu.propietat,
                         to: '/config',
                     },
                     {
                         id: 'pinbal',
                         title: t('page.user.menu.pinbal'),
-                        // icon: '',
+                        icon: iconsAppMenu.pinbal,
                         to: '/pinbalServei',
                     },
                 ],
             },
         ];
-        const content = <>{dialog}</>;
-
-        return { appEntries, entries, content };
-    }, [t, handleOpen, dialog]);
+        return { appEntries, entries };
+    }, [t]);
 };
 
 export const useMenuAdmin = () => {
@@ -128,7 +139,7 @@ export const useMenuAdmin = () => {
                 title: t('page.user.menu.procediments'),
                 badgeProps: { badgeContent: user?.sessionScope?.organsNoSincronitzats, color: 'secondary' },
                 hover: t('page.user.menu.procedimentsTitle'),
-                icon: 'integration_instructions',
+                icon: iconsAppMenu.procediment,
                 iconVariant: 'material-icons-outlined',
                 to: '/metaExpedient',
             },
@@ -150,52 +161,52 @@ export const useMenuAdmin = () => {
             {
                 id: 'config',
                 title: t('page.user.menu.config'),
-                icon: 'settings',
+                icon: iconsAppMenu.configuracio,
                 children: [
                     {
                         id: 'procediments',
                         title: t('page.user.menu.procediments'),
                         badgeProps: { badgeContent: user?.sessionScope?.organsNoSincronitzats, color: 'secondary' },
-                        // icon: '',
+                        icon: iconsAppMenu.procediment,
                         to: '/metaExpedient',
                     },
                     {
                         id: 'nti',
                         title: t('page.user.menu.nti'),
-                        // icon: '',
+                        icon: iconsAppMenu.tipusDocumental,
                         to: '/tipusDocumental',
                         hidden: !user?.sessionScope?.isTipusDocumentsEnabled,
                     },
                     {
                         id: 'dominis',
                         title: t('page.user.menu.dominis'),
-                        // icon: '',
+                        icon: iconsAppMenu.domini,
                         to: '/domini',
                         hidden: !user?.sessionScope?.isDominisEnabled,
                     },
                     {
                         id: 'grups',
                         title: t('page.user.menu.grups'),
-                        // icon: '',
+                        icon: iconsAppMenu.grup,
                         to: '/grup',
                     },
                     {
                         id: 'organs',
                         title: t('page.user.menu.organs'),
-                        // icon: '',
+                        icon: iconsAppMenu.organGestor,
                         to: '/organgestor',
                     },
                     {
                         id: 'url',
                         title: t('page.user.menu.url'),
-                        // icon: '',
+                        icon: iconsAppMenu.urlInstruccio,
                         to: '/urlInstruccio',
                         hidden: !user?.sessionScope?.isUrlInstruccioEnabled,
                     },
                     {
                         id: 'permisos',
                         title: t('page.user.menu.permisos'),
-                        // icon: '',
+                        icon: iconsAppMenu.permis,
                         to: '/permis',
                     },
                 ],
@@ -208,64 +219,63 @@ export const useMenuAdmin = () => {
                     {
                         id: 'continguts',
                         title: t('page.user.menu.continguts'),
-                        // icon: '',
+                        icon: iconsAppMenu.contingut,
                         to: '/contingutAdmin',
                     },
+                    entradaAlertesExpedient(t),
                     /*{
                         id: 'dadesEstadistiques',
                         title: t('page.user.menu.dadesEstadistiques'),
-                        // icon: '',
+                        icon: iconsAppMenu.estadistica,
                         onClick: () => toProgramaAntic('historic'),
                     },
                     {
                         id: 'revisar',
                         title: t('page.user.menu.revisar'),
-                        // icon: '',
+                        icon: iconsAppMenu.revisio,
                         to: '/metaExpedientRevisio',
                         hidden: !user?.sessionScope?.isRevisioActiva,
                     },*/
                     {
                         id: 'portafib',
                         title: t('page.user.menu.portafib'),
-                        // icon: '',
+                        icon: iconsAppMenu.portafirmes,
                         to: '/seguimentPortafirmes',
                     },
                     {
                         id: 'notib',
                         title: t('page.user.menu.notib'),
-                        // icon: '',
+                        icon: iconsAppMenu.notificacio,
                         to: '/seguimentNotificacions',
                     },
                     {
                         id: 'pinbalEnviades',
                         title: t('page.user.menu.pinbalEnviades'),
-                        // icon: '',
+                        icon: iconsAppMenu.pinbal,
                         to: '/seguimentPinbal',
                     },
                     {
                         id: 'assignacio',
                         title: t('page.user.menu.assignacio'),
-                        // icon: '',
+                        icon: iconsAppMenu.tasca,
                         to: '/seguimentTasques',
                     },
                     {
                         id: 'pendents',
                         title: t('page.user.menu.pendents'),
-                        // icon: '',
+                        icon: iconsAppMenu.expedient,
                         to: '/seguimentExpedientsPendents',
                     },
                     {
                         id: 'comunicades',
                         title: t('page.user.menu.comunicades'),
-                        // icon: '',
+                        icon: iconsAppMenu.anotacio,
                         to: '/expedientPeticioComunicades',
                     },
                 ],
             },
         ];
-        const content = <></>;
-
-        return { appEntries, entries, content };
+        return { appEntries, entries };
     }, [t, numNotif, user]);
 };
 
@@ -286,7 +296,7 @@ export const useMenuAdminLectura = () => {
                 title: t('page.user.menu.procediments'),
                 badgeProps: { badgeContent: user?.sessionScope?.organsNoSincronitzats, color: 'secondary' },
                 hover: t('page.user.menu.procedimentsTitle'),
-                icon: 'integration_instructions',
+                icon: iconsAppMenu.procediment,
                 iconVariant: 'material-icons-outlined',
                 to: '/metaExpedient',
             },
@@ -303,14 +313,12 @@ export const useMenuAdminLectura = () => {
                 title: t('page.user.menu.procediments'),
                 badgeProps: { badgeContent: user?.sessionScope?.organsNoSincronitzats, color: 'secondary' },
                 hover: t('page.user.menu.procedimentsTitle'),
-                icon: 'integration_instructions',
+                icon: iconsAppMenu.procediment,
                 iconVariant: 'material-icons-outlined',
                 to: '/metaExpedient',
             },
         ];
-        const content = <></>;
-
-        return { appEntries, entries, content };
+        return { appEntries, entries };
     }, [t, user]);
 };
 
@@ -339,7 +347,7 @@ export const useMenuAdminOrgan = () => {
                 title: t('page.user.menu.procediments'),
                 badgeProps: { badgeContent: user?.sessionScope?.organsNoSincronitzats, color: 'secondary' },
                 hover: t('page.user.menu.procedimentsTitle'),
-                icon: 'integration_instructions',
+                icon: iconsAppMenu.procediment,
                 iconVariant: 'material-icons-outlined',
                 to: '/metaExpedient',
             },
@@ -361,28 +369,27 @@ export const useMenuAdminOrgan = () => {
             {
                 id: 'config',
                 title: t('page.user.menu.config'),
-                icon: 'settings',
+                icon: iconsAppMenu.configuracio,
                 children: [
                     {
                         id: 'procediments',
                         title: t('page.user.menu.procediments'),
                         badgeProps: { badgeContent: user?.sessionScope?.organsNoSincronitzats, color: 'secondary' },
                         hover: t('page.user.menu.procedimentsTitle'),
-                        // icon: '',
+                        icon: iconsAppMenu.procediment,
                         to: '/metaExpedient',
                     },
                     {
                         id: 'grups',
                         title: t('page.user.menu.grups'),
-                        // icon: '',
+                        icon: iconsAppMenu.grup,
                         to: '/grup',
                     },
                 ],
             },
+            menuConsultarAlertesExpedient(t),
         ];
-        const content = <></>;
-
-        return { appEntries, entries, content };
+        return { appEntries, entries };
     }, [t, numNotif, user]);
 };
 
@@ -394,14 +401,14 @@ export const useMenuDissenyOrgan = () => {
             {
                 id: 'procediments',
                 title: t('page.user.menu.procediments'),
-                icon: 'integration_instructions',
+                icon: iconsAppMenu.procediment,
                 iconVariant: 'material-icons-outlined',
                 to: '/metaExpedient',
             },
             {
                 id: 'grups',
                 title: t('page.user.menu.grups'),
-                icon: 'groups',
+                icon: iconsAppMenu.grup,
                 to: '/grup',
             },
         ];
@@ -409,25 +416,25 @@ export const useMenuDissenyOrgan = () => {
             {
                 id: 'config',
                 title: t('page.user.menu.config'),
-                icon: 'settings',
+                icon: iconsAppMenu.configuracio,
                 children: [
                     {
                         id: 'procediments',
                         title: t('page.user.menu.procediments'),
                         hover: t('page.user.menu.procedimentsTitle'),
+                        icon: iconsAppMenu.procediment,
                         to: '/metaExpedient',
                     },
                     {
                         id: 'grups',
                         title: t('page.user.menu.grups'),
+                        icon: iconsAppMenu.grup,
                         to: '/grup',
                     },
                 ],
             },
         ];
-        const content = <></>;
-
-        return { appEntries, entries, content };
+        return { appEntries, entries };
     }, [t]);
 };
 
@@ -493,42 +500,40 @@ export const useMenuUsuari = () => {
                 id: 'consultar',
                 title: t('page.user.menu.consultar'),
                 icon: iconsAppMenu.consulta,
-                hidden: !(user?.sessionScope?.teAccesEstadistiques || user?.sessionScope?.isMostrarSeguimentEnviamentsUsuariActiu),
+                // Sempre visible: les alertes d'expedients no depenen de cap propietat
                 children: [
+                    entradaAlertesExpedient(t),
                     {
                         id: 'dadesEstadistiques',
                         title: t('page.user.menu.dadesEstadistiques'),
-                        // icon: '',
+                        icon: iconsAppMenu.estadistica,
                         onClick: () => toProgramaAntic('historic'),
                         hidden: !user?.sessionScope?.teAccesEstadistiques,
                     },
                     {
                         id: 'portafib',
                         title: t('page.user.menu.portafib'),
-                        // icon: '',
+                        icon: iconsAppMenu.portafirmes,
                         to: '/seguimentPortafirmes',
                         hidden: !user?.sessionScope?.isMostrarSeguimentEnviamentsUsuariActiu,
                     },
                     {
                         id: 'notib',
                         title: t('page.user.menu.notib'),
-                        // icon: '',
+                        icon: iconsAppMenu.notificacio,
                         to: '/seguimentNotificacions',
                         hidden: !user?.sessionScope?.isMostrarSeguimentEnviamentsUsuariActiu,
                     },
                 ],
             },
         ];
-        const content = <></>;
-
-        return { appEntries, entries, content };
+        return { appEntries, entries };
     }, [t, numNotif, numTasc, user, toProgramaAntic]);
 };
 
 export const useAccionesMassivas = () => {
     const { value: user, rol } = useUserSession();
     const { t } = useTranslation();
-    const { handleOpen, dialog } = useExecucioMassiva();
 
     return useMemo(() => {
         const appEntries: any[] = [];
@@ -536,84 +541,82 @@ export const useAccionesMassivas = () => {
             {
                 id: 'massive',
                 title: t('page.user.massive.title'),
-                icon: 'list_alt',
+                icon: iconsAppMenu.massiva,
                 children: [
                     {
                         id: 'portafirmes',
                         title: t('page.user.massive.portafirmes'),
-                        // icon: '',
+                        icon: iconsAppMenu.massiva,
                         to: '/massiu/portafirmes',
                     },
                     {
                         id: 'firmar',
                         title: t('page.user.massive.firmar'),
-                        // icon: '',
+                        icon: iconsAppMenu.massiva,
                         to: '/massiu/firmasimpleweb',
                     },
                     {
                         id: 'marcar',
                         title: t('page.user.massive.marcar'),
-                        // icon: '',
+                        icon: iconsAppMenu.massiva,
                         to: '/massiu/definitiu',
                         hidden: !user?.sessionScope?.isConvertirDefinitiuActiu,
                     },
                     {
                         id: 'estat',
                         title: t('page.user.massive.estat'),
-                        // icon: '',
+                        icon: iconsAppMenu.massiva,
                         to: '/massiu/canviEstat',
                     },
                     {
                         id: 'tancar',
                         title: t('page.user.massive.tancar'),
-                        // icon: '',
+                        icon: iconsAppMenu.massiva,
                         to: '/massiu/tancament',
                     },
                     {
                         id: 'custodiar',
                         title: t('page.user.massive.custodiar'),
-                        // icon: '',
+                        icon: iconsAppMenu.monitoritzacio,
                         to: '/seguimentArxiuPendents',
                     },
                     {
                         id: 'csv',
                         title: t('page.user.massive.csv'),
-                        // icon: '',
+                        icon: iconsAppMenu.massiva,
                         to: '/massiu/csv',
                         hidden: !user?.sessionScope?.isUrlValidacioDefinida,
                     },
                     {
                         id: 'anexos',
                         title: t('page.user.massive.anexos'),
-                        // icon: '',
+                        icon: iconsAppMenu.massiva,
                         to: '/massiu/procesarAnnexosPendents',
                     },
                     {
                         id: 'anotacio',
                         title: t('page.user.massive.anotacio'),
-                        // icon: '',
+                        icon: iconsAppMenu.massiva,
                         to: '/massiu/expedientPeticioCanviEstatDistribucio',
                         hidden: !rol?.isAdmin,
                     },
                     {
                         id: 'prioritat',
                         title: t('page.user.massive.prioritat'),
-                        // icon: '',
+                        icon: iconsAppMenu.massiva,
                         to: '/massiu/canviPrioritats',
                     },
                     {
                         id: 'masives',
                         title: t('page.user.action.massives.label'),
-                        // icon: '',
-                        onClick: handleOpen,
+                        icon: iconsAppMenu.massiva,
+                        to: '/massiu/execucions',
                     },
                 ],
             },
         ];
-        const content = <>{dialog}</>;
-
-        return { appEntries, entries, content };
-    }, [t, user, rol, handleOpen, dialog]);
+        return { appEntries, entries };
+    }, [t, user, rol]);
 };
 
 export const useMenuRevisor = () => {
@@ -624,7 +627,8 @@ export const useMenuRevisor = () => {
             {
                 id: 'revisar',
                 title: t('page.user.menu.revisar'),
-                // icon: '',
+                icon: iconsAppMenu.procediment,
+                iconVariant: 'material-icons-outlined',
                 to: '/metaExpedient',
             },
         ];
@@ -632,13 +636,11 @@ export const useMenuRevisor = () => {
             {
                 id: 'revisar',
                 title: t('page.user.menu.revisar'),
-                icon: 'integration_instructions',
+                icon: iconsAppMenu.procediment,
                 iconVariant: 'material-icons-outlined',
                 to: '/metaExpedient',
             },
         ];
-        const content = <></>;
-
-        return { appEntries, entries, content };
+        return { appEntries, entries };
     }, [t]);
 };

@@ -40,6 +40,7 @@ import es.caib.ripea.service.intf.resourceservice.ExpedientTascaComentariResourc
 import es.caib.ripea.service.intf.resourceservice.ExpedientTascaResourceService;
 import es.caib.ripea.service.intf.resourceservice.FluxFirmaUsuariResourceService;
 import es.caib.ripea.service.intf.resourceservice.GrupResourceService;
+import es.caib.ripea.service.intf.resourceservice.IniciResourceService;
 import es.caib.ripea.service.intf.resourceservice.IntegracioResourceService;
 import es.caib.ripea.service.intf.resourceservice.InteressatGrupResourceService;
 import es.caib.ripea.service.intf.resourceservice.InteressatResourceService;
@@ -74,6 +75,7 @@ import es.caib.ripea.service.intf.service.DocumentService;
 import es.caib.ripea.service.intf.service.DominiService;
 import es.caib.ripea.service.intf.service.EntitatService;
 import es.caib.ripea.service.intf.service.EventService;
+import es.caib.ripea.service.intf.service.ProcesSegonPlaService;
 import es.caib.ripea.service.intf.service.ExecucioMassivaService;
 import es.caib.ripea.service.intf.service.ExpedientEstatService;
 import es.caib.ripea.service.intf.service.ExpedientInteressatService;
@@ -495,6 +497,11 @@ public class EjbClientConfig {
 	}
 
 	@Bean
+	public LocalStatelessSessionProxyFactoryBean procesSegonPlaServiceEjb() {
+		return getLocalEjbFactoyBean(ProcesSegonPlaService.class);
+	}
+
+	@Bean
 	public LocalStatelessSessionProxyFactoryBean dominiServiceEjb() {
 		return getLocalEjbFactoyBean(DominiService.class);
 	}
@@ -562,6 +569,11 @@ public class EjbClientConfig {
 	@Bean
 	public LocalStatelessSessionProxyFactoryBean integracioResourceServiceEjb() {
 		return getLocalEjbFactoyBean(IntegracioResourceService.class);
+	}
+
+	@Bean
+	public LocalStatelessSessionProxyFactoryBean iniciResourceServiceEjb() {
+		return getLocalEjbFactoyBean(IniciResourceService.class);
 	}
 	
 	@Bean

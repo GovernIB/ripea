@@ -3,12 +3,14 @@ import {
     GridPage,
     useMuiDataGridApiRef,
 } from "reactlib";
-import {CardPage} from "../../../components/CardData.tsx";
+import {ScreenFrame} from "../../../components/ScreenFrame.tsx";
+import {icons} from "../../../util/icons.ts";
 import StyledMuiGrid, {ToolbarButton} from "../../../components/StyledMuiGrid.tsx";
 import {useEffect} from "react";
 import {useParams} from "react-router-dom";
 import {setTitlePage} from "../../../TitleHeaderConfigurator.tsx";
 import {usePermisGrupCreate, usePermisActions} from "../actions/ModifyPermis.tsx";
+import {PermisSidCell} from '@src/components/PersonaCell.tsx';
 
 const sortModel: any = [{field: 'sid', sort: 'asc'}]
 const columns = [
@@ -19,7 +21,7 @@ const columns = [
     {
         field: 'sid',
         flex: 1,
-        renderCell: (params:any) => (params?.row?.nomComplet),
+        renderCell: (params:any) => <PermisSidCell {...params?.row} />,
     },
 ]
 
@@ -50,8 +52,8 @@ const PermisGrupGrid = ()=> {
         setTitlePage('page.user.menu.grupPermis')
     }, []);
 
-    return <GridPage autoHeight>
-        <CardPage title={t('page.user.menu.grupPermis')}>
+    return <GridPage>
+        <ScreenFrame icon={icons.permis} title={t('page.user.menu.grupPermis')}>
             <StyledMuiGrid
                 apiRef={gridApiRef}
                 resourceName={"aclSidResource"}
@@ -74,7 +76,7 @@ const PermisGrupGrid = ()=> {
                 ]}
                 toolbarHideCreate
             />
-        </CardPage>
+        </ScreenFrame>
         {contentCreate}
     </GridPage>
 }

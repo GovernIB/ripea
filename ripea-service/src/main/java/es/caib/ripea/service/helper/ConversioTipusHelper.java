@@ -192,9 +192,9 @@ public class ConversioTipusHelper {
 	        		@Override
 					public void mapAtoB(MetaExpedientTascaValidacioEntity source, MetaExpedientTascaValidacioDto dest, MappingContext context) {
 						if (ItemValidacioTascaEnum.DADA.equals(source.getItemValidacio())) {
-							dest.setItemNom(metaDadaRepository.getOne(source.getItemId()).getNom());
+							dest.setItemNom(metaDadaRepository.getReferenceById(source.getItemId()).getNom());
 						} else {
-							dest.setItemNom(metaDocumentRepository.getOne(source.getItemId()).getNom());
+							dest.setItemNom(metaDocumentRepository.getReferenceById(source.getItemId()).getNom());
 						}
 					}
 				})

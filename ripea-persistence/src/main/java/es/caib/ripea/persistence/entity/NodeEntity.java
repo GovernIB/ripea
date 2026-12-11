@@ -5,7 +5,6 @@ package es.caib.ripea.persistence.entity;
 
 import es.caib.ripea.service.intf.config.BaseConfig;
 import lombok.Getter;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -26,8 +25,9 @@ public abstract class NodeEntity extends ContingutEntity {
 	@ManyToOne(
 			optional = true,
 			fetch = FetchType.EAGER)
-	@JoinColumn(name = "metanode_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "metanode_node_fk")
+	@JoinColumn(
+			name = "metanode_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "metanode_node_fk"))
 	protected MetaNodeEntity metaNode;
 
 	@OneToMany(mappedBy = "node", cascade = {CascadeType.ALL}, fetch = FetchType.LAZY)

@@ -1,5 +1,6 @@
 package es.caib.ripea.back.controller;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import es.caib.ripea.back.command.MetaExpedientFiltreCommand;
 import es.caib.ripea.back.command.MetaExpedientRevisioCommand;
@@ -42,7 +43,7 @@ public class MetaExpedientRevisioController extends BaseAdminORevisorController 
 		MetaExpedientFiltreCommand command = getFiltreCommand(request);
 		model.addAttribute(command);
 		String rolActual = RolHelper.getRolActual(request);
-		model.addAttribute("isRolActualAdmin", rolActual.equals("IPA_ADMIN"));
+		model.addAttribute("isRolActualAdmin", BaseConfig.ROLE_ADMIN.equals(rolActual));
 		model.addAttribute("isRevisioActiva", metaExpedientService.isRevisioActiva());
 		return "metaExpedientRevisioList";
 	}
@@ -81,7 +82,7 @@ public class MetaExpedientRevisioController extends BaseAdminORevisorController 
 
 		MetaExpedientFiltreDto filtreDto = filtreCommand.asDto();
 		filtreDto.setRevisioEstats(new MetaExpedientRevisioEstatEnumDto[] { filtreCommand.getRevisioEstat() });
-//		if (rolActual.equals("IPA_ADMIN")) {
+//		if (BaseConfig.ROLE_ADMIN.equals(rolActual)) {
 //			filtreDto.setRevisioEstats(new MetaExpedientRevisioEstatEnumDto[] { MetaExpedientRevisioEstatEnumDto.PENDENT, MetaExpedientRevisioEstatEnumDto.REVISAT });
 //		} else {
 //			filtreDto.setRevisioEstats(new MetaExpedientRevisioEstatEnumDto[] { MetaExpedientRevisioEstatEnumDto.PENDENT });

@@ -8,14 +8,17 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.Set;
 
 import javax.annotation.PostConstruct;
 
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.acls.model.Permission;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -24,11 +27,13 @@ import com.fasterxml.jackson.databind.introspect.VisibilityChecker;
 import com.turkraft.springfilter.FilterBuilder;
 import com.turkraft.springfilter.parser.Filter;
 
+import es.caib.ripea.service.helper.RolHelper;
 import es.caib.ripea.persistence.entity.EntitatEntity;
 import es.caib.ripea.persistence.entity.MetaExpedientEntity;
 import es.caib.ripea.persistence.entity.OrganGestorEntity;
 import es.caib.ripea.persistence.entity.resourceentity.GrupResourceEntity;
 import es.caib.ripea.persistence.entity.resourceentity.MetaExpedientResourceEntity;
+import es.caib.ripea.service.resourcehelper.inici.VisibilitatRecurs;
 import es.caib.ripea.persistence.entity.resourceentity.UsuariResourceEntity;
 import es.caib.ripea.persistence.entity.resourcerepository.GrupResourceRepository;
 import es.caib.ripea.persistence.entity.resourcerepository.MetaDadaResourceRepository;
@@ -62,7 +67,6 @@ import es.caib.ripea.service.intf.base.model.DownloadableFile;
 import es.caib.ripea.service.intf.base.model.FileReference;
 import es.caib.ripea.service.intf.base.model.ReportFileType;
 import es.caib.ripea.service.intf.base.model.ResourceReference;
-import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.DominiDto;
 import es.caib.ripea.service.intf.dto.ExpedientEstatDto;
 import es.caib.ripea.service.intf.dto.GrupDto;
@@ -115,7 +119,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService<MetaExpedientResource, Long, MetaExpedientResourceEntity> implements MetaExpedientResourceService {
+public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService<MetaExpedientResource, Long, MetaExpedientResourceEntity> implements MetaExpedientResourceService, VisibilitatRecurs<MetaExpedientResourceEntity> {
 
 	private final ConfigHelper configHelper;
 	private final PerspectivesLotHelper perspectivesLotHelper;
@@ -141,51 +145,58 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 
     @PostConstruct
     public void init() {
-    	
+
     	register(MetaExpedientResource.PERSPECTIVE_AUDIT_CODE,		perspectivesLotHelper.auditoria());
     	register(MetaExpedientResource.PERSPECTIVE_COMMENTS_CODE,	new ComentarisPerspectiveApplicator());
     	register(MetaExpedientResource.PERSPECTIVE_PERMISOS_CODE,	new PermisosPerspectiveApplicator());
     	register(MetaExpedientResource.PERSPECTIVE_ELEMENTS_CODE,	new ElementsCountPerspectiveApplicator());
     	register(MetaExpedientResource.PERSPECTIVE_ROLSAC_CODE,		new ReglaRolsacPerspectiveApplicator());
-    	
+
     	register(MetaExpedientResource.ACTION_CHANGE_REVISIO_CODE,	new RevisioChangeActionExecutor());
     	register(MetaExpedientResource.ACTION_VINCULAR_GRUP_CODE,	new VincularGrupActionExecutor());
     	register(MetaExpedientResource.ACTION_DESVINCULAR_GRUP_CODE,new DesVincularGrupActionExecutor());
     	register(MetaExpedientResource.ACTION_TOGGLE_GRUP_DEF_CODE,	new ToggleGrupDefecteActionExecutor());
-    	
+
     	register(MetaExpedientResource.ACTION_TOGGLE_REGLA_CODE,	new ToggleReglaActionExecutor());
     	register(MetaExpedientResource.ACTION_CREAR_REGLA_CODE,		new CrearReglaActionExecutor());
     	register(MetaExpedientResource.ACTION_UPDATE_ROLSAC_CODE,	new ActualitzarProcedimentsRolsacActionExecutor());
     	register(MetaExpedientResource.ACTION_CANVIAR_DISSENY_CODE,	new CanviarEstatDissenyActionExecutor());
     	register(MetaExpedientResource.ACTION_CANVIAR_PENDENT_CODE,	new CanviarEstatPendentActionExecutor());
-    	
+
     	register(MetaExpedientResource.ACTION_IMPORT_ROLSAC_CODE, 	new ImportarRolsacActionExecutor());
     	register(MetaExpedientResource.ACTION_IMPORT_FITXER_CODE,	new ImportarFitxerActionExecutor());
     	register(MetaExpedientResource.ACTION_CLONAR_CODE,			new ClonarActionExecutor());
 
     	register(MetaExpedientResource.REPORT_EXPORT_JSON,			new ExportJsonGenerator());
-    	
+
     	register(MetaExpedientResource.Fields.classificacio,		new OnchangeLogicProcessor());
     	register(MetaExpedientResource.Fields.tipusClassificacio,	new OnchangeLogicProcessor());
     	register(MetaExpedientResource.Fields.organGestor,			new OnchangeLogicProcessor());
     	register(MetaExpedientResource.Fields.procedimentComu,		new OnchangeLogicProcessor());
     }
-    
+
+    /** Consultes de la pantalla d'inici (targetes i llistes) amb la visibilitat del llistat (veure VisibilitatRecurs). */
+    @Override
+    @Transactional(readOnly = true)
+    public <T> T ambVisibles(String[] namedQueries, Function<Specification<MetaExpedientResourceEntity>, T> consulta) {
+        return consulta.apply(this.<MetaExpedientResourceEntity>toFindProcessedSpecification(null, null, namedQueries));
+    }
+
 	@Override
     protected String additionalSpringFilter(String currentSpringFilter, String[] namedQueries) {
 
         String entitatActualCodi = configHelper.getEntitatActualCodi();
         String rolActual		 = configHelper.getRolActual();
-        
-		boolean isAdmin 		= BaseConfig.ROLE_ADMIN.equals(rolActual);
-		boolean isAdminLectura	= BaseConfig.ROLE_ADMIN_LECTURA.equals(rolActual);
-		boolean isAdminOrgan	= BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual);
-		boolean isDissenyador	= BaseConfig.ROLE_DISSENY.equals(rolActual);
-		boolean isRevisor		= BaseConfig.ROLE_REVISIO.equals(rolActual);
-        
+
+		boolean isAdmin 		= RolHelper.isAdminEntitat(rolActual);
+		boolean isAdminLectura	= RolHelper.isAdminLecturaEntitat(rolActual);
+		boolean isAdminOrgan	= RolHelper.isAdminOrgan(rolActual);
+		boolean isDissenyador	= RolHelper.isDisseny(rolActual);
+		boolean isRevisor		= RolHelper.isRevisio(rolActual);
+
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(entitatActualCodi, false, false, false, true,false);
     	Map<String, String> mapaNamedQueries =  Utils.namedQueriesToMap(namedQueries);
-		
+
 		Filter filtreBase = null;
 		//Si ja ve un filtre definit per entitat, no aplicarem el filtre de entitat actual.
 		if (currentSpringFilter==null || !currentSpringFilter.contains("entitat.id")) {
@@ -212,7 +223,7 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
             if (metaExpedientHelper.isRevisioActiva()) {
             	revisioActiva = Filter.parse(MetaExpedientResource.Fields.revisioEstat+":'"+MetaExpedientRevisioEstatEnumDto.REVISAT.toString()+"'");
             }
-            
+
         } else if (mapaNamedQueries.size()>0 && mapaNamedQueries.containsKey("EXPEDIENT_UPDATE")) {
             metaExpPermesos = metaExpedientHelper.findAmbPermis(
             		entitat.getId(),
@@ -242,11 +253,11 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
         	//Nom comprova cap permis, ja que es un manteniment per admins
         	//Nomes filtra per entitat o els filtres del formulari de cerca.
         	return filtreBase.generate();
-        } else { 
+        } else {
         	/**
         	 * LLISTAT DE PROCEDIMENTS
         	 */
-        	
+
         	if (isAdmin || isAdminLectura || isRevisor) {
         		//Aquests rols veuen tots els procediments de l'entitat: n'hi ha prou amb el filtre
         		//per entitat (filtreBase). Evitam materialitzar un id IN(...) amb tots els
@@ -281,11 +292,11 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 	            procsPermesosIds = metaExpedientEntityToListLong(metaExpPermesos);
         	}
         }
-        
+
 		if (procsPermesosIds==null || procsPermesosIds.size()==0) {
 			return FilterBuilder.equal("id", 0).generate();
 		}
-		
+
 		Filter filtrePermisos = null;
         List<String> permesosClausulesIn = Utils.getIdsEnGruposMil(procsPermesosIds);
         if (permesosClausulesIn!=null) {
@@ -295,9 +306,9 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 		        }
 	        }
         }
-        
+
 		Filter filtreResultat = FilterBuilder.and(filtreBase, revisioActiva, filtrePermisos);
-        
+
         return filtreResultat.generate();
     }
 
@@ -311,51 +322,51 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 		}
 		return resultat;
 	}
-	
+
     @Override
     protected void afterConversion(MetaExpedientResourceEntity entity, MetaExpedientResource resource) {
         resource.setNumComentaris(entity.getComentaris().size());
         resource.setProcedimentComu(entity.getOrganGestor()==null);
         resource.setTipus(MetaNodeTipusEnum.EXPEDIENT);
     }
-    
+
 	@Override
 	public MetaExpedientResource create(MetaExpedientResource resource, Map<String, AnswerRequiredException.AnswerValue> answers) {
 		Timer.Sample sample = Timer.start(applicationHelper.getMeterRegistry());
 		try {
-		
+
 			EntitatEntity entitatEntity = entityComprovarHelper.comprovarEntitat(configHelper.getEntitatActualCodi(), false, false, false, true, false);
 			OrganGestorEntity ogEntity	= organGestorRepository.findByEntitatIdAndCodi(entitatEntity.getId(), configHelper.getOrganActualCodi());
-			
+
 			MetaExpedientEntity metaExpedientEntity = metaExpedientHelper.create(
 					entitatEntity.getId(),
 					metaExpedientresourceToDto(resource),
 					configHelper.getRolActual(),
 					ogEntity!=null?ogEntity.getId():null);
-			
+
 			resource.setId(metaExpedientEntity.getId());
 			resource.setCrearReglaDistribucioError(metaExpedientEntity.getCrearReglaDistribucioError());
 			resource.setCrearReglaDistribucioEstat(metaExpedientEntity.getCrearReglaDistribucioEstat());
-			
+
 			applicationHelper.stopTimer(sample, "METRICS@Subsystem_Procediment.create", "resultado", "exito");
-			
+
 			return resource;
 		} catch (Exception ex) {
 			applicationHelper.stopTimer(sample, "METRICS@Subsystem_Procediment.create", "resultado", "error");
 			throw new ActionExecutionException(getResourceClass(), null, "MetaExpedientResource.create", ex.getMessage(), ex);
 		}
 	}
-	
+
 	@Override
 	public MetaExpedientResource update(
 			Long id,
 			MetaExpedientResource resource,
 			Map<String, AnswerRequiredException.AnswerValue> answers) throws ResourceNotFoundException {
-		
+
 		EntitatEntity entitatEntity = entityComprovarHelper.comprovarEntitat(configHelper.getEntitatActualCodi(), false, false, false, true, false);
 		OrganGestorEntity ogEntity	= organGestorRepository.findByEntitatIdAndCodi(entitatEntity.getId(), configHelper.getOrganActualCodi());
 		MetaExpedientResourceEntity mere = metaExpedientResourceRepository.findById(id).get();
-		
+
 		if (mere.isActiu()!=resource.isActiu()) {
 			metaExpedientHelper.updateActiu(
 					entitatEntity.getId(),
@@ -363,7 +374,7 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 					resource.isActiu(),
 					configHelper.getRolActual(),
 					ogEntity!=null?ogEntity.getId():null);
-		} else if ("IPA_REVISIO".equals(configHelper.getRolActual()) && !resource.getRevisioEstat().equals(mere.getRevisioEstat())) {
+		} else if (configHelper.isRolActualRevisio() && !resource.getRevisioEstat().equals(mere.getRevisioEstat())) {
 			if (Utils.hasValue(resource.getRevisioComentari())) {
 				metaExpedientHelper.publicarComentariPerMetaExpedient(
 						entitatEntity.getId(),
@@ -380,10 +391,10 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 					resource.getRevisioEstat(),
 					ogEntity!=null?ogEntity.getId():null);
 		}
-		
+
 		return resource;
 	}
-	
+
 	private MetaExpedientDto metaExpedientresourceToDto(MetaExpedientResource resource) {
 		MetaExpedientDto metaExpedientDto = objectMappingHelper.newInstanceMap(
 				resource
@@ -397,35 +408,35 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 		}
 		return metaExpedientDto;
 	}
-    
+
     @Override
 	public void delete(Long id, Map<String, AnswerRequiredException.AnswerValue> answers) throws ResourceNotFoundException {
-    	
+
 		String entitatActualCodi = configHelper.getEntitatActualCodi();
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(entitatActualCodi, false, false, false, true, false);
-    	
+
 		String organActualCodi	 = configHelper.getOrganActualCodi();
 		OrganGestorEntity ogEntity	= organGestorRepository.findByEntitatIdAndCodi(entitat.getId(), organActualCodi);
-		
+
 		metaExpedientHelper.delete(entitat.getId(), id, ogEntity!=null?ogEntity.getId():null);
 	}
-    
+
     private class OnchangeLogicProcessor implements OnChangeLogicProcessor<MetaExpedientResource> {
 		@Override
 		public void onChange(Serializable id, MetaExpedientResource previous, String fieldName, Object fieldValue,
 				Map<String, AnswerValue> answers, String[] previousFieldNames, MetaExpedientResource target) {
-			
+
 			if (MetaExpedientResource.Fields.procedimentComu.equals(fieldName)) {
-				
+
 				if (fieldValue==null || (boolean)fieldValue) {
 					target.setOrganGestor(null);
 					target.setTipusClassificacio(TipusClassificacioEnumDto.SIA);
 				}
-				
+
 			} else if (MetaExpedientResource.Fields.classificacio.equals(fieldName)) {
-				
+
 				if (TipusClassificacioEnumDto.SIA.equals(previous.getTipusClassificacio())) {
-					
+
 					if (fieldValue==null) {
 						target.setMsgSiaRolsac(null);
 					} else {
@@ -439,17 +450,17 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 						} catch (Exception e) {
 							msgSiaRolsac = messageHelper.getMessage("MetaExpedientResource.msgSiaRolsac.NA");
 						}
-						
+
 						if (procedimentDto == null) {
 							msgSiaRolsac = messageHelper.getMessage("MetaExpedientResource.msgSiaRolsac.NO");
 						}
-						
+
 						target.setMsgSiaRolsac(msgSiaRolsac);
 					}
 				}
 
 			} else if (MetaExpedientResource.Fields.tipusClassificacio.equals(fieldName)) {
-				 
+
 				if (TipusClassificacioEnumDto.ID.equals(fieldValue)) {
 					String idCalculat = null;
 					if (previous.getOrganGestor()!=null) {
@@ -461,7 +472,7 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
                         target.setClassificacio(null);
                     }
 				}
-				
+
 			} else if (MetaExpedientResource.Fields.organGestor.equals(fieldName)) {
 				if (TipusClassificacioEnumDto.ID.equals(previous.getTipusClassificacio())) {
 					String idCalculat = null;
@@ -474,10 +485,10 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 			}
 		}
     }
-    
+
     private String getCodiDir3() {
 		String rolActual = configHelper.getRolActual();
-		boolean rolOrgan = rolActual.equals("IPA_DISSENY") || rolActual.equals("IPA_ORGAN_ADMIN");
+		boolean rolOrgan = RolHelper.isTreballaAmbOrgan(rolActual);
 		String entitatActualCodi = configHelper.getEntitatActualCodi();
 		EntitatEntity entitatEntity = entityComprovarHelper.comprovarEntitat(entitatActualCodi, false, false, false, true, false);
 		if (rolOrgan) {
@@ -491,16 +502,16 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 		}
 		return null;
     }
-    
+
     private String getIdCalculadoOrganoGestor(Long organActualId) {
     	try {
     		OrganGestorEntity ogEntity	= organGestorRepository.findById(organActualId).get();
     		return ogEntity.getCodi() +  "_PRO_" + String.format("%030d", System.currentTimeMillis()) + "3F";
     	} catch (Exception e) {
-    		return null;	
+    		return null;
 		}
     }
-    
+
     private class ElementsCountPerspectiveApplicator implements PerspectiveApplicator<MetaExpedientResourceEntity, MetaExpedientResource> {
 		@Override
 		public void applySingle(String code, MetaExpedientResourceEntity entity, MetaExpedientResource resource) throws PerspectiveApplicationException {
@@ -513,7 +524,7 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 			resource.setNumCarpetes(metaExpedientCarpetaResourceRepository.countByMetaExpedientId(entity.getId()));
 		}
     }
-    
+
     private class ReglaRolsacPerspectiveApplicator implements PerspectiveApplicator<MetaExpedientResourceEntity, MetaExpedientResource> {
 		@Override
 		public void applySingle(String code, MetaExpedientResourceEntity entity, MetaExpedientResource resource) throws PerspectiveApplicationException {
@@ -522,17 +533,17 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 //			regla.setNom("Regla Fake no Real");
 //			regla.setData("05/01/2026");
 //			resource.setRegla(regla);
-			resource.setRegla(distribucioReglaHelper.consultarRegla(entity.getClassificacio()));			
+			resource.setRegla(distribucioReglaHelper.consultarRegla(entity.getClassificacio()));
 		}
-    }    
-    
+    }
+
     private class ComentarisPerspectiveApplicator implements PerspectiveApplicator<MetaExpedientResourceEntity, MetaExpedientResource> {
 		@Override
 		public void applySingle(String code, MetaExpedientResourceEntity entity, MetaExpedientResource resource) throws PerspectiveApplicationException {
 			resource.setNumComentaris(entity.getComentaris()!=null?entity.getComentaris().size():0);
 		}
     }
-    
+
     private class PermisosPerspectiveApplicator implements PerspectiveApplicator<MetaExpedientResourceEntity, MetaExpedientResource> {
 		@Override
 		public void applySingle(String code, MetaExpedientResourceEntity entity, MetaExpedientResource resource) throws PerspectiveApplicationException {
@@ -553,8 +564,8 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
             );
 		}
     }
-    
-    
+
+
     private class ImportarRolsacActionExecutor implements ActionExecutor<MetaExpedientResourceEntity, MetaExpedientResource.ImportarRolsacFormAction, MetaExpedientResource> {
 		@Override
 		public void onChange(Serializable id, ImportarRolsacFormAction previous, String fieldName, Object fieldValue,
@@ -597,17 +608,17 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 			}
 		}
     }
-    
+
     private MetaDadaResource toMetaDadaResource(MetaDadaDto metaDadaDto) {
-		
+
     	MetaDadaResource mdadaRes = new MetaDadaResource();
-		
+
     	mdadaRes.setImportacioId(metaDadaDto.getId());
 		mdadaRes.setCodi(metaDadaDto.getCodi());
 		mdadaRes.setNom(metaDadaDto.getNom());
 		mdadaRes.setTipus(metaDadaDto.getTipus());
 		mdadaRes.setMultiplicitat(metaDadaDto.getMultiplicitat());
-		
+
 		mdadaRes.setValorString(metaDadaDto.getValorString());
 		mdadaRes.setValorSencer(metaDadaDto.getValorSencer());
 		mdadaRes.setValorImport(metaDadaDto.getValorImport());
@@ -616,13 +627,13 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 			mdadaRes.setValorData(Utils.dateJavaToLocalDateTime(metaDadaDto.getValorData()));
 		}
 		mdadaRes.setValorBoolea(metaDadaDto.getValorBoolea());
-		
+
 		mdadaRes.setEnviable(metaDadaDto.isEnviable());
 		mdadaRes.setMetadadaArxiu(metaDadaDto.getMetadadaArxiu());
 		mdadaRes.setDescripcio(metaDadaDto.getDescripcio());
 		mdadaRes.setActiva(metaDadaDto.isActiva());
 		mdadaRes.setNoAplica(metaDadaDto.isNoAplica());
-		
+
 		if (metaDadaDto.getDomini()!=null) {
 			mdadaRes.setDomini(ResourceReference.toResourceReference(
 					metaDadaDto.getDomini().getId(),
@@ -630,7 +641,7 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 		}
 		return mdadaRes;
     }
-    
+
     private class ImportarFitxerActionExecutor implements ActionExecutor<MetaExpedientResourceEntity, MetaExpedientResource.ImportarFitxerFormAction, Serializable> {
 		@Override
 		public void onChange(Serializable id, ImportarFitxerFormAction previous, String fieldName, Object fieldValue,
@@ -639,15 +650,15 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 				if (ImportarFitxerFormAction.Fields.importJson.equals(fieldName) && fieldValue != null) {
 
 					try {
-					
+
 						ObjectMapper objectMapper = new ObjectMapper();
 						objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 						objectMapper.setVisibility(VisibilityChecker.Std.defaultInstance().withFieldVisibility(JsonAutoDetect.Visibility.ANY));
-						
+
 						String jsonString = new String(((FileReference)fieldValue).getContent(), StandardCharsets.UTF_8);
-						
+
 						MetaExpedientExportDto metaExpedientExport = objectMapper.readValue(jsonString, MetaExpedientExportDto.class);
-						
+
 						/**
 						 * DADES GENERALS
 						 */
@@ -697,13 +708,13 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 											UsuariResourceEntity usu = usuariResourceRepository.findById(pfResp).orElse(null);
 											if (usu!=null) {
 												portafirmesResponsables.add(ResourceReference.toResourceReference(
-														usu.getCodi(), 
+														usu.getCodi(),
 														usu.getNom()));
 											} else {
 												List<DadesUsuari> usuarisPlugin = pluginHelper.findAmbFiltre(pfResp);
 												if (usuarisPlugin!=null && usuarisPlugin.size()==1) {
 													portafirmesResponsables.add(ResourceReference.toResourceReference(
-															usuarisPlugin.get(0).getCodi(), 
+															usuarisPlugin.get(0).getCodi(),
 															usuarisPlugin.get(0).getNomSencer()));
 												}
 											}
@@ -716,13 +727,13 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 										List<ResourceReference<MetaDocumentFluxPortafibResource, Long>> fluxosFirma = new ArrayList<ResourceReference<MetaDocumentFluxPortafibResource, Long>>();
 										for (String pfFluxId: metaDocumentDto.getPortafirmesFluxosId()) {
 											fluxosFirma.add(ResourceReference.toResourceReference(
-													0l, 
+													0l,
 													pfFluxId));
 										}
 										mdRes.setFluxosFirma(fluxosFirma);
 									}
 								}
-								
+
 								//Firma Navegador
 								mdRes.setFirmaPassarelaActiva(metaDocumentDto.isFirmaPassarelaActiva());
 								//ViaFirma
@@ -732,12 +743,12 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 								mdRes.setPinbalActiu(metaDocumentDto.isPinbalActiu());
 								if (metaDocumentDto.isPinbalActiu() && metaDocumentDto.getPinbalServei()!=null) {
 									mdRes.setPinbalServei(ResourceReference.toResourceReference(
-											metaDocumentDto.getPinbalServei().getId(), 
+											metaDocumentDto.getPinbalServei().getId(),
 											metaDocumentDto.getPinbalServei().getCodi()));
 								}
 								mdRes.setPinbalFinalitat(metaDocumentDto.getPinbalFinalitat());
 								mdRes.setPinbalUtilitzarCifOrgan(metaDocumentDto.isPinbalUtilitzarCifOrgan());
-								
+
 								//Meta-dades del meta-document
 								List<MetaDadaResource> metaDadesDocumentResource = new ArrayList<MetaDadaResource>();
 								if (metaDocumentDto.getMetaDades()!=null) {
@@ -746,13 +757,13 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 									}
 								}
 								mdRes.setMetaDadesImportacio(metaDadesDocumentResource);
-								
+
 								metaDocumentsImportats.add(mdRes);
 							}
 						}
 						metaDocumentsImportats.sort(Comparator.comparing(MetaDocumentResource::getNom));
 						target.setMetaDocumentsImportats(metaDocumentsImportats);
-						
+
 						/**
 						 * META-DADES
 						 */
@@ -764,7 +775,7 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 						}
 						metaDadesImportats.sort(Comparator.comparing(MetaDadaResource::getNom));
 						target.setMetaDadesImportats(metaDadesImportats);
-						
+
 						/**
 						 * ESTATS
 						 */
@@ -772,29 +783,29 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 						if (metaExpedientExport.getEstats()!=null) {
 							for (ExpedientEstatDto estatDto: metaExpedientExport.getEstats()) {
 								MetaExpedientEstatResource estatResource = new MetaExpedientEstatResource();
-								
+
 								estatResource.setImportacioId(estatDto.getId());
 								estatResource.setCodi(estatDto.getCodi());
 								estatResource.setNom(estatDto.getNom());
 								estatResource.setOrdre(estatDto.getOrdre());
 								estatResource.setColor(estatDto.getColor());
 								estatResource.setInicial(estatDto.isInicial());
-								
+
 								if (estatDto.getResponsableCodi()!=null) {
 									UsuariResourceEntity usu = usuariResourceRepository.findById(estatDto.getResponsableCodi()).orElse(null);
 									if (usu!=null) {
 										estatResource.setResponsable(ResourceReference.toResourceReference(
-												usu.getCodi(), 
+												usu.getCodi(),
 												usu.getNom()));
 									}
 								}
-								
+
 								estatsImportats.add(estatResource);
 							}
 						}
 						estatsImportats.sort(Comparator.comparing(MetaExpedientEstatResource::getNom));
 						target.setEstatsImportats(estatsImportats);
-						
+
 						/**
 						 * TASQUES
 						 */
@@ -802,14 +813,14 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 						if (metaExpedientExport.getTasques()!=null) {
 							for (MetaExpedientTascaDto tascaDto: metaExpedientExport.getTasques()) {
 								MetaExpedientTascaResource tascaResource = new MetaExpedientTascaResource();
-								
+
 								tascaResource.setCodi(tascaDto.getCodi());
 								tascaResource.setNom(tascaDto.getNom());
 								if (tascaDto.getResponsable()!=null) {
 									UsuariResourceEntity usu = usuariResourceRepository.findById(tascaDto.getResponsable()).orElse(null);
 									if (usu!=null) {
 										tascaResource.setResponsable(ResourceReference.toResourceReference(
-												usu.getCodi(), 
+												usu.getCodi(),
 												usu.getNom()));
 									}
 								}
@@ -818,36 +829,36 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 								tascaResource.setPrioritat(tascaDto.getPrioritat());
 								if (tascaDto.getEstatIdCrearTasca()!=null) {
 									tascaResource.setEstatCrearTasca(ResourceReference.toResourceReference(
-											tascaDto.getEstatIdCrearTasca(), 
+											tascaDto.getEstatIdCrearTasca(),
 											"Tasca inicial id "+tascaDto.getEstatIdCrearTasca()));
 								}
 								if (tascaDto.getEstatIdFinalitzarTasca()!=null) {
 									tascaResource.setEstatFinalitzarTasca(ResourceReference.toResourceReference(
-											tascaDto.getEstatIdFinalitzarTasca(), 
+											tascaDto.getEstatIdFinalitzarTasca(),
 											"Tasca final id "+tascaDto.getEstatIdFinalitzarTasca()));
 								}
-								
+
 								if (tascaDto.getValidacions()!=null) {
 									List<MetaExpedientTascaValidacioResource> validacionsImportacio = new ArrayList<MetaExpedientTascaValidacioResource>();
 									for (MetaExpedientTascaValidacioDto tascaValidacioDto: tascaDto.getValidacions()) {
 										MetaExpedientTascaValidacioResource validacioResource = new MetaExpedientTascaValidacioResource();
-										
+
 										validacioResource.setItemValidacio(tascaValidacioDto.getItemValidacio());
 										validacioResource.setTipusValidacio(tascaValidacioDto.getTipusValidacio());
 										validacioResource.setItemId(tascaValidacioDto.getItemId());
 										validacioResource.setActiva(tascaValidacioDto.isActiva());
-										
+
 										validacionsImportacio.add(validacioResource);
 									}
 									tascaResource.setValidacionsImportacio(validacionsImportacio);
 								}
-								
+
 								tasquesImportats.add(tascaResource);
 							}
 						}
 						tasquesImportats.sort(Comparator.comparing(MetaExpedientTascaResource::getNom));
 						target.setTasquesImportats(tasquesImportats);
-						
+
 						/**
 						 * GRUPS
 						 */
@@ -855,16 +866,16 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 						if (metaExpedientExport.getGrups()!=null) {
 							for (GrupDto grupDto: metaExpedientExport.getGrups()) {
 								GrupResource grupResource = new GrupResource();
-								
+
 								grupResource.setCodi(grupDto.getCodi());
 								grupResource.setDescripcio(grupDto.getDescripcio());
-								
+
 								grupsImportats.add(grupResource);
 							}
 						}
 						grupsImportats.sort(Comparator.comparing(GrupResource::getDescripcio));
 						target.setGrupsImportats(grupsImportats);
-						
+
 						/**
 						 * CARPETES PER DEFECTE
 						 */
@@ -884,7 +895,7 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 						}
 						carpetesImportats.sort(Comparator.comparing(MetaExpedientCarpetaResource::getNom));
 						target.setCarpetesImportats(carpetesImportats);
-						
+
 					} catch (Exception e) {
 						excepcioLogHelper.addExcepcio("/metaExpedient/ImportarFitxerActionExecutor.onChange", e);
 						throw new ActionExecutionException(getResourceClass(), null, fieldName, messageHelper.getMessage("message.common.action.error")+": "+e.getMessage());
@@ -907,14 +918,14 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 		@Override
 		public Serializable exec(String code, MetaExpedientResourceEntity entity, ImportarFitxerFormAction params) throws ActionExecutionException {
 			try {
-				
+
 				String entitatActualCodi = configHelper.getEntitatActualCodi();
 				EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(entitatActualCodi, false, false, false, true,false);
 				String organActualCodi	 = configHelper.getOrganActualCodi();
 				OrganGestorEntity ogEntity	= organGestorRepository.findByEntitatIdAndCodi(entitat.getId(), organActualCodi);
-				
+
 				if (params.getProcediment()==null) {
-					
+
 					//Comprovar que no existeix un altre expedient amb el mateix codi SIA
 					List<MetaExpedientEntity> altresSIA = metaExpedientRepository.findByEntitatAndClassificacioOrderByNomAsc(
 							entitat,
@@ -940,7 +951,7 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 							configHelper.getRolActual(),
 							ogEntity!=null?ogEntity.getId():null);
 				}
-				
+
 				return "{\"resultado\": \"OK\"}";
 			} catch (Exception e) {
 				excepcioLogHelper.addExcepcio("/metaExpedient/ImportarFitxerActionExecutor", e);
@@ -948,15 +959,15 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 			}
 		}
     }
-    
+
     private MetaDadaDto toMetaDadaDto(MetaDadaResource metaDadaResource) {
 		MetaDadaDto mdadaDto = new MetaDadaDto();
-		
+
 		mdadaDto.setCodi(metaDadaResource.getCodi());
 		mdadaDto.setNom(metaDadaResource.getNom());
 		mdadaDto.setTipus(metaDadaResource.getTipus());
 		mdadaDto.setMultiplicitat(metaDadaResource.getMultiplicitat());
-		
+
 		mdadaDto.setValorString(metaDadaResource.getValorString());
 		mdadaDto.setValorSencer(metaDadaResource.getValorSencer());
 		mdadaDto.setValorImport(metaDadaResource.getValorImport());
@@ -965,13 +976,13 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 			mdadaDto.setValorData(Utils.localDateTimeToDateJava(metaDadaResource.getValorData()));
 		}
 		mdadaDto.setValorBoolea(metaDadaResource.getValorBoolea());
-		
+
 		mdadaDto.setEnviable(metaDadaResource.isEnviable());
 		mdadaDto.setMetadadaArxiu(metaDadaResource.getMetadadaArxiu());
 		mdadaDto.setDescripcio(metaDadaResource.getDescripcio());
 		mdadaDto.setActiva(metaDadaResource.isActiva());
 		mdadaDto.setNoAplica(metaDadaResource.isNoAplica());
-		
+
 		if (metaDadaResource.getDomini()!=null) {
 			DominiDto dominiDto = new DominiDto();
 			dominiDto.setId(metaDadaResource.getDomini().getId());
@@ -980,28 +991,28 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 			//El valor de una meta-dada de tipus DOMINI, es el codi del domini
 			mdadaDto.setValorString(metaDadaResource.getDomini().getDescription());
 		}
-		
+
 		return mdadaDto;
     }
 
     private MetaExpedientExportDto resourceToExportDto(ImportarFitxerFormAction metaExpedientExport) {
-    	
+
     	MetaExpedientExportDto target = new MetaExpedientExportDto();
-    	
+
     	target.setId(metaExpedientExport.getProcediment()!=null?metaExpedientExport.getProcediment().getId():null);
     	target.setCodi(metaExpedientExport.getCodi());
-    	
+
     	target.setTipusProcedimentServei(metaExpedientExport.getTipusProcedimentServei());
 		target.setTipusClassificacio(metaExpedientExport.getTipusClassificacio());
 		target.setClassificacio(metaExpedientExport.getClassificacio());
 		target.setNom(metaExpedientExport.getNom());
 		target.setDescripcio(metaExpedientExport.getDescripcio());
 		target.setSerieDocumental(metaExpedientExport.getSerieDocumental());
-		
+
 		target.setGestioAmbGrupsActiva(metaExpedientExport.isGestioAmbGrupsActiva());
 		target.setInteressatObligatori(metaExpedientExport.isInteressatObligatori());
 		target.setPermisDirecte(metaExpedientExport.isPermisDirecte());
-    	
+
 		if (!metaExpedientExport.isProcedimentComu()) {
 			OrganGestorDto organGestor = new OrganGestorDto();
 			organGestor.setId(metaExpedientExport.getOrganGestor().getId());
@@ -1011,17 +1022,17 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 			target.setOrganGestor(null);
 		}
 		target.setExpressioNumero(metaExpedientExport.getExpressioNumero());
-		
+
 		/**
 		 * META-DOCUMENTS
 		 */
 		List<MetaDocumentDto> metaDocuments = new ArrayList<MetaDocumentDto>();
 		if (metaExpedientExport.getMetaDocumentsImportats()!=null) {
-			
+
 			for (MetaDocumentResource metaDocumentResource: metaExpedientExport.getMetaDocumentsImportats()) {
-				
+
 				if (metaDocumentResource.isImportar()) {
-					
+
 					MetaDocumentDto metaDocumentDto = new MetaDocumentDto();
 					//Dades generals
 					metaDocumentDto.setCodi(metaDocumentResource.getCodi());
@@ -1069,7 +1080,7 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 					}
 					metaDocumentDto.setPinbalFinalitat(metaDocumentResource.getPinbalFinalitat());
 					metaDocumentDto.setPinbalUtilitzarCifOrgan(metaDocumentResource.isPinbalUtilitzarCifOrgan());
-					
+
 					//Meta-dades del meta-document
 					List<MetaDadaDto> metaDadesDocument = new ArrayList<MetaDadaDto>();
 					if (metaDocumentResource.getMetaDadesImportacio()!=null) {
@@ -1082,52 +1093,52 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 						}
 					}
 					metaDocumentDto.setMetaDades(metaDadesDocument);
-					
+
 					metaDocuments.add(metaDocumentDto);
 				} //Fi IF importar...
 			} //Fi bucle documents
 		} //Fi IF documents...
-		
+
 		target.setMetaDocuments(metaDocuments);
-		
+
 		/**
 		 * META-DADES
 		 */
 		List<MetaDadaDto> metaDadesImportats = new ArrayList<MetaDadaDto>();
 		if (metaExpedientExport.getMetaDadesImportats()!=null) {
-			
+
 			for (MetaDadaResource metaDadaResource: metaExpedientExport.getMetaDadesImportats()) {
-			
+
 				if (metaDadaResource.isImportar()) {
 					metaDadesImportats.add(toMetaDadaDto(metaDadaResource));
 				}
 			}
 		}
 		target.setMetaDades(metaDadesImportats);
-		
+
 		/**
 		 * ESTATS
 		 */
 		Set<ExpedientEstatDto> estatsImportats = new HashSet<ExpedientEstatDto>();
 		List<Long> estatsExclosos = new ArrayList<Long>();
 		if (metaExpedientExport.getEstatsImportats()!=null) {
-			
+
 			for (MetaExpedientEstatResource estatResource: metaExpedientExport.getEstatsImportats()) {
-				
+
 				if (estatResource.isImportar()) {
-				
+
 					ExpedientEstatDto estatDto = new ExpedientEstatDto();
-					
+
 					estatDto.setCodi(estatResource.getCodi());
 					estatDto.setNom(estatResource.getNom());
 					estatDto.setOrdre(estatResource.getOrdre());
 					estatDto.setColor(estatResource.getColor());
 					estatDto.setInicial(estatResource.isInicial());
-					
+
 					if (estatResource.getResponsable()!=null) {
 						estatDto.setResponsableCodi(estatResource.getResponsable().getId());
 					}
-					
+
 					estatsImportats.add(estatDto);
 				} else {
 					estatsExclosos.add(estatResource.getImportacioId());
@@ -1135,19 +1146,19 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 			}
 		}
 		target.setEstats(estatsImportats);
-		
+
 		/**
 		 * TASQUES
 		 */
 		Set<MetaExpedientTascaDto> tasquesImportats = new HashSet<MetaExpedientTascaDto>();
 		if (metaExpedientExport.getTasquesImportats()!=null) {
-			
+
 			for (MetaExpedientTascaResource tascaResource: metaExpedientExport.getTasquesImportats()) {
-				
+
 				if (tascaResource.isImportar()) {
-				
+
 					MetaExpedientTascaDto tascaDto = new MetaExpedientTascaDto();
-					
+
 					tascaDto.setCodi(tascaResource.getCodi());
 					tascaDto.setNom(tascaResource.getNom());
 					if (tascaResource.getResponsable()!=null) {
@@ -1156,7 +1167,7 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 					tascaDto.setDuracio(tascaResource.getDuracio());
 					tascaDto.setDescripcio(tascaResource.getDescripcio());
 					tascaDto.setPrioritat(tascaResource.getPrioritat());
-					
+
 					//Al assginar estats a tasques, revisar que el estat no ha estat exclos de la importació
 					if (tascaResource.getEstatCrearTasca()!=null) {
 						if (!estatsExclosos.contains(tascaResource.getEstatCrearTasca().getId())) {
@@ -1170,11 +1181,11 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 							tascaDto.setEstatNomFinalitzarTasca(tascaResource.getEstatFinalitzarTasca().getDescription());
 						}
 					}
-					
+
 					if (tascaResource.getValidacionsImportacio()!=null) {
 						List<MetaExpedientTascaValidacioDto> validacionsImportacio = new ArrayList<MetaExpedientTascaValidacioDto>();
 						for (MetaExpedientTascaValidacioResource tascaValidacioResource: tascaResource.getValidacionsImportacio()) {
-							
+
 							//El item de la validació (document o metadada) no ha de haver estat exclòs de la importació
 							if (!elementValidacioExclos(
 									tascaValidacioResource.getItemValidacio(),
@@ -1183,42 +1194,42 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 									metaExpedientExport.getMetaDadesImportats())) {
 
 								MetaExpedientTascaValidacioDto tascaValidacioDto = new MetaExpedientTascaValidacioDto();
-								
+
 								tascaValidacioDto.setItemValidacio(tascaValidacioResource.getItemValidacio());
 								tascaValidacioDto.setTipusValidacio(tascaValidacioResource.getTipusValidacio());
 								tascaValidacioDto.setItemId(tascaValidacioResource.getItemId());
 								tascaValidacioDto.setActiva(tascaValidacioResource.isActiva());
-								
+
 								validacionsImportacio.add(tascaValidacioDto);
 							}
 						}
 						tascaDto.setValidacions(validacionsImportacio);
 					}
-					
+
 					tasquesImportats.add(tascaDto);
 				}
 			}
 		}
 		target.setTasques(tasquesImportats);
-		
+
 		/**
 		 * GRUPS
 		 */
 		List<GrupDto> grupsImportats = new ArrayList<GrupDto>();
 		if (metaExpedientExport.getGrupsImportats()!=null) {
 			for (GrupResource grupResource: metaExpedientExport.getGrupsImportats()) {
-				
+
 				GrupDto grupDto = new GrupDto();
-				
+
 				grupDto.setCodi(grupResource.getCodi());
 				grupDto.setDescripcio(grupResource.getDescripcio());
-				
+
 				grupsImportats.add(grupDto);
 			}
 		}
 		target.setGrups(grupsImportats);
 		target.setGrupsCount(grupsImportats.size());
-		
+
 		/**
 		 * CARPETES PER DEFECTE
 		 */
@@ -1234,15 +1245,15 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 					pare.setNom(carpetaMetaExpResource.getPare().getDescription());
 					carpetaDto.setPare(pare);
 				}
-				
+
 				carpetesImportats.add(carpetaDto);
 			}
 		}
 		target.setCarpetes(carpetesImportats);
-		
+
     	return target;
     }
-    
+
     private boolean elementValidacioExclos(
     		ItemValidacioTascaEnum itemValidacio,
     		Long itemId,
@@ -1266,19 +1277,19 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 						return true;
 					}
 				}
-			}			
+			}
 			break;
 		}
     	return false;
     }
-    
+
     private class CrearReglaActionExecutor implements ActionExecutor<MetaExpedientResourceEntity, Serializable, Serializable> {
 
 		@Override
 		public void onChange(Serializable id, Serializable previous, String fieldName, Object fieldValue,
 				Map<String, AnswerValue> answers, String[] previousFieldNames, Serializable target) {
 		}
-	
+
 		@Override
 		public Serializable exec(String code, MetaExpedientResourceEntity entity, Serializable params) throws ActionExecutionException {
 			try {
@@ -1289,7 +1300,7 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 			}
 		}
     }
-    
+
     private class ActualitzarProcedimentsRolsacActionExecutor implements ActionExecutor<MetaExpedientResourceEntity, MassiveAction, Serializable> {
 
 		@Override
@@ -1304,11 +1315,11 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 			ProgresActualitzacioDto progresActualitzacioDto = new ProgresActualitzacioDto();
 			List<MetaExpedientEntity> metaExpedients = new ArrayList<MetaExpedientEntity>();
 			if (params.getIds()!=null) {
-				
+
 				for (Long idProc: params.getIds()) {
 					metaExpedients.add(metaExpedientRepository.findById(idProc).get());
 				}
-				
+
 				metaExpedientHelper.actualitzarProcediments(
 						entitat,
 						metaExpedients,
@@ -1318,7 +1329,7 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 			return progresActualitzacioDto;
 		}
     }
-    
+
     private class ToggleReglaActionExecutor implements ActionExecutor<MetaExpedientResourceEntity, MetaExpedientResource.ToggleReglaRolsacFormAction, Serializable> {
 
 		@Override
@@ -1336,7 +1347,7 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 			}
 		}
     }
-    
+
     private class ToggleGrupDefecteActionExecutor implements ActionExecutor<MetaExpedientResourceEntity, MetaExpedientResource.ToggleGrupDefecteFormAction, Serializable> {
 
 		@Override
@@ -1349,7 +1360,7 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 			return "{\"resultado\": \"OK\"}";
 		}
     }
-    
+
     private class DesVincularGrupActionExecutor implements ActionExecutor<MetaExpedientResourceEntity, MetaExpedientResource.DesVincularGrupFormAction, Serializable> {
 
 		@Override
@@ -1376,7 +1387,7 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 			}
 		}
     }
-    
+
     private class CanviarEstatPendentActionExecutor implements ActionExecutor<MetaExpedientResourceEntity, Serializable, Serializable> {
 
 		@Override
@@ -1398,7 +1409,7 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 			}
 		}
     }
-    
+
     private class CanviarEstatDissenyActionExecutor implements ActionExecutor<MetaExpedientResourceEntity, Serializable, Serializable> {
 
 		@Override
@@ -1420,7 +1431,7 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 			}
 		}
     }
-    
+
     private class VincularGrupActionExecutor implements ActionExecutor<MetaExpedientResourceEntity, MetaExpedientResource.VincularGrupFormAction, Serializable> {
 
 		@Override
@@ -1447,7 +1458,7 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 		public Serializable exec(String code, MetaExpedientResourceEntity entity, VincularGrupFormAction params) throws ActionExecutionException {
 			try {
 				grupHelper.relacionarAmbMetaExpedient(entity.getId(), params.getGrup().getId(), params.isPerDefecte());
-				if ("IPA_ORGAN_ADMIN".equals(configHelper.getRolActual())) {
+				if (configHelper.isRolActualAdminOrgan()) {
 					String entitatActualCodi = configHelper.getEntitatActualCodi();
 					EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(entitatActualCodi, false, false, false, true,false);
 					String organActualCodi	 = configHelper.getOrganActualCodi();
@@ -1458,10 +1469,10 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 			} catch (Exception e) {
 				excepcioLogHelper.addExcepcio("/metaExpedient/"+entity.getId()+"/VincularGrupActionExecutor", e);
 				throw new ActionExecutionException(getResourceClass(), entity.getId(), code, messageHelper.getMessage("message.common.action.error")+": "+e.getMessage());
-			}				
-		}    	
+			}
+		}
     }
-    
+
     private class RevisioChangeActionExecutor implements ActionExecutor<MetaExpedientResourceEntity, MetaExpedientResource.RevisioChangeFormAction, Serializable> {
 
 		@Override
@@ -1472,9 +1483,9 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 		@Override
 		public Serializable exec(String code, MetaExpedientResourceEntity entity, RevisioChangeFormAction params) throws ActionExecutionException {
 			try {
-				
+
 				EntitatEntity entitatEntity = entityComprovarHelper.comprovarEntitat(configHelper.getEntitatActualCodi(), false, false, false, true, false);
-				
+
 				if (params.getRevisioComentari() != null && !params.getRevisioComentari().isEmpty()) {
 					metaExpedientHelper.publicarComentariPerMetaExpedient(
 							entitatEntity.getId(),
@@ -1482,19 +1493,19 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 							params.getRevisioComentari(),
 							configHelper.getRolActual());
 				}
-				
+
 				return metaExpedientHelper.canviarEstatRevisioASellecionat(
 						entitatEntity.getId(),
 						entity.getId(),
 						params.getRevisioEstat());
-				
+
 			} catch (Exception e) {
 				excepcioLogHelper.addExcepcio("/metaExpedient/"+entity.getId()+"/RevisioChangeActionExecutor", e);
 				throw new ActionExecutionException(getResourceClass(), entity.getId(), code, messageHelper.getMessage("message.common.action.error")+": "+e.getMessage());
 			}
-		}    	
+		}
     }
-    
+
     private class ClonarActionExecutor implements ActionExecutor<MetaExpedientResourceEntity, MetaExpedientResource.ClonarFormAction, Serializable> {
 		@Override
 		public void onChange(Serializable id, MetaExpedientResource.ClonarFormAction previous, String fieldName, Object fieldValue,
@@ -1567,27 +1578,27 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 		public DownloadableFile generateFile(String code, List<?> data, ReportFileType fileType, OutputStream out) {
     		DownloadableFile resultat = null;
     		Long procedimentId = data.get(0)!=null?(Long)data.get(0):null;
-    		
+
     		try {
     			String entitatActualCodi = configHelper.getEntitatActualCodi();
     			EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(entitatActualCodi, false, false, false, true,false);
     			String organActualCodi	 = configHelper.getOrganActualCodi();
     			OrganGestorEntity ogEntity	= organGestorRepository.findByEntitatIdAndCodi(entitat.getId(), organActualCodi);
-    			
+
     			String json = metaExpedientHelper.export(entitat.getId(), procedimentId, ogEntity!=null?ogEntity.getId():null);
-    			
+
     			MetaExpedientResourceEntity mere = metaExpedientResourceRepository.findById(procedimentId).get();
-    			
+
     			String fileNom = mere.getCodi().replaceAll("[^a-zA-Z0-9-]", "_")+"_export";
     			if (fileNom.length() > 60) {
     				fileNom = fileNom.substring(0, 60);
     			}
-    			
+
             	resultat = new DownloadableFile(
             			fileNom,
             			"application/json; charset=UTF-8",
             			json.getBytes(StandardCharsets.UTF_8));
-    			
+
 			} catch (Exception e) {
 				excepcioLogHelper.addExcepcio("/metaExpedient/"+procedimentId+"/ExportJsonGenerator", e);
 				throw new ReportGenerationException(getResourceClass(), procedimentId, code, "expedient.export.eni.reject");
@@ -1595,7 +1606,7 @@ public class MetaExpedientResourceServiceImpl extends BaseMutableResourceService
 
             return resultat;
     	}
-    	
+
 		@Override
 		public void onChange(Serializable id, Serializable previous, String fieldName, Object fieldValue,
 				Map<String, AnswerValue> answers, String[] previousFieldNames, Serializable target) {

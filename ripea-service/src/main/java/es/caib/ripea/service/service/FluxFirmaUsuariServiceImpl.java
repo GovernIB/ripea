@@ -52,7 +52,7 @@ public class FluxFirmaUsuariServiceImpl implements FluxFirmaUsuariService {
 				false);
 		
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-		UsuariEntity usuari = usuariRepository.getOne(auth.getName());
+		UsuariEntity usuari = usuariRepository.getReferenceById(auth.getName());
 		
 		FluxFirmaUsuariEntity entity = FluxFirmaUsuariEntity.getBuilder(
 				flux.getNom(), 
@@ -80,7 +80,7 @@ public class FluxFirmaUsuariServiceImpl implements FluxFirmaUsuariService {
 		logger.debug("Actualitzant flux existent (" +
 				"flux=" + id + ")");
 
-		FluxFirmaUsuariEntity entity = fluxFirmaUsuariRepository.getOne(id);
+		FluxFirmaUsuariEntity entity = fluxFirmaUsuariRepository.getReferenceById(id);
 	
 		if (fluxDetall != null && fluxDetall.getDestinataris() != null) {
 			String destinataris = obtenirDestinataris(fluxDetall.getDestinataris());
@@ -105,7 +105,7 @@ public class FluxFirmaUsuariServiceImpl implements FluxFirmaUsuariService {
 		logger.debug("Esborrant flux (" +
 				"id=" + id +  ")");
 		String idioma = aplicacioService.getUsuariActual().getIdioma();
-		FluxFirmaUsuariEntity entity = fluxFirmaUsuariRepository.getOne(id);
+		FluxFirmaUsuariEntity entity = fluxFirmaUsuariRepository.getReferenceById(id);
 		fluxFirmaUsuariRepository.delete(entity);
 
 		pluginHelper.portafirmesEsborrarPlantillaFirma(idioma, entity.getPortafirmesFluxId());
@@ -121,7 +121,7 @@ public class FluxFirmaUsuariServiceImpl implements FluxFirmaUsuariService {
 		logger.debug("Consulta de la url (" +
 				"id=" + id + ")");
 		
-		FluxFirmaUsuariEntity entity = fluxFirmaUsuariRepository.getOne(id);
+		FluxFirmaUsuariEntity entity = fluxFirmaUsuariRepository.getReferenceById(id);
 		FluxFirmaUsuariDto dto = conversioTipusHelper.convertir(
 				entity,
 				FluxFirmaUsuariDto.class);
@@ -147,7 +147,7 @@ public class FluxFirmaUsuariServiceImpl implements FluxFirmaUsuariService {
 				false);
 		
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-		UsuariEntity usuari = usuariRepository.getOne(auth.getName());
+		UsuariEntity usuari = usuariRepository.getReferenceById(auth.getName());
 		
 		resposta = paginacioHelper.toPaginaDto(
 				fluxFirmaUsuariRepository.findByEntitatAndUsuari(

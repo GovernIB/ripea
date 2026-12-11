@@ -19,7 +19,7 @@ public class AlertaHelper {
 			String error,
 			boolean llegida,
 			Long contingutId) {
-		ContingutEntity contingut = contingutRepository.getOne(contingutId);
+		ContingutEntity contingut = contingutRepository.getReferenceById(contingutId);
 		AlertaEntity entity = AlertaEntity.getBuilder(
 				text,
 				error,

@@ -32,7 +32,7 @@ public class InteressatTelefonValidator implements ConstraintValidator<Interessa
 					context
 					.buildConstraintViolationWithTemplate(
 							MessageHelper.getInstance().getMessage("javax.validation.constraints.Size.message.alternativ", new Object[] { 9, 20 }, new RequestContext(request).getLocale()))
-					.addNode("telefon")
+					.addPropertyNode("telefon")
 					.addConstraintViolation();
 					valid = false;
 	            }

@@ -1,6 +1,7 @@
 import React, {MutableRefObject, useEffect, useMemo, useRef} from "react";
 import { useBaseAppContext, useFormContext, useMuiActionReportLogic, DialogButton } from "reactlib";
 import {useTranslation} from "react-i18next";
+import {icons} from "../util/icons.ts";
 
 /**
  * Desa la referència a l'API del formulari del diàleg, que useMuiActionReportLogic (base-react) no exposa. La referència
@@ -41,7 +42,7 @@ const FormActionDialog = (props:FormActionDialogProp) => {
     const { t } = useTranslation();
     const {temporalMessageShow} = useBaseAppContext();
     const buttons = useMemo(() => [
-        {icon: 'save', text: t('common.save'), componentProps: { variant: 'contained' }, value: true },
+        {icon: icons.desa, text: t('common.save'), componentProps: { variant: 'contained' }, value: true },
         {text: t('common.cancel'), componentProps: { variant: 'outlined' }, value: false },
     ], [t])
     const {
@@ -91,6 +92,7 @@ const FormActionDialog = (props:FormActionDialogProp) => {
             {children}
             <FormApiRefCapture formApiRefHolder={formApiRefHolder}/>
         </>,
+        undefined, // formDialogDisabled
         undefined,
         formDialogButtons,
         formDialogComponentProps,
@@ -149,6 +151,7 @@ export const FormReportDialog = (props:FormReportDialogProp) => {
         undefined,
         initialOnChange,
         children,
+        undefined, // formDialogDisabled
         undefined,
         formDialogButtons,
         formDialogComponentProps,

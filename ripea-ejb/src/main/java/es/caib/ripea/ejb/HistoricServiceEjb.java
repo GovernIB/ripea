@@ -1,5 +1,6 @@
 package es.caib.ripea.ejb;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -37,11 +38,11 @@ public class HistoricServiceEjb extends AbstractServiceEjb<HistoricService> impl
 	}
 
 	@Override
-	@RolesAllowed({"IPA_API_HIST"})
+	@RolesAllowed({BaseConfig.ROLE_API_HIST})
 	public void generateOldHistorics() {
 		delegateService.generateOldHistorics();
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public PaginaDto<HistoricExpedientDto> getPageDadesEntitat(
@@ -61,7 +62,7 @@ public class HistoricServiceEjb extends AbstractServiceEjb<HistoricService> impl
 	@Override
 	@RolesAllowed("**")
 	public Map<Date, Map<OrganGestorDto, HistoricExpedientDto>> getDadesOrgansGestors(
-			Long entitatId, 
+			Long entitatId,
 			String rolActual,
 			HistoricFiltreDto filtre) {
 		return delegateService.getDadesOrgansGestors(entitatId, rolActual, filtre);
@@ -76,13 +77,13 @@ public class HistoricServiceEjb extends AbstractServiceEjb<HistoricService> impl
 	@Override
 	@RolesAllowed("**")
 	public Map<OrganGestorDto, List<HistoricExpedientDto>> getHistoricsByOrganGestor(
-			Long entitatId, 
-			String rolActual, 
+			Long entitatId,
+			String rolActual,
 			HistoricFiltreDto filtre) {
 		return delegateService.getHistoricsByOrganGestor(entitatId, rolActual, filtre);
 	}
 
-	
+
 	@Override
 	@RolesAllowed("**")
 	public List<HistoricUsuariDto> getDadesUsuari(String usuariCodi, Long entitatId, String rolActual, HistoricFiltreDto filtre) {

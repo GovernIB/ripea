@@ -1,8 +1,8 @@
 package es.caib.ripea.service.intf.dto;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.io.Serializable;
 
-import lombok.AllArgsConstructor;
 import lombok.Data;
 
 @Data
@@ -15,7 +15,7 @@ public class UsuariAnotacioDto implements Serializable {
 	private Long organId;
 	private Long metaExpedientId;
 	private Long entitatId;
-	
+
 	public UsuariAnotacioDto(String codi, String rolActual, Long organId, Long entitatId) {
 		super();
 		this.codi = codi;
@@ -23,7 +23,7 @@ public class UsuariAnotacioDto implements Serializable {
 		this.organId = organId;
 		this.entitatId = entitatId;
 	}
-	
+
 	public UsuariAnotacioDto(String codi, TipoUsuario tipusUsuari, Long organId, Long metaExpedientId) {
 		super();
 		this.codi = codi;
@@ -31,18 +31,18 @@ public class UsuariAnotacioDto implements Serializable {
 		this.organId = organId;
 		this.metaExpedientId = metaExpedientId;
 	}
-	
+
 	public enum TipoUsuario {
 		ADMIN, ADM_ORG, ADM_ORG_COMUN, USER
 	}
-	
+
 	public String getRolActual() {
 		if (this.rolActual!=null) return this.rolActual;
 		if (this.tipusUsuari!=null) {
 			switch (this.tipusUsuari) {
-				case ADMIN: return "IPA_ADMIN";
-				case ADM_ORG: return "IPA_ORGAN_ADMIN";
-				case ADM_ORG_COMUN: return "IPA_ORGAN_ADMIN";
+				case ADMIN: return BaseConfig.ROLE_ADMIN;
+				case ADM_ORG: return BaseConfig.ROLE_ORGAN_ADMIN;
+				case ADM_ORG_COMUN: return BaseConfig.ROLE_ORGAN_ADMIN;
 				default: return "IPA_USER";
 			}
 		}

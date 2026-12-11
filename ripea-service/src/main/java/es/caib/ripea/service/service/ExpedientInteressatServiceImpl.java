@@ -395,7 +395,7 @@ public class ExpedientInteressatServiceImpl implements ExpedientInteressatServic
 				+ "llinatge1=" + llinatge1 + ", "
 				+ "llinatge2=" + llinatge2 + ")");
 		
-		ExpedientEntity expedient = expedientRepository.getOne(expedientId);
+		ExpedientEntity expedient = expedientRepository.getReferenceById(expedientId);
 		return conversioTipusHelper.convertirList(
 				interessatRepository.findByFiltrePersonaFisica(
 						nom == null || nom.isEmpty(),
@@ -420,7 +420,7 @@ public class ExpedientInteressatServiceImpl implements ExpedientInteressatServic
 				+ "raoSocial=" + raoSocial + ", "
 				+ "documentNum=" + documentNum + ")");
 		
-		ExpedientEntity expedient = expedientRepository.getOne(expedientId);
+		ExpedientEntity expedient = expedientRepository.getReferenceById(expedientId);
 		return conversioTipusHelper.convertirList(
 				interessatRepository.findByFiltrePersonaJuridica(
 						documentNum == null || documentNum.isEmpty(),
@@ -439,7 +439,7 @@ public class ExpedientInteressatServiceImpl implements ExpedientInteressatServic
 		logger.debug("Consulta interessats de tipus administració ("
 				+ "organCodi=" + organCodi + ")");
 		
-		ExpedientEntity expedient = expedientRepository.getOne(expedientId);
+		ExpedientEntity expedient = expedientRepository.getReferenceById(expedientId);
 		List<InteressatAdministracioEntity> administracions = interessatRepository.findByFiltreAdministracio(
 				organCodi == null || organCodi.isEmpty(),
 				organCodi,
@@ -454,7 +454,7 @@ public class ExpedientInteressatServiceImpl implements ExpedientInteressatServic
 	public InteressatDto findByExpedientAndDocumentNum(
 			String documentNum,
 			Long expedientId) throws NotFoundException {
-		ExpedientEntity expedient = expedientRepository.getOne(expedientId);
+		ExpedientEntity expedient = expedientRepository.getReferenceById(expedientId);
 		return conversioTipusHelper.convertir(
 				interessatRepository.findByExpedientAndDocumentNum(expedient, documentNum),
 				InteressatDto.class);

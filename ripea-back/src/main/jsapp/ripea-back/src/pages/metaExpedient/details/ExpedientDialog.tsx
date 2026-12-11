@@ -1,5 +1,6 @@
 import {useMemo, useState} from "react";
 import {MuiDialog} from "reactlib";
+import GridDialogBody, {gridDialogProps} from "../../../components/GridDialogBody.tsx";
 import {useTranslation} from "react-i18next";
 import Load from "../../../components/Load.tsx";
 import * as builder from "../../../util/springFilterUtils.ts";
@@ -9,6 +10,8 @@ import {GridSortDirection} from "@mui/x-data-grid-pro";
 import {formatDate} from "../../../util/dateUtils.ts";
 import {Link} from "@mui/material";
 import {Link as RouterLink} from "react-router-dom";
+import { useCloseDialogButtons } from "@src/util/buttonsOverride.tsx";
+import {UsuariCell} from '@src/components/PersonaCell.tsx';
 
 const sortModel:any = [{ field: 'createdDate', sort: 'desc' }];
 const perspectives = ["AVISOS", "ESTAT"];
@@ -58,11 +61,11 @@ const ExpedientDialog = (props:any) => {
             field: 'agafatPer',
             flex: 0.75,
             // hidden: !user?.conf?.expedientListAgafatPer,
-            // valueFormatter: (value: any) => value?.description,
+            renderCell: (params: any) => <UsuariCell value={params?.row?.agafatPer} />,
         },
     ], [t]);
 
-    return <>
+    return <GridDialogBody>
         <StyledMuiGrid
             resourceName={'expedientResource'}
             persistentStateKey={'expedientResource_expedientDialog'}
@@ -88,7 +91,7 @@ const ExpedientDialog = (props:any) => {
             paginationModel={paginationModel}
             readOnly
         />
-    </>
+    </GridDialogBody>
 }
 
 const useExpedientDialog = () => {
@@ -108,21 +111,14 @@ const useExpedientDialog = () => {
         }
     };
 
-    const buttons :any[] = [
-        {
-            value: 'close',
-            text: t('common.close'),
-            icon: 'close',
-            componentProps: { variant: 'outlined' },
-        },
-    ];
+    const buttons = useCloseDialogButtons('close');
 
     const dialog =
         <MuiDialog
             open={open}
             closeCallback={handleClose}
             title={t('page.metaExpedient.action.expedient.title', {nom: entity?.nom})}
-            componentProps={{ fullWidth: true, maxWidth: 'lg' }}
+            componentProps={gridDialogProps('lg')}
             buttons={buttons}
             buttonCallback={() :void => {
                 handleClose()

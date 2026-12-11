@@ -45,7 +45,7 @@ public class InteressatDocumentValidator implements ConstraintValidator<Interess
 				if (!valid) {
 					context
 					.buildConstraintViolationWithTemplate(MessageHelper.getInstance().getMessage("interessat.form.valid.documentNum"))
-					.addNode("documentNum")
+					.addPropertyNode("documentNum")
 					.addConstraintViolation();
 					context.disableDefaultConstraintViolation();
 				}

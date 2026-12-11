@@ -89,8 +89,9 @@ public abstract class ContingutResourceEntity<R> extends BaseAuditableEntity<R> 
 	protected EntitatResourceEntity entitat;
 
     @ManyToOne(optional = true, fetch = FetchType.LAZY)
-    @JoinColumn(name = "expedient_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_contingut_fk")
+    @JoinColumn(
+            name = "expedient_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_contingut_fk"))
     protected ExpedientResourceEntity expedient;
 
 	@OneToMany(

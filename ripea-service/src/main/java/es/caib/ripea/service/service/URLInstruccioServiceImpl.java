@@ -64,7 +64,7 @@ public class URLInstruccioServiceImpl implements URLInstruccioService {
 		logger.debug("Actualitzant url existent (" +
 				"url=" + url + ")");
 
-		URLInstruccioEntity entity = urlInstruccionRepository.getOne(url.getId());
+		URLInstruccioEntity entity = urlInstruccionRepository.getReferenceById(url.getId());
 		entity.update(
 				url.getCodi(),
 				url.getNom(),
@@ -81,7 +81,7 @@ public class URLInstruccioServiceImpl implements URLInstruccioService {
 		logger.debug("Esborrant url (" +
 				"id=" + id +  ")");
 		
-		URLInstruccioEntity entity = urlInstruccionRepository.getOne(id);
+		URLInstruccioEntity entity = urlInstruccionRepository.getReferenceById(id);
 		urlInstruccionRepository.delete(entity);
 
 		return conversioTipusHelper.convertir(
@@ -95,7 +95,7 @@ public class URLInstruccioServiceImpl implements URLInstruccioService {
 		logger.debug("Consulta de la url (" +
 				"id=" + id + ")");
 		
-		URLInstruccioEntity entity = urlInstruccionRepository.getOne(id);
+		URLInstruccioEntity entity = urlInstruccionRepository.getReferenceById(id);
 		URLInstruccioDto dto = conversioTipusHelper.convertir(
 				entity,
 				URLInstruccioDto.class);
@@ -167,7 +167,7 @@ public class URLInstruccioServiceImpl implements URLInstruccioService {
 			ExpedientEntity expedient = (ExpedientEntity)contingut;
 		
 			String eni = expedient.getNtiIdentificador();
-			URLInstruccioEntity urlInstruccio = urlInstruccionRepository.getOne(urlInstruccioId);
+			URLInstruccioEntity urlInstruccio = urlInstruccionRepository.getReferenceById(urlInstruccioId);
 			
 			if (urlInstruccio != null) {
 				String url = urlInstruccio.getUrl();

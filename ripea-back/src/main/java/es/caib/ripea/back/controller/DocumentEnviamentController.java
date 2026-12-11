@@ -598,7 +598,7 @@ public class DocumentEnviamentController extends BaseUserController {
 
 	public int getDiesEntreDates(Date inici, Date fi) {
 		long diff = fi.getTime() - inici.getTime();
-		return new Long(TimeUnit.DAYS.convert(diff, TimeUnit.MILLISECONDS) +1).intValue();
+		return (int) (TimeUnit.DAYS.convert(diff, TimeUnit.MILLISECONDS) +1);
 	}
 
 	private void emplenarModelPublicacio(

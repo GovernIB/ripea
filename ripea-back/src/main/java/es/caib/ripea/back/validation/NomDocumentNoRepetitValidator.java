@@ -58,7 +58,7 @@ public class NomDocumentNoRepetitValidator implements ConstraintValidator<NomDoc
 						if (id == null || !id.equals(contingut.getId())) {
 							context.disableDefaultConstraintViolation();
 							context.buildConstraintViolationWithTemplate(MessageHelper.getInstance().getMessage("NomDocumentNoRepetit"))
-								.addNode("nom")
+								.addPropertyNode("nom")
 								.addConstraintViolation();
 							valid = false;
 							break;

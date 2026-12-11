@@ -7,7 +7,6 @@ import es.caib.ripea.back.helper.ExpedientHelper;
 import es.caib.ripea.service.intf.config.PropertyConfig;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.AsyncHandlerInterceptor;
-import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;

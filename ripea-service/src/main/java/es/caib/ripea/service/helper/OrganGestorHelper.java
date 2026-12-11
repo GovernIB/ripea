@@ -758,7 +758,7 @@ public class OrganGestorHelper {
 		if (organId == null) {
 			return new ArrayList<>();
 		}
-		OrganGestorEntity organ = organGestorRepository.getOne(organId);
+		OrganGestorEntity organ = organGestorRepository.getReferenceById(organId);
 		List<OrganismeDto> organismesByEntitat = organGestorCacheHelper.getOrganismesDescendentsByOrgan(entitatCodi, organ.getCodi());
 		return filtrarOrganismes(filtre, organismesByEntitat);
 	}
@@ -780,7 +780,7 @@ public class OrganGestorHelper {
 		if (organId == null)
 			return new ArrayList<>();
 
-		OrganGestorEntity organ = organGestorRepository.getOne(organId);
+		OrganGestorEntity organ = organGestorRepository.getReferenceById(organId);
 		return organGestorCacheHelper.getCodisOrgansFills(entitatCodi, organ.getCodi());
 	}
 
@@ -822,7 +822,7 @@ public class OrganGestorHelper {
 	public List<Long> findParesIds(
 			Long organGestorId,
 			boolean incloureOrganGestor) {
-		OrganGestorEntity organGestor = organGestorRepository.getOne(organGestorId);
+		OrganGestorEntity organGestor = organGestorRepository.getReferenceById(organGestorId);
 		List<Long> pares = new ArrayList<Long>();
 		if (incloureOrganGestor) {
 			pares.add(organGestor.getId());
@@ -917,7 +917,7 @@ public class OrganGestorHelper {
 
 		Map<String, List<String>> organsParesPendentsAssignar = new HashMap<>();
 
-		EntitatEntity entitat = entitatRepository.getOne(entitatId);
+		EntitatEntity entitat = entitatRepository.getReferenceById(entitatId);
 		int nombreUnitatsTotal = unitatsWs.size();
 		int nombreUnitatsProcessades = 0;
 
@@ -1120,7 +1120,7 @@ public class OrganGestorHelper {
 	
 	@Transactional
 	public String getOrganCodiFromAnnexId(Long annexId) {
-		RegistreAnnexEntity annexEntity = registreAnnexRepository.getOne(annexId);
+		RegistreAnnexEntity annexEntity = registreAnnexRepository.getReferenceById(annexId);
 		return annexEntity.getRegistre().getDestiCodi();
 	}
 	
@@ -1128,7 +1128,7 @@ public class OrganGestorHelper {
 	@Transactional
 	public String getOrganCodiFromMetaDocumentId(Long metaDocumentId) {
 		String organCodi = null;
-		MetaDocumentEntity metaDocument = metaDocumentRepository.getOne(metaDocumentId);
+		MetaDocumentEntity metaDocument = metaDocumentRepository.getReferenceById(metaDocumentId);
 		MetaExpedientEntity metaExpedient = metaDocument.getMetaExpedient();
 		if (metaExpedient != null) {
 			OrganGestorEntity organGestor = metaExpedient.getOrganGestor();
@@ -1142,7 +1142,7 @@ public class OrganGestorHelper {
 	@Transactional
 	public String getOrganCodiFromMetaExpedientId(Long metaExpedientId) {
 		String organCodi = null;
-		MetaExpedientEntity metaExpedient = metaExpedientRepository.getOne(metaExpedientId);
+		MetaExpedientEntity metaExpedient = metaExpedientRepository.getReferenceById(metaExpedientId);
 		OrganGestorEntity organGestor = metaExpedient.getOrganGestor();
 		if (organGestor != null) {
 			organCodi = organGestor.getCodi();

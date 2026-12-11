@@ -831,7 +831,7 @@ public class Utils {
 		}
 		String nums = dni.substring(0, 8);
 		String lletra = dni.substring(8);
-		return lletra.equals(lletraDniONie(new Integer(nums).intValue()));
+		return lletra.equals(lletraDniONie(Integer.parseInt(nums)));
 	}
 
 	private static final Pattern niePattern = Pattern.compile("[XYZ][0-9]{7}[A-Z]");
@@ -841,7 +841,7 @@ public class Utils {
 		}
 		String nums = (char)(nie.charAt(0) - 40) + nie.substring(1, 8);
 		String lletra = nie.substring(8);
-		return lletra.equals(lletraDniONie(new Integer(nums).intValue()));
+		return lletra.equals(lletraDniONie(Integer.parseInt(nums)));
 	}
 	
 	private static final Pattern eidasPattern = Pattern.compile("^[A-Z]{2}/[A-Z]{2}/[A-Za-z0-9]{1,30}$");
@@ -971,6 +971,22 @@ public class Utils {
     	return fitxerContentType;
     }
     
+    /**
+     * Indica si el contingut d'una imatge és un SVG. Les imatges de l'entitat es desen sense el tipus, i
+     * el navegador no pinta un SVG si no se li indica. És l'únic format d'imatge admès que és text XML:
+     * cap dels binaris comença per '<'.
+     */
+    public static boolean isSvg(byte[] contingut) {
+    	if (contingut == null) return false;
+    	int i = 0;
+    	// Marca BOM d'UTF-8
+    	if (contingut.length > 2 && (contingut[0] & 0xFF) == 0xEF && (contingut[1] & 0xFF) == 0xBB && (contingut[2] & 0xFF) == 0xBF) {
+    		i = 3;
+    	}
+    	while (i < contingut.length && Character.isWhitespace(contingut[i])) i++;
+    	return i < contingut.length && contingut[i] == '<';
+    }
+
     public static String eliminaFiltreCurrentSpringFilter(String currentSpringFilter, String filtreEliminar) {
         
     	if (currentSpringFilter!=null && currentSpringFilter.contains(filtreEliminar)) {

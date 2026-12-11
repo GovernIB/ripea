@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import com.turkraft.springfilter.FilterBuilder;
 import com.turkraft.springfilter.parser.Filter;
 
+import es.caib.ripea.service.helper.RolHelper;
 import es.caib.ripea.persistence.entity.EntitatEntity;
 import es.caib.ripea.persistence.entity.GrupEntity;
 import es.caib.ripea.persistence.entity.OrganGestorEntity;
@@ -51,21 +52,21 @@ public class GrupResourceServiceImpl extends BaseMutableResourceService<GrupReso
     public void init() {
     	register(GrupResource.PERSPECTIVE_COUNT_PERMISOS, new CountPermisosPerspectiveApplicator());
     }
-	
+
     @Override
     protected String additionalSpringFilter(String currentSpringFilter, String[] namedQueries) {
-    	
+
         String entitatActualCodi = configHelper.getEntitatActualCodi();
         String rolActual		 = configHelper.getRolActual();
-    	
+
     	EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(entitatActualCodi, false, false, false, true,false);
     	OrganGestorEntity ogEntity = null;
-    	if (rolActual.equals("IPA_ORGAN_ADMIN") || rolActual.equals("IPA_DISSENY")) {
+    	if (RolHelper.isTreballaAmbOrgan(rolActual)) {
     		ogEntity = organGestorRepository.findByEntitatAndCodi(entitat, configHelper.getOrganActualCodi());
     	}
-    	
+
     	Filter filtreGrupsPermesos = getFiltreGrupsPermesos(entitat.getId(), rolActual, ogEntity != null ?ogEntity.getId() :null);
-    	
+
         Map<String, String> mapaNamedQueries = Utils.namedQueriesToMap(namedQueries);
     	if (mapaNamedQueries.size()>0) {
     		/**
@@ -84,7 +85,7 @@ public class GrupResourceServiceImpl extends BaseMutableResourceService<GrupReso
 	    			}
 	    			if (grupsIds.size()>0) {
 	    				List<String> grupsOrgansProcedimentIn = Utils.getIdsEnGruposMil(grupsIds);
-	    				
+
 	    		        if (grupsOrgansProcedimentIn!=null) {
 	    			        for (String aux: grupsOrgansProcedimentIn) {
 	    				        if (aux != null && !aux.isEmpty()) {
@@ -100,7 +101,7 @@ public class GrupResourceServiceImpl extends BaseMutableResourceService<GrupReso
     				return FilterBuilder.equal("id", 0).generate();
     				// ----------------> return sense resultats
     			}
-    			
+
     			Filter filtreResultat = FilterBuilder.and(filtreGrupsProcediment, filtreGrupsPermesos);
 				return filtreResultat.generate();
 				// ----------------> return amb resultats: grups permesos del procediment
@@ -136,7 +137,7 @@ public class GrupResourceServiceImpl extends BaseMutableResourceService<GrupReso
                     // ----------------> return sense resultats
                 }
     		}
-    		
+
     		/**
     		 * S'utilitza en el filtre de expedient, per obtenir els grups que pot veurer un usuari amb rol determinat
     		 */
@@ -148,18 +149,18 @@ public class GrupResourceServiceImpl extends BaseMutableResourceService<GrupReso
     			}
     		}
     	}
-		
+
         Filter filtreBase = FilterBuilder.and(
                 FilterBuilder.equal(GrupResource.Fields.entitat + "." + EntitatResource.Fields.codi,
                 		entitatActualCodi != null?entitatActualCodi:"................................................................................")
         );
 
-		Filter filtreResultat = FilterBuilder.and(filtreBase, filtreGrupsPermesos);        
+		Filter filtreResultat = FilterBuilder.and(filtreBase, filtreGrupsPermesos);
         return filtreResultat.generate();
     }
-    
+
     private Filter getFiltreGrupsPermesos(Long entitatId, String rolActual, Long organId) {
-    	
+
         List<GrupEntity> grupsPermesos = entityComprovarHelper.findGrupsPermesosProcedimentsGestioActiva(entitatId, rolActual, organId);
 		List<Long> grupsIds = new ArrayList<Long>();
 		if (grupsPermesos.size()>0) {
@@ -167,9 +168,9 @@ public class GrupResourceServiceImpl extends BaseMutableResourceService<GrupReso
 				grupsIds.add(grup.getId());
 			}
 		} else {
-			grupsIds.add(0l); //No te permisos sobre cap grup, forçam a que no apareixi cap 
-		}    	
-    	
+			grupsIds.add(0l); //No te permisos sobre cap grup, forçam a que no apareixi cap
+		}
+
 		Filter filtreGrupsPermesos = null;
 		List<String> grupsPermesosClausulesIn = Utils.getIdsEnGruposMil(grupsIds);
 		if (grupsPermesosClausulesIn!=null && grupsPermesosClausulesIn.size()>0) {
@@ -179,7 +180,7 @@ public class GrupResourceServiceImpl extends BaseMutableResourceService<GrupReso
 		        }
 	        }
         }
-		
+
 		return filtreGrupsPermesos;
     }
 
@@ -195,11 +196,11 @@ public class GrupResourceServiceImpl extends BaseMutableResourceService<GrupReso
         // Els permisos del grup (ACL) no s'esborren en cascada amb el grup
         permisosHelper.deleteAcl(entity.getId(), GrupEntity.class);
     }
-    
+
     private class CountPermisosPerspectiveApplicator implements PerspectiveApplicator<GrupResourceEntity, GrupResource> {
 		@Override
 		public void applySingle(String code, GrupResourceEntity entity, GrupResource resource) throws PerspectiveApplicationException {
-			List<PermisDto> permisosGrup = permisosHelper.findPermisos(entity.getId(), GrupEntity.class); 
+			List<PermisDto> permisosGrup = permisosHelper.findPermisos(entity.getId(), GrupEntity.class);
 			resource.setNumPermisos(permisosGrup!=null?permisosGrup.size():0);
 		}
     }

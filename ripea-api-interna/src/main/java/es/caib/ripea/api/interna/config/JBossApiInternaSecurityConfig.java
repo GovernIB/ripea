@@ -39,7 +39,7 @@ import es.caib.ripea.service.intf.config.BaseConfig;
 import lombok.extern.slf4j.Slf4j;
 /**
  * Configuració de Spring Security per a desplegar l'aplicació sobre JBoss.
- * 
+ *
  * @author Limit Tecnologies
  */
 @Slf4j
@@ -59,7 +59,7 @@ public class JBossApiInternaSecurityConfig extends BaseApiInternaSecurityConfig 
 			BaseConfig.ROLE_COMANDA + "," +
 			BaseConfig.ROLE_USER + "}")
 	private String mappableRoles;
-	
+
 	@Value("${es.caib.ripea.security.nameAttributeKey:preferred_username}")
 	private String nameAttributeKey;
 
@@ -126,8 +126,8 @@ public class JBossApiInternaSecurityConfig extends BaseApiInternaSecurityConfig 
 			@Override
 			public PreAuthenticatedGrantedAuthoritiesWebAuthenticationDetails buildDetails(HttpServletRequest context) {
 				var j2eeUserRoles = getUserRoles(context);
-				if (!j2eeUserRoles.contains("tothom")) {
-					j2eeUserRoles.add("tothom");
+				if (!j2eeUserRoles.contains(BaseConfig.ROLE_USER)) {
+					j2eeUserRoles.add(BaseConfig.ROLE_USER);
 				}
 				logger.debug("Roles from ServletRequest for " + context.getUserPrincipal().getName() + ": " + j2eeUserRoles);
 				PreAuthenticatedGrantedAuthoritiesWebAuthenticationDetails result;

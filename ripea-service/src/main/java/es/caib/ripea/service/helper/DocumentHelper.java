@@ -1098,6 +1098,9 @@ public class DocumentHelper {
 			documentEntity.setArxiuUuidFirma(null);
 		} catch (Exception e) {
 			logger.error("Error al actualitzar estat de document a definititu, document id=" + documentId, e);
+			// L'excepció que es llança no porta la causa: el sistema extern (validació de firma, arxiu...) s'anota ara
+			// al registre de progrés del tancament (fora d'un procés en segon pla no fa res)
+			ProcesSegonPlaContext.errorSistemaExtern(e);
 			throw new RuntimeException("Error al actualitzar estat de document a definititu (document id=" + documentId + "): " + e.getMessage());
 		}
 	}
@@ -1335,7 +1338,7 @@ public class DocumentHelper {
 	}
 
     public FitxerDto getFitxerAssociat(Long documentId, String versio) {
-        DocumentEntity document = documentRepository.getOne(documentId);
+        DocumentEntity document = documentRepository.getReferenceById(documentId);
         return getFitxerAssociat(document, versio);
     }
 
@@ -1770,7 +1773,7 @@ public class DocumentHelper {
 			logger.info("Guardar document arxiu (id=" + docId + ", entitatCodi=" + configHelper.getEntitatActualCodi() + ")");
 		Exception exception = null;
 
- 		DocumentEntity documentEntity = documentRepository.getOne(docId);
+ 		DocumentEntity documentEntity = documentRepository.getReferenceById(docId);
 		if (documentEntity.getExpedient().getArxiuUuid() != null) {
 			
 			if (documentEntity.getArxiuUuid() != null) { // concurrency check
@@ -2102,7 +2105,7 @@ public class DocumentHelper {
 			Long documentId, 
 			Long tascaId, 
 			String rolActual) throws IOException {
-		DocumentEntity document = documentRepository.getOne(documentId);
+		DocumentEntity document = documentRepository.getReferenceById(documentId);
 		
 		if (tascaId == null) {
 			contingutHelper.checkIfPermitted(

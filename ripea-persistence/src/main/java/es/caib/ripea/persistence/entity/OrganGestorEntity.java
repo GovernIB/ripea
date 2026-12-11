@@ -6,7 +6,6 @@ import es.caib.ripea.service.intf.dto.TipusTransicioEnumDto;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -37,8 +36,9 @@ public class OrganGestorEntity extends RipeaAuditable<Long> {
     private String nomEspanyol;
 
     @ManyToOne(optional = true, fetch = FetchType.EAGER)
-    @JoinColumn(name = "entitat_id")
-    @ForeignKey(name = BaseConfig.DB_PREFIX + "entitat_organ_gestor_fk")
+    @JoinColumn(
+            name = "entitat_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "entitat_organ_gestor_fk"))
     private EntitatEntity entitat;
 
     @ToString.Exclude

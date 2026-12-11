@@ -25,7 +25,7 @@ import io.micrometer.core.instrument.Timer;
 
 @Component
 public class MetaDadaHelper {
-	
+
 	@Autowired private MetaDadaRepository metaDadaRepository;
 	@Autowired private MetaExpedientTascaValidacioRepository metaExpedientTascaValidacioRepository;
 	@Autowired private EntityComprovarHelper entityComprovarHelper;
@@ -38,19 +38,19 @@ public class MetaDadaHelper {
 	public MetaDadaEntity findByMetaNodeAndCodi(MetaNodeEntity metaNode, String codi) {
 		return metaDadaRepository.findByMetaNodeAndCodi(metaNode, codi);
 	}
-	
+
 	public MetaDadaEntity create(Long entitatId, Long metaNodeId, MetaDadaDto metaDada, String rolActual, Long organId) {
-		
+
 		Timer.Sample sample = Timer.start(applicationHelper.getMeterRegistry());
-		
+
 		try {
-		
+
 			logger.debug("Creant una nova meta-dada (entitatId=" + entitatId + ", metaNodeId=" + metaNodeId + ", metaDada=" + metaDada + ")");
 			EntitatEntity entitat = entityComprovarHelper.comprovarEntitatPerMetaExpedients(entitatId);
 			MetaNodeEntity metaNode = entityComprovarHelper.comprovarMetaNode(entitat, metaNodeId);
 			metaDocumentHelper.comprovarPermisModificacioMetaDades(metaNode);
 			int ordre = metaDadaRepository.countByMetaNode(metaNode);
-			
+
 			Object valor = null;
 			if (metaDada.getTipus()==MetaDadaTipusEnumDto.BOOLEA) {
 				valor = metaDada.getValorBoolea();
@@ -65,12 +65,12 @@ public class MetaDadaHelper {
 			}  else if (metaDada.getTipus()==MetaDadaTipusEnumDto.TEXT || metaDada.getTipus()==MetaDadaTipusEnumDto.DOMINI) {
 				valor = metaDada.getValorString();
 			}
-	
+
 			MetaDadaEntity metaDadaEntity = MetaDadaEntity.getBuilder(
 					metaDada.getCodi(),
 					metaDada.getNom(),
 					metaDada.getTipus(),
-					metaDada.getMultiplicitat(),		
+					metaDada.getMultiplicitat(),
 					valor,
 					metaDada.isReadOnly(),
 					ordre,
@@ -80,8 +80,8 @@ public class MetaDadaHelper {
 					metaDada.getMetadadaArxiu()).
 					descripcio(metaDada.getDescripcio()).
 					build();
-			
-			if (rolActual.equals("IPA_ORGAN_ADMIN")) {
+
+			if (RolHelper.isAdminOrgan(rolActual)) {
 				Long metaExpedientId = null;
 				if (metaNode instanceof MetaExpedientEntity) {
 					metaExpedientId = metaNode.getId();
@@ -92,11 +92,11 @@ public class MetaDadaHelper {
 			}
 
 			applicationHelper.stopTimer(sample, "METRICS@Subsystem_Procediment.metaDada", "resultado", "exito");
-			
+
 			evictValidacionsExpedients(entitat, metaNode, false);
-			
+
 			metaDadaEntity = metaDadaRepository.save(metaDadaEntity);
-			
+
 			if (metaNode instanceof MetaExpedientEntity) {
 				contingutLogHelper.logProcedimentObjecte(
 						metaNode.getId(),
@@ -107,15 +107,15 @@ public class MetaDadaHelper {
 						metaDadaEntity.getCodi(),
 						metaDadaEntity.getNom());
 			}
-			
+
 			return metaDadaEntity;
-			
+
 		} catch (Exception e) {
 			applicationHelper.stopTimer(sample, "METRICS@Subsystem_Procediment.metaDada", "resultado", "error");
 			throw e;
-		}			
+		}
 	}
-	
+
 	//El evict de validacions es fa sempre en segon pla i després del commit de la transacció (veure
 	//TransactionAfterCommitUtils i ValidacioCacheEvictHelper). Ja no es notifica per SSE: la validesa es
 	//recalcula peresosament quan algú obre o llista el node. Els paràmetres entitat/notificaSse es mantenen
@@ -137,7 +137,7 @@ public class MetaDadaHelper {
 					validacioCacheEvictHelper.evictValidacioDocumentsPerMetaDocumentEnBackground(metaDocumentId));
 		}
 	}
-	
+
 	public MetaDadaEntity update(
 			Long entitatId,
 			Long metaNodeId,
@@ -155,10 +155,10 @@ public class MetaDadaHelper {
 		if (!metaDada.getMultiplicitat().equals(metaDadaEntity.getMultiplicitat())) {
 			evictValidacionsExpedients(entitat, metaNode, false);
 		}
-		
+
 		metaDadaEntity.update(metaDada);
-		
-		if (rolActual.equals("IPA_ORGAN_ADMIN")) {
+
+		if (RolHelper.isAdminOrgan(rolActual)) {
 			Long metaExpedientId = null;
 			if (metaNode instanceof MetaExpedientEntity) {
 				metaExpedientId = metaNode.getId();
@@ -167,7 +167,7 @@ public class MetaDadaHelper {
 			}
 			metaExpedientHelper.canviarRevisioADisseny(entitatId, metaExpedientId, organId);
 		}
-		
+
 		if (metaNode instanceof MetaExpedientEntity) {
 			contingutLogHelper.logProcedimentObjecte(
 					metaNode.getId(),
@@ -178,15 +178,15 @@ public class MetaDadaHelper {
 					metaDadaEntity.getCodi(),
 					metaDadaEntity.getNom());
 		}
-		
+
 		return metaDadaEntity;
 	}
-	
+
 	public MetaDadaEntity delete(
 			Long entitatId,
 			Long metaNodeId,
 			Long id, String rolActual, Long organId) {
-		
+
 		EntitatEntity entitat = entityComprovarHelper.comprovarEntitatPerMetaExpedients(entitatId);
 		MetaNodeEntity metaNode = entityComprovarHelper.comprovarMetaNode(entitat, metaNodeId);
 		metaDocumentHelper.comprovarPermisModificacioMetaDades(metaNode);
@@ -196,14 +196,14 @@ public class MetaDadaHelper {
 		List<MetaExpedientTascaValidacioEntity> validacionsDada = metaExpedientTascaValidacioRepository.findByItemValidacioAndItemId(
 				ItemValidacioTascaEnum.DADA,
 				id);
-		
+
 		if (validacionsDada!=null && validacionsDada.size()>0) {
 			metaExpedientTascaValidacioRepository.deleteAll(validacionsDada);
 		}
-		
+
 		metaDadaRepository.delete(metaDadaEntity);
-		
-		if (rolActual.equals("IPA_ORGAN_ADMIN")) {
+
+		if (RolHelper.isAdminOrgan(rolActual)) {
 			Long metaExpedientId = null;
 			if (metaNode instanceof MetaExpedientEntity) {
 				metaExpedientId = metaNode.getId();
@@ -212,9 +212,9 @@ public class MetaDadaHelper {
 			}
 			metaExpedientHelper.canviarRevisioADisseny(entitatId, metaExpedientId, organId);
 		}
-		
-		evictValidacionsExpedients(entitat, metaNode, false);		
-		
+
+		evictValidacionsExpedients(entitat, metaNode, false);
+
 		if (metaNode instanceof MetaExpedientEntity) {
 			contingutLogHelper.logProcedimentObjecte(
 					metaNode.getId(),
@@ -225,10 +225,10 @@ public class MetaDadaHelper {
 					metaDadaEntity.getCodi(),
 					metaDadaEntity.getNom());
 		}
-		
+
 		return metaDadaEntity;
 	}
-	
+
 	public MetaDadaEntity updateActiva(
 			Long entitatId,
 			Long metaNodeId,
@@ -253,7 +253,7 @@ public class MetaDadaHelper {
 			evictValidacionsExpedients(entitat, metaNode, false);
 		}
 
-		if (rolActual.equals("IPA_ORGAN_ADMIN")) {
+		if (RolHelper.isAdminOrgan(rolActual)) {
 			Long metaExpedientId = null;
 			if (metaNode instanceof MetaExpedientEntity) {
 				metaExpedientId = metaNode.getId();
@@ -273,9 +273,9 @@ public class MetaDadaHelper {
 					metaDadaEntity.getCodi(),
 					metaDadaEntity.getNom());
 		}
-		
+
 		return metaDadaEntity;
 	}
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(MetaDadaHelper.class);
 }

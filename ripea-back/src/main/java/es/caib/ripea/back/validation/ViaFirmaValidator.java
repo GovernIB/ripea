@@ -35,25 +35,25 @@ public class ViaFirmaValidator implements ConstraintValidator<ViaFirma, ViaFirma
 			
 		if (isViaFirmaDispositiusEnabled() && (command.getDispositiuViaFirma() == null || command.getDispositiuViaFirma().isEmpty())) {
 			context.buildConstraintViolationWithTemplate(MessageHelper.getInstance().getMessage("NotEmpty"))
-			.addNode("dispositiuViaFirma")
+			.addPropertyNode("dispositiuViaFirma")
 			.addConstraintViolation();
 			valid = false;
 		}
 		if (command.isValidateCodeEnabled() && (command.getValidateCode() == null || command.getValidateCode().isEmpty())) {
 			context.buildConstraintViolationWithTemplate(MessageHelper.getInstance().getMessage("NotEmpty"))
-			.addNode("validateCode")
+			.addPropertyNode("validateCode")
 			.addConstraintViolation();
 			valid = false;
 		}
 		if (ViaFirmaTipusDestinatariEnum.EMAIL.equals(command.getTipusDestinatari()) && (command.getSignantEmail() == null || command.getSignantEmail().isEmpty())) {
 			context.buildConstraintViolationWithTemplate(MessageHelper.getInstance().getMessage("NotEmpty"))
-			.addNode("signantEmail")
+			.addPropertyNode("signantEmail")
 			.addConstraintViolation();
 			valid = false;
 		}
 		if (ViaFirmaTipusDestinatariEnum.TABLET.equals(command.getTipusDestinatari()) && (command.getCodiUsuariViaFirma() == null || command.getCodiUsuariViaFirma().isEmpty())) {
 			context.buildConstraintViolationWithTemplate(MessageHelper.getInstance().getMessage("NotEmpty"))
-			.addNode("codisUsuariViaFirma")
+			.addPropertyNode("codisUsuariViaFirma")
 			.addConstraintViolation();
 			valid = false;
 		}

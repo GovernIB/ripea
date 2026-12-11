@@ -3,13 +3,10 @@
  */
 package es.caib.ripea.persistence.entity;
 
-import es.caib.ripea.persistence.entity.resourceentity.EntitatResourceEntity;
 import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.*;
 import lombok.Getter;
 import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.hibernate.annotations.Comment;
-import org.hibernate.annotations.ForeignKey;
 
 import javax.persistence.*;
 import java.io.Serializable;
@@ -103,20 +100,26 @@ public class UsuariEntity implements Serializable {
     @Enumerated(EnumType.STRING)
     @Column(name = "estil_menu", length = 16, nullable = false, columnDefinition = "VARCHAR(16) DEFAULT 'TEMA'")
     private MenuEstilEnum estilMenu = MenuEstilEnum.TEMA;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "pagina_entrada", length = 16, nullable = false, columnDefinition = "VARCHAR(16) DEFAULT 'ROL'")
+    private PaginaEntradaEnum paginaEntrada = PaginaEntradaEnum.ROL;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "metaexpedient_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_usuari_fk")
+	@JoinColumn(
+			name = "metaexpedient_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "metaexp_usuari_fk"))
 	private MetaExpedientEntity procediment;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "entitat_defecte_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "entitat_usuari_fk")
+	@JoinColumn(
+			name = "entitat_defecte_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "entitat_usuari_fk"))
 	private EntitatEntity entitatPerDefecte;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "entitat_actual")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "usuari_entitat_actual_fk")
+	@JoinColumn(
+			name = "entitat_actual",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "usuari_entitat_actual_fk"))
 	private EntitatEntity entitatActual;
 
 	@Column(name = "expedient_expandit")

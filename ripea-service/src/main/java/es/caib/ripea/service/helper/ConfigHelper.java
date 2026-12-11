@@ -24,7 +24,6 @@ import es.caib.ripea.persistence.entity.config.ConfigGroupEntity;
 import es.caib.ripea.persistence.repository.OrganGestorRepository;
 import es.caib.ripea.persistence.repository.config.ConfigGroupRepository;
 import es.caib.ripea.persistence.repository.config.ConfigRepository;
-import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.config.PropertyConfig;
 import es.caib.ripea.service.intf.dto.EntitatDto;
 import es.caib.ripea.service.intf.dto.config.ConfigDto;
@@ -100,7 +99,7 @@ public class ConfigHelper {
         Map<String, Map<String, String>> propietatsPerOrgan = new HashMap<>();
         List<ConfigEntity> configuracionsPerOrgan = configRepository.findByEntitatCodiAndConfigurableOrganActiuTrueAndOrganCodiIsNotNull(entitatCodi);
         EntitatEntity entitatEntity = entityComprovarHelper.comprovarEntitat(entitatCodi);
-        
+
         for (ConfigEntity config : configuracionsPerOrgan) {
             String subKey = getSubKey(config);
             if (subKey == null) {
@@ -201,7 +200,7 @@ public class ConfigHelper {
     public String getConfig(String keyGeneral)  {
     	return getConfig(keyGeneral, getEntitatActualCodi(), getOrganActualCodi());
     }
-    
+
     @Transactional(readOnly = true)
     public String getConfig(String keyGeneral, String entitatCodi, String organCodi)  {
 		String value = null;
@@ -337,7 +336,7 @@ public class ConfigHelper {
 //        	return null;
 //        }
 	}
-	
+
 
     // Obtenir propietats per grup, sense tenir en compte entitat --> Actualment només s'utilitza per el plugin d'usuaris
     @Transactional(readOnly = true)
@@ -402,7 +401,7 @@ public class ConfigHelper {
         }
         return properties;
     }
-    
+
     @Transactional(readOnly = true)
     public Properties getAllPropertiesOrganOrEntitatOrGeneral(String entitatCodi, String organCodi) {
 
@@ -416,7 +415,7 @@ public class ConfigHelper {
         }
         return properties;
     }
-    
+
     @Transactional(readOnly = true)
     public Properties getGroupPropertiesEntitatOrGeneral(List<String> groupCodes, String entitatCodi) {
     	Properties properties = new Properties();
@@ -425,7 +424,7 @@ public class ConfigHelper {
 		}
         return properties;
     }
-    
+
     @Transactional(readOnly = true)
     public Properties getGroupPropertiesGeneral(String groupCode) {
         Properties properties = new Properties();
@@ -433,7 +432,7 @@ public class ConfigHelper {
         for (ConfigEntity configGeneral: configsGeneral) {
         	String propVal = null;
         	if (configGeneral.isJbossProperty() || configGeneral.getValue()==null) {
-        		propVal = getConfig(configGeneral.getKey());//PropertiesHelper.getProperties().getProperty(configGeneral.getKey());        		
+        		propVal = getConfig(configGeneral.getKey());//PropertiesHelper.getProperties().getProperty(configGeneral.getKey());
         	} else {
         		propVal = configGeneral.getValue();
         	}
@@ -443,7 +442,7 @@ public class ConfigHelper {
         }
         return properties;
     }
-    
+
     @Transactional(readOnly = true)
     public Properties getGroupPropertiesEntitatOrGeneral(String groupCode, String entitatCodi) {
 
@@ -457,7 +456,7 @@ public class ConfigHelper {
         }
         return properties;
     }
-    
+
     @Transactional(readOnly = true)
     public Properties getGroupPropertiesOrganOrEntitatOrGeneral(String groupCode, String entitatCodi, String organCodi) {
 
@@ -476,22 +475,98 @@ public class ConfigHelper {
     public String getEntitatActualCodi() {
         return entitat != null && entitat.get() != null ? entitat.get().getCodi() : null;
     }
-    
+
     @Transactional(readOnly = true)
     public String getOrganActualCodi() {
         return organCodi != null ? organCodi.get() : null;
     }
-    
+
     @Transactional(readOnly = true)
     public String getRolActual() {
         return rolActual != null ? rolActual.get() : null;
     }
-    
+
+    // Funcions sobre el rol actual (ThreadLocal). Deleguen a RolHelper, que conté la lògica sobre un rol (String).
+    // Si el rol és un paràmetre d'un mètode, cal usar directament RolHelper.isXxx(rol).
+    // ===============================================================================================================================================
+    @Transactional(readOnly = true)
+    public boolean isRolActualSuper() {
+        return RolHelper.isSuper(getRolActual());
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isRolActualAdmin() {
+        return RolHelper.isAdminEntitat(getRolActual());
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isRolActualAdminLectura() {
+        return RolHelper.isAdminLecturaEntitat(getRolActual());
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isRolActualAdminOrgan() {
+        return RolHelper.isAdminOrgan(getRolActual());
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isRolActualDisseny() {
+        return RolHelper.isDisseny(getRolActual());
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isRolActualRevisio() {
+        return RolHelper.isRevisio(getRolActual());
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isRolActualUsuari() {
+        return RolHelper.isUsuari(getRolActual());
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isRolActualAdminOrAdminLectura() {
+        return RolHelper.isAdminOrAdminLectura(getRolActual());
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isRolActualAdminOrAdminOrgan() {
+        return RolHelper.isAdminOrAdminOrgan(getRolActual());
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isRolActualAdminOrAdminLecturaOrSuper() {
+        return RolHelper.isAdminOrAdminLecturaOrSuper(getRolActual());
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isRolActualAdminOrAdminLecturaOrAdminOrgan() {
+        return RolHelper.isAdminOrAdminLecturaOrAdminOrgan(getRolActual());
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isRolActualRevisioOrDisseny() {
+        return RolHelper.isRevisioOrDisseny(getRolActual());
+    }
+
     @Transactional(readOnly = true)
     public boolean isRolActualTreballaAmbOrgan() {
-        return rolActual != null ? 
-        		(BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual.get()) || BaseConfig.ROLE_DISSENY.equals(rolActual.get())) 
-        		: false;
+        return RolHelper.isTreballaAmbOrgan(getRolActual());
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isRolNotAdmin() {
+        return RolHelper.isNotAdmin(getRolActual());
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isRolNotAdminNiAdminLectura() {
+        return RolHelper.isNotAdminNiAdminLectura(getRolActual());
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isRolNotAdminNiAdminOrgan() {
+        return RolHelper.isNotAdminNiAdminOrgan(getRolActual());
     }
 
     @Transactional(readOnly = true)
@@ -505,7 +580,7 @@ public class ConfigHelper {
         }
 		return value;
     }
-    
+
     @Transactional(readOnly = true)
     public String getValueOrganOrEntitatOrGeneral(String entitatCodi, String organCodi, String keyGeneral) {
 
@@ -570,8 +645,8 @@ public class ConfigHelper {
             }
         }
     }
-    
-    
+
+
     public void removeConfigPerEntitats(ConfigEntity config, List<EntitatEntity> entitats) {
         for (EntitatEntity entitat : entitats) {
             String key = getKeyEntitat(entitat.getCodi(), config.getKey());
@@ -608,7 +683,7 @@ public class ConfigHelper {
         }
         return editedProperties;
     }
-    
+
     public Properties getEnvironmentPropertiesAll(String prefix) {
         Properties properties = new Properties();
         if (springEnvironment instanceof ConfigurableEnvironment) {
@@ -639,7 +714,7 @@ public class ConfigHelper {
 			return null;
 		}
     }
-    
+
     private String getConfigGeneralIfConfigEntitatNull(ConfigEntity configEntity) throws NotDefinedConfigException {
 		if (configEntity.getEntitatCodi() == null) {
 			return getValue(configEntity);
@@ -709,7 +784,7 @@ public class ConfigHelper {
         public static JBossPropertiesHelper getProperties(String path) {
             String propertiesPath = path;
             if (propertiesPath == null) {
-                propertiesPath = System.getProperty(APPSERV_PROPS_PATH); 
+                propertiesPath = System.getProperty(APPSERV_PROPS_PATH);
             }
             if (instance == null) {
                 instance = new JBossPropertiesHelper();

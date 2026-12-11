@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import es.caib.ripea.persistence.entity.resourceentity.ExpedientTascaComentariResourceEntity;
 import es.caib.ripea.service.base.service.BaseMutableResourceService;
 import es.caib.ripea.service.helper.ConfigHelper;
+import es.caib.ripea.service.helper.ContingutHelper;
 import es.caib.ripea.service.helper.EmailHelper;
 import es.caib.ripea.service.helper.EntityComprovarHelper;
 import es.caib.ripea.service.helper.ExcepcioLogHelper;
@@ -25,6 +26,7 @@ public class ExpedientTascaComentariResourceServiceImpl extends BaseMutableResou
 	
 	private final ExcepcioLogHelper excepcioLogHelper;
 	private final EntityComprovarHelper entityComprovarHelper;
+	private final ContingutHelper contingutHelper;
 	private final EmailHelper emailHelper;
 	private final UsuariHelper usuariHelper;
 	private final ConfigHelper configHelper;
@@ -34,12 +36,41 @@ public class ExpedientTascaComentariResourceServiceImpl extends BaseMutableResou
 
 	@Override
 	protected void beforeCreateSave(ExpedientTascaComentariResourceEntity entity, ExpedientTascaComentariResource resource, Map<String, AnswerRequiredException.AnswerValue> answers) {
+		comprovarPermisComentar(entity);
 		truncarText(entity);
 	}
 
 	@Override
 	protected void beforeUpdateSave(ExpedientTascaComentariResourceEntity entity, ExpedientTascaComentariResource resource, Map<String, AnswerRequiredException.AnswerValue> answers) {
 		truncarText(entity);
+	}
+
+	/**
+	 * Pot comentar la tasca qui té permís d'escriptura sobre l'expedient i, encara que no el tingui,
+	 * qui n'és responsable o delegat. Mateix criteri que la interfície JSP
+	 * ({@code ExpedientTascaServiceImpl.publicarComentariPerExpedientTasca}).
+	 */
+	private void comprovarPermisComentar(ExpedientTascaComentariResourceEntity entity) {
+		Long tascaId = entity.getExpedientTasca().getId();
+		Long expedientId = entity.getExpedientTasca().getExpedient().getId();
+		try {
+			entityComprovarHelper.comprovarExpedient(
+					expedientId,
+					false,
+					false,
+					true,
+					false,
+					false,
+					configHelper.getRolActual());
+		} catch (Exception exPermisExpedient) {
+			log.debug("Sense permís d'escriptura sobre l'expedient {}, es comprova l'accés per la tasca {}", expedientId, tascaId);
+			try {
+				contingutHelper.comprovarContingutPertanyTascaAccesible(tascaId, expedientId);
+			} catch (Exception ex) {
+				excepcioLogHelper.addExcepcio("/expedientTascaComentari/beforeCreateSave", ex);
+				throw ex;
+			}
+		}
 	}
 
 	/**
@@ -57,14 +88,6 @@ public class ExpedientTascaComentariResourceServiceImpl extends BaseMutableResou
     @Override
     public void afterCreateSave(ExpedientTascaComentariResourceEntity entity, ExpedientTascaComentariResource resource, Map<String, AnswerRequiredException.AnswerValue> answers, boolean anyOrderChanged) {
     	try {
-    		entityComprovarHelper.comprovarExpedient(
-    				entity.getExpedientTasca().getExpedient().getId(),
-    				false,
-    				false,
-    				true,
-    				false,
-    				false,
-    				configHelper.getRolActual());
     		emailHelper.sendEmailAvisMencionatComentari(
     				usuariHelper.getUsuariAutenticat(), 
     				new GenericDto(entity.getExpedientTasca().getId(), " d'una tasca ", entity.getExpedientTasca().getMetaExpedientTasca().getNom()),

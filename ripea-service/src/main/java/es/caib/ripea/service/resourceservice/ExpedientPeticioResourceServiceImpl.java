@@ -104,7 +104,6 @@ import es.caib.ripea.service.intf.utils.RegistreJustificantUtils;
 import es.caib.ripea.service.intf.utils.TempsTraca;
 import es.caib.ripea.service.intf.utils.Utils;
 import es.caib.ripea.service.intf.model.UsuariResource;
-import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.resourcehelper.PerspectivesLotHelper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -151,6 +150,7 @@ public class ExpedientPeticioResourceServiceImpl extends BaseMutableResourceServ
         register(ExpedientPeticioResource.PERSPECTIVE_EN_PROCES_ACTUALITZAR_ESTAT_CODE, perspectivesLotHelper.execucioMassivaEnCurs(
                 ElementTipusEnumDto.ANOTACIO, ExecucioMassivaTipusDto.ACTUALITZAR_ESTAT_ANOTACIONS, ExpedientPeticioResource::setExecucioMassivaActualitzarEstatId));
         register(ExpedientPeticioResource.REPORT_DOWNLOAD_JUSTIFICANT, new DescarregarJustificantReportGenerator());
+        register(ExpedientPeticioResource.ACTION_REVERT_REBUTJAR_ANOTACIO, new RevertRebutjarAnotacioActionExecutor());
         register(ExpedientPeticioResource.ACTION_REBUTJAR_ANOTACIO, new RebutjarAnotacioActionExecutor());
         register(ExpedientPeticioResource.ACTION_ACCEPTAR_ANOTACIO, new AcceptarAnotacioActionExecutor());
         register(ExpedientPeticioResource.ACTION_ESTAT_DISTRIBUCIO, new CanviEstatDistribucioActionExecutor());
@@ -224,7 +224,7 @@ public class ExpedientPeticioResourceServiceImpl extends BaseMutableResourceServ
         //Selector d'anotacions del simulador de permisos: el superusuari ha de poder triar qualsevol anotació
         //de qualsevol entitat (no treballa amb entitat actual) sense que hi intervinguin els seus permisos ACL.
         //Per a qualsevol altre rol la named query s'ignora i s'aplica el filtre habitual.
-        if (mapaNamedQueries.containsKey(UsuariResource.SIMULADOR_PERMISOS_NAMED_QUERY) && BaseConfig.ROLE_SUPER.equals(configHelper.getRolActual())) {
+        if (mapaNamedQueries.containsKey(UsuariResource.SIMULADOR_PERMISOS_NAMED_QUERY) && configHelper.isRolActualSuper()) {
         	List<Filter> filtresSimulador = filters.stream().filter(Objects::nonNull).collect(Collectors.toList());
         	return filtresSimulador.isEmpty() ? null : FilterBuilder.and(filtresSimulador).generate();
         }
@@ -331,6 +331,11 @@ public class ExpedientPeticioResourceServiceImpl extends BaseMutableResourceServ
 	                            })
 	                            .collect(Collectors.toList())
 	            );
+	            resource.getRegistreInfo().setInteressatsInfo(
+	                    entity.getRegistre().getInteressats().stream()
+	                            .map(this::toInteressatResum)
+	                            .collect(Collectors.toList())
+	            );
         	}
         	}
 
@@ -339,6 +344,23 @@ public class ExpedientPeticioResourceServiceImpl extends BaseMutableResourceServ
             resource.setTeJustificant(TempsTraca.mesura("teJustificant (configHelper.getConfig)", () -> teJustificant(resource.getRegistreInfo().getJustificantArxiuUuid())));
             //Només una anotació acceptada (amb expedient) pot tenir pendent tornar a incorporar el justificant.
             resource.setTeJustificantAmbError(TempsTraca.mesura("getExpedient (lazy) + justificantError", () -> entity.getExpedient() != null && entity.getRegistre().getJustificantError() != null));
+        }
+
+        //Els representants no formen part dels interessats del registre: van dins de cada representat
+        private RegistreResource.InteressatResum toInteressatResum(RegistreInteressatResourceEntity interessat) {
+        	if (interessat == null) {
+        		return null;
+        	}
+        	RegistreInteressatResource interessatResource = objectMappingHelper.newInstanceMap(
+        			Hibernate.unproxy(interessat),
+        			RegistreInteressatResource.class);
+        	return new RegistreResource.InteressatResum(
+        			interessatResource.getId(),
+        			interessatResource.getTipus(),
+        			interessatResource.getDocumentNumero(),
+        			interessatResource.getNomComplet(),
+        			interessatResource.getRepresentant(),
+        			toInteressatResum(interessat.getRepresentant()));
         }
     }
 
@@ -620,7 +642,7 @@ public class ExpedientPeticioResourceServiceImpl extends BaseMutableResourceServ
          */
         private void actualitzarAccionsPermeses(AcceptarAnotacioForm target, Long metaExpedientId) {
             String rolActual = configHelper.getRolActual();
-            boolean esAdministrador = RolHelper.isAdminEntitat(rolActual) || RolHelper.isAdminOrgan(rolActual);
+            boolean esAdministrador = RolHelper.isAdminOrAdminOrgan(rolActual);
             boolean potCrear = true;
             boolean potIncorporar = true;
             if (!esAdministrador) {
@@ -827,7 +849,7 @@ public class ExpedientPeticioResourceServiceImpl extends BaseMutableResourceServ
 						}
 					}
 
-					ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getOne(expedientPeticioId);
+					ExpedientPeticioEntity expedientPeticioEntity = expedientPeticioRepository.getReferenceById(expedientPeticioId);
 					try {
 						expedientHelper.notificarICanviEstatToProcessatNotificat(expedientPeticioEntity);
 					} catch (Exception e) {
@@ -1043,7 +1065,7 @@ public class ExpedientPeticioResourceServiceImpl extends BaseMutableResourceServ
          * Un error aquí no desfà la incorporació del justificant, que ja s'ha fet.
          */
         private void notificarDistribucioSiPendent(Long expedientPeticioId) {
-            ExpedientPeticioEntity peticio = expedientPeticioRepository.getOne(expedientPeticioId);
+            ExpedientPeticioEntity peticio = expedientPeticioRepository.getReferenceById(expedientPeticioId);
             if (!ExpedientPeticioEstatEnumDto.PROCESSAT_PENDENT.equals(peticio.getEstat())
                     || registreAnnexResourceRepository.countAnnexosAmbErrorByRegistreId(peticio.getRegistre().getId()) > 0) {
                 return;
@@ -1074,6 +1096,26 @@ public class ExpedientPeticioResourceServiceImpl extends BaseMutableResourceServ
 			} catch (Exception e) {
 				excepcioLogHelper.addExcepcio("/anotacio/"+entity.getId()+"/RebutjarAnotacioActionExecutor", e);
 				throw new ActionExecutionException(getResourceClass(), entity.getId(), code, messageHelper.getMessage("expedientPeticio.rebutjarAnotacio.reject", new Object[]{e.getMessage()}));
+			}
+		}
+    }
+
+    private class RevertRebutjarAnotacioActionExecutor implements ActionExecutor<ExpedientPeticioResourceEntity, ExpedientPeticioResource.RebutjarAnotacioForm, Serializable> {
+
+		@Override
+		public void onChange(Serializable id, RebutjarAnotacioForm previous, String fieldName, Object fieldValue, Map<String, AnswerValue> answers, String[] previousFieldNames, RebutjarAnotacioForm target) {}
+
+		@Override
+		public Serializable exec(String code, ExpedientPeticioResourceEntity entity, RebutjarAnotacioForm params) throws ActionExecutionException {
+			try {
+				expedientPeticioHelper.revertirRebutjament(entity.getId(), params.getMotiu());
+				try {
+					eventHelper.notifyAnotacionsPendents(entity.getId());
+				} catch (Exception ex) {}
+				return objectMappingHelper.newInstanceMap(entity, ExpedientPeticioResource.class);
+			} catch (Exception e) {
+				excepcioLogHelper.addExcepcio("/anotacio/"+entity.getId()+"/RevertRebutjarAnotacioActionExecutor", e);
+				throw new ActionExecutionException(getResourceClass(), entity.getId(), code, messageHelper.getMessage("expedientPeticio.revertRebutjarAnotacio.reject", new Object[]{e.getMessage()}));
 			}
 		}
     }

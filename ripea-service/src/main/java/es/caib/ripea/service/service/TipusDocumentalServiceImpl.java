@@ -110,7 +110,7 @@ public class TipusDocumentalServiceImpl implements TipusDocumentalService {
 				true,
 				false, false, false);
 		
-		TipusDocumentalEntity tipusDocumentalEntity = tipusDocumentalRepository.getOne(id);
+		TipusDocumentalEntity tipusDocumentalEntity = tipusDocumentalRepository.getReferenceById(id);
 
 		// La relació amb tipus de document i documents és pel codi (sense FK): cal comprovar-ho aquí.
 		tipusDocumentalHelper.comprovarEsborrable(
@@ -160,7 +160,7 @@ public class TipusDocumentalServiceImpl implements TipusDocumentalService {
 		logger.debug("Consultant el tipus documental per l'entitat (" +
 				"entitatId=" + entitatId +
 				"tipusDocumentalId=" + id + ")");
-		TipusDocumentalEntity entity = tipusDocumentalRepository.getOne(id);
+		TipusDocumentalEntity entity = tipusDocumentalRepository.getReferenceById(id);
 
 		TipusDocumentalDto dto = conversioTipusHelper.convertir(
 				entity,

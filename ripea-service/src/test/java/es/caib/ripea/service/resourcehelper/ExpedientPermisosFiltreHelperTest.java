@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import com.turkraft.springfilter.FilterBuilder;
 import com.turkraft.springfilter.parser.Filter;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.PermisosPerExpedientsDto;
 
 /**
@@ -45,15 +46,15 @@ class ExpedientPermisosFiltreHelperTest {
 				helper.filtreRestriccioOrgans(permisos),
 				helper.filtreRestriccioGrups(permisos));
 
-		assertThat(helper.filtrePermisos(permisos, "tothom", "").generate()).isEqualTo(esperat.generate());
+		assertThat(helper.filtrePermisos(permisos, BaseConfig.ROLE_USER, "").generate()).isEqualTo(esperat.generate());
 	}
 
 	@Test
 	void filtrePermisos_ambPrefix_totsElsCampsPassenPerExpedient() {
 		PermisosPerExpedientsDto permisos = permisosTotesLesVies();
 
-		String senseprefix = helper.filtrePermisos(permisos, "tothom", "").generate();
-		String ambPrefix = helper.filtrePermisos(permisos, "tothom", PREFIX).generate();
+		String senseprefix = helper.filtrePermisos(permisos, BaseConfig.ROLE_USER, "").generate();
+		String ambPrefix = helper.filtrePermisos(permisos, BaseConfig.ROLE_USER, PREFIX).generate();
 
 		// Mateix filtre amb cada camí precedit de "expedient."
 		assertThat(ambPrefix).isEqualTo(afegirPrefix(senseprefix));
@@ -66,9 +67,9 @@ class ExpedientPermisosFiltreHelperTest {
 		PermisosPerExpedientsDto permisos = new PermisosPerExpedientsDto();
 		permisos.setIdsMetaExpedientsPermesos(Arrays.asList(1L, 2L));
 
-		assertThat(helper.filtrePermisos(permisos, "IPA_ADMIN", PREFIX)).isNull();
-		assertThat(helper.filtrePermisos(permisos, "IPA_ADMIN_LECTURA", PREFIX)).isNull();
-		assertThat(helper.isCapPermis(new PermisosPerExpedientsDto(), "IPA_ADMIN")).isFalse();
+		assertThat(helper.filtrePermisos(permisos, BaseConfig.ROLE_ADMIN, PREFIX)).isNull();
+		assertThat(helper.filtrePermisos(permisos, BaseConfig.ROLE_ADMIN_LECTURA, PREFIX)).isNull();
+		assertThat(helper.isCapPermis(new PermisosPerExpedientsDto(), BaseConfig.ROLE_ADMIN)).isFalse();
 	}
 
 	@Test
@@ -76,7 +77,7 @@ class ExpedientPermisosFiltreHelperTest {
 		PermisosPerExpedientsDto permisos = new PermisosPerExpedientsDto();
 		permisos.setIdsMetaExpedientsPermesos(Collections.emptyList());
 
-		assertThat(helper.isCapPermis(permisos, "tothom")).isTrue();
+		assertThat(helper.isCapPermis(permisos, BaseConfig.ROLE_USER)).isTrue();
 	}
 
 	@Test
@@ -84,7 +85,7 @@ class ExpedientPermisosFiltreHelperTest {
 		PermisosPerExpedientsDto permisos = new PermisosPerExpedientsDto();
 		permisos.setIdsMetaExpedientsPermesos(Arrays.asList(1L));
 
-		String filtre = helper.filtrePermisos(permisos, "tothom", PREFIX).generate();
+		String filtre = helper.filtrePermisos(permisos, BaseConfig.ROLE_USER, PREFIX).generate();
 
 		assertThat(filtre).contains(PREFIX + "grup is null");
 	}

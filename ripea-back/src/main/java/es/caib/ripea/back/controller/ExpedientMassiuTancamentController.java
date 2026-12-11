@@ -1,5 +1,6 @@
 package es.caib.ripea.back.controller;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
@@ -54,7 +55,7 @@ import es.caib.ripea.service.intf.service.MetaExpedientService;
 @Controller
 @RequestMapping("/massiu/tancament")
 public class ExpedientMassiuTancamentController extends BaseUserOAdminOOrganController {
-	
+
 	public static final String SESSION_ATTRIBUTE_FILTRE = "ExpedientMassiuTancamentController.session.filtre";
 	private static final String SESSION_ATTRIBUTE_SELECCIO_USER = "ExpedientMassiuTancamentController.session.seleccio.user";
 	private static final String SESSION_ATTRIBUTE_SELECCIO_ADMIN = "ExpedientMassiuTancamentController.session.seleccio.admin";
@@ -70,7 +71,7 @@ public class ExpedientMassiuTancamentController extends BaseUserOAdminOOrganCont
 
 	@RequestMapping(method = RequestMethod.GET)
 	public String get(HttpServletRequest request, Model model) {
-		
+
 		EntitatDto entitatActual = getEntitatActualComprovantPermisos(request);
 		ContingutMassiuFiltreCommand filtreCommand = getFiltreCommand(request);
 		model.addAttribute(filtreCommand);
@@ -90,14 +91,14 @@ public class ExpedientMassiuTancamentController extends BaseUserOAdminOOrganCont
 		expedientEstatsOptions.add(new ExpedientEstatDto(getMessage(request, "expedient.estat.enum." + ExpedientEstatEnumDto.values()[0].name()), Long.valueOf(0)));
 		expedientEstatsOptions.addAll(expedientEstatService.findExpedientEstatsByMetaExpedient(entitatActual.getId(), metaExpedientId));
 		model.addAttribute("expedientEstatsOptions", expedientEstatsOptions);
-		
+
 		model.addAttribute(
 				"metaExpedients",
 				metaExpedientService.findActiusAmbEntitatPerModificacio(entitatActual.getId(), RolHelper.getRolActual(request)));
 
 		return "expedientMassiuTancamentList";
 	}
-	
+
 	@RequestMapping(method = RequestMethod.POST)
 	public String post(
 			HttpServletRequest request,
@@ -105,7 +106,7 @@ public class ExpedientMassiuTancamentController extends BaseUserOAdminOOrganCont
 			BindingResult bindingResult,
 			Model model,
 			@RequestParam(value = "accio", required = false) String accio) {
-		
+
 		if ("netejar".equals(accio)) {
 			RequestSessionHelper.esborrarObjecteSessio(
 					request,
@@ -124,14 +125,14 @@ public class ExpedientMassiuTancamentController extends BaseUserOAdminOOrganCont
 	@RequestMapping(value = "/datatable", method = RequestMethod.GET)
 	@ResponseBody
 	public DatatablesResponse datatable(HttpServletRequest request) {
-		
+
 		EntitatDto entitatActual = getEntitatActualComprovantPermisos(request);
 		ContingutMassiuFiltreCommand contingutMassiuFiltreCommand = getFiltreCommand(request);
 		try {
 			return DatatablesHelper.getDatatableResponse(
 					request,
 					 expedientService.findExpedientsPerTancamentMassiu(
-								entitatActual.getId(), 
+								entitatActual.getId(),
 								ContingutMassiuFiltreCommand.asDto(contingutMassiuFiltreCommand),
 								DatatablesHelper.getPaginacioDtoFromRequest(request),
 								RolHelper.getRolActual(request)),
@@ -141,14 +142,14 @@ public class ExpedientMassiuTancamentController extends BaseUserOAdminOOrganCont
 			throw e;
 		}
 	}
-	
+
 	@SuppressWarnings("unchecked")
 	@RequestMapping(value = "/select", method = RequestMethod.GET)
 	@ResponseBody
 	public int select(
 			HttpServletRequest request,
 			@RequestParam(value="ids[]", required = false) Long[] ids) {
-		
+
 		Set<Long> seleccio = (Set<Long>)RequestSessionHelper.obtenirObjecteSessio(
 				request,
 				getSessionAttributeSelecio(request));
@@ -169,7 +170,7 @@ public class ExpedientMassiuTancamentController extends BaseUserOAdminOOrganCont
 			seleccio.addAll(
 					expedientService.findIdsExpedientsPerTancamentMassiu(
 							entitatActual.getId(),
-							ContingutMassiuFiltreCommand.asDto(filtreCommand), 
+							ContingutMassiuFiltreCommand.asDto(filtreCommand),
 							RolHelper.getRolActual(request)));
 		}
 		return seleccio.size();
@@ -200,17 +201,17 @@ public class ExpedientMassiuTancamentController extends BaseUserOAdminOOrganCont
 		}
 		return seleccio.size();
 	}
-	
+
 	@SuppressWarnings("unchecked")
 	@RequestMapping(value = "/tancar", method = RequestMethod.GET)
 	public String tancarMassiuGet(
 			HttpServletRequest request,
 			Model model) {
-		
+
 		Set<Long> seleccio = (Set<Long>)RequestSessionHelper.obtenirObjecteSessio(
 				request,
 				getSessionAttributeSelecio(request));
-		
+
 		if (seleccio == null || seleccio.isEmpty()) {
 			model.addAttribute("portafirmes", false);
 			return getModalControllerReturnValueError(
@@ -222,10 +223,10 @@ public class ExpedientMassiuTancamentController extends BaseUserOAdminOOrganCont
 		omplirModelTancarExpedient(request, model);
 		ExpedientMassiuTancamentCommand command = new ExpedientMassiuTancamentCommand();
 		model.addAttribute(command);
-		
+
 		return "expedientMassiuTancamentForm";
 	}
-	
+
 	@SuppressWarnings("unchecked")
 	@RequestMapping(value = "/tancar", method = RequestMethod.POST)
 	public String tancarMassiuPost(
@@ -238,20 +239,20 @@ public class ExpedientMassiuTancamentController extends BaseUserOAdminOOrganCont
 			omplirModelTancarExpedient(request, model);
 			return "expedientMassiuTancamentForm";
 		}
-		
+
 		Set<Long> seleccio = (Set<Long>)RequestSessionHelper.obtenirObjecteSessio(
 				request,
 				getSessionAttributeSelecio(request));
-		
+
 		try {
-			
+
 			int errors = 0;
 			int nodefinitius = 0;
 			int correctes = 0;
 			int validacio = 0;
 			Date dataInici = new Date();
 			List<ExecucioMassivaContingutDto> execucioMassivaElements = new ArrayList<>();
-			
+
 			for (ExpedientTancarCommand expedientTancar : command.getExpedientsTancar()) {
 				Date dataIniciElement = new Date();
 				Throwable throwable = null;
@@ -260,9 +261,9 @@ public class ExpedientMassiuTancamentController extends BaseUserOAdminOOrganCont
 							entitatActual.getId(),
 							expedientTancar.getId(),
 							command.getMotiu(),
-							expedientTancar.getDocumentsPerFirmar(), 
+							expedientTancar.getDocumentsPerFirmar(),
 							false);
-					
+
 					correctes++;
 				} catch (Exception e) {
 					logger.error("Error al tancament massiu de expedient amb id=" + expedientTancar.getId(), e);
@@ -277,7 +278,7 @@ public class ExpedientMassiuTancamentController extends BaseUserOAdminOOrganCont
 //						MissatgesHelper.error(request, getMessage(request, "expedient.controller.tancar.massiu.error", new Object[]{expedientDto.getNom(), throwable.getMessage()}), throwable);
 					}
 				}
-				
+
 				execucioMassivaElements.add(
 						new ExecucioMassivaContingutDto(
 								dataIniciElement,
@@ -285,7 +286,7 @@ public class ExpedientMassiuTancamentController extends BaseUserOAdminOOrganCont
 								expedientTancar.getId(),
 								throwable));
 			}
-			
+
 			execucioMassivaService.saveExecucioMassiva(
 					entitatActual.getId(),
 					new ExecucioMassivaDto(
@@ -295,27 +296,27 @@ public class ExpedientMassiuTancamentController extends BaseUserOAdminOOrganCont
 							RolHelper.getRolActual(request)),
 					execucioMassivaElements,
 					ElementTipusEnumDto.EXPEDIENT);
-			
+
 			seleccio.clear();
 			RequestSessionHelper.actualitzarObjecteSessio(
 					request,
 					getSessionAttributeSelecio(request),
 					seleccio);
-			
+
 			if (correctes > 0) {
 				MissatgesHelper.success(request, getMessage(request, "expedient.controller.tancar.massiu.correctes", new Object[]{correctes}));
-			} 
+			}
 			if (nodefinitius > 0) {
 				MissatgesHelper.warning(request, getMessage(request, "expedient.controller.tancar.massiu.nodefinitius", new Object[]{nodefinitius}));
-			} 
+			}
 			if (errors > 0) {
 				MissatgesHelper.error(request, getMessage(request, "expedient.controller.tancar.massiu.errors", new Object[]{errors}), null);
 			}
 			if (validacio > 0) {
 				MissatgesHelper.error(request, getMessage(request, "expedient.controller.tancar.massiu.validacio", new Object[]{validacio}), null);
-			} 
+			}
 			return modalUrlTancar();
-			
+
 		} catch (Exception ex) {
 			logger.error("Error al tancament massiu", ex);
 
@@ -326,26 +327,26 @@ public class ExpedientMassiuTancamentController extends BaseUserOAdminOOrganCont
 					ex);
 		}
 	}
-	
+
 	private String getSessionAttributeSelecio(HttpServletRequest request) {
 		String rolActual = RolHelper.getRolActual(request);
 		String sessionAttribute;
-		if (rolActual.equals("tothom")) {
+		if (BaseConfig.ROLE_USER.equals(rolActual)) {
 			sessionAttribute = SESSION_ATTRIBUTE_SELECCIO_USER;
-		} else if (rolActual.equals("IPA_ADMIN")) {
+		} else if (BaseConfig.ROLE_ADMIN.equals(rolActual)) {
 			sessionAttribute = SESSION_ATTRIBUTE_SELECCIO_ADMIN;
-		} else if (rolActual.equals("IPA_ORGAN_ADMIN")){
+		} else if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual)){
 			sessionAttribute = SESSION_ATTRIBUTE_SELECCIO_ORGAN;
 		} else {
 			throw new RuntimeException("No rol permitido");
 		}
 		return sessionAttribute;
 	}
-	
+
 	private void omplirModelTancarExpedient(
 			HttpServletRequest request,
 			Model model) {
-		
+
 		boolean hasEsborranys = false;
 		EntitatDto entitatActual = getEntitatActualComprovantPermisos(request);
 		List<ExpedientDto> expedients = new ArrayList<>();
@@ -353,15 +354,15 @@ public class ExpedientMassiuTancamentController extends BaseUserOAdminOOrganCont
 		Set<Long> seleccio = (Set<Long>)RequestSessionHelper.obtenirObjecteSessio(
 				request,
 				getSessionAttributeSelecio(request));
-		
+
 		for (Long expedientId : seleccio) {
 			ExpedientDto expedient = (ExpedientDto)contingutService.findAmbIdUser(
 					entitatActual.getId(),
 					expedientId,
 					true,
-					false, 
-					true, 
-					null, 
+					false,
+					true,
+					null,
 					null);
 			List<DocumentDto> esborranys = documentService.findDocumentsNoFirmatsOAmbFirmaInvalidaONoGuardatsEnArxiu(
 					entitatActual.getId(),
@@ -393,6 +394,6 @@ public class ExpedientMassiuTancamentController extends BaseUserOAdminOOrganCont
 		}
 		return filtreCommand;
 	}
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(ExpedientMassiuTancamentController.class);
 }

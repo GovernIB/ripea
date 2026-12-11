@@ -710,7 +710,8 @@ public interface ExpedientRepository extends JpaRepository<ExpedientEntity, Long
 			@Param("esNullPrioritat") boolean esNullPrioritat,
 			@Param("prioritatEnum") PrioritatEnumDto prioritatEnum);
 
-	@Query(	"select " +
+	/** Expedients que l'acció massiva de tancament permet tancar (veure findIdsExpedientsPerTancamentMassiu). La pantalla d'inici en demana els més antics amb la mateixa consulta (ConsultesInici, amb límit de temps). */
+	String CONSULTA_IDS_EXPEDIENTS_PER_TANCAMENT_MASSIU = "select " +
 			"    e.id " +
 			"from " +
 			"    ExpedientEntity e " +
@@ -748,8 +749,9 @@ public interface ExpedientRepository extends JpaRepository<ExpedientEntity, Long
 			"	  where " +
 			"			metaDocument.metaExpedient = e.metaExpedient " +
 			"			and (metaDocument.multiplicitat = 0 or metaDocument.multiplicitat = 3) " +
-			"			and metaDocument.id not in (select doc.metaNode.id from DocumentEntity doc where e.id = doc.expedient.id)) = 0"
-			)
+			"			and metaDocument.id not in (select doc.metaNode.id from DocumentEntity doc where e.id = doc.expedient.id)) = 0";
+
+	@Query(CONSULTA_IDS_EXPEDIENTS_PER_TANCAMENT_MASSIU)
 	public List<Long> findIdsExpedientsPerTancamentMassiu(
 			@Param("entitat") EntitatEntity entitat,
 			@Param("nomesAgafats") boolean nomesAgafats,

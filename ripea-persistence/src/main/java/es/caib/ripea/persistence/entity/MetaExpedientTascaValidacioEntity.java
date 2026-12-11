@@ -5,7 +5,6 @@ import es.caib.ripea.service.intf.dto.ItemValidacioTascaEnum;
 import es.caib.ripea.service.intf.dto.TipusValidacioTascaEnum;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -31,8 +30,9 @@ public class MetaExpedientTascaValidacioEntity extends RipeaAuditable<Long> {
 	protected boolean activa = true;
 	
 	@ManyToOne(optional = false, fetch = FetchType.EAGER)
-	@JoinColumn(name = "TASCA_ID")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "METAEXP_TASCA_VALIDACIO_FK")
+	@JoinColumn(
+			name = "TASCA_ID",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "METAEXP_TASCA_VALIDACIO_FK"))
 	private MetaExpedientTascaEntity metaExpedientTasca;
 	
 	public static Builder getBuilder(

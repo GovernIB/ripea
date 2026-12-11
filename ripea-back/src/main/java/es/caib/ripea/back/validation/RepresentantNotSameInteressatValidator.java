@@ -34,7 +34,7 @@ public class RepresentantNotSameInteressatValidator implements ConstraintValidat
                     context.disableDefaultConstraintViolation();
                     context.buildConstraintViolationWithTemplate(
                                     MessageHelper.getInstance().getMessage("RepresentantSameInteressat", null, new RequestContext(request).getLocale()))
-                            .addNode("documentNum")
+                            .addPropertyNode("documentNum")
                             .addConstraintViolation();
                     return false;
                 }

@@ -156,7 +156,7 @@ public class UsuariResourceServiceImpl extends BaseMutableResourceService<Usuari
      * treballa amb entitat actual: l'entitat, quan cal, arriba per paràmetre.
      */
     private void comprovarSuperusuari(String code, String usuariCodi) {
-    	if (!BaseConfig.ROLE_SUPER.equals(configHelper.getRolActual())) {
+    	if (!configHelper.isRolActualSuper()) {
     		throw new ActionExecutionException(
     				getResourceClass(),
     				usuariCodi,
@@ -279,7 +279,7 @@ public class UsuariResourceServiceImpl extends BaseMutableResourceService<Usuari
 		public List<FieldOption> getOptions(String fieldName, Map<String, String[]> requestParameterMap) {
 			List<FieldOption> opcions = new ArrayList<>();
 			String usuariCodi = parametre(requestParameterMap, "usuari");
-			if (usuariCodi == null || !BaseConfig.ROLE_SUPER.equals(configHelper.getRolActual())) {
+			if (usuariCodi == null || !configHelper.isRolActualSuper()) {
 				return opcions;
 			}
 			if (UsuariResource.SimulacioPermisosForm.Fields.rol.equals(fieldName)) {

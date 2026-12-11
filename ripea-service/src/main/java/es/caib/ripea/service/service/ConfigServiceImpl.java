@@ -54,7 +54,7 @@ public class ConfigServiceImpl implements ConfigService {
     @Transactional
     public ConfigDto updateProperty(ConfigDto property) {
         log.info(String.format("Actualització valor propietat %s a %s ", property.getKey(), property.getValue()));
-        ConfigEntity configEntity = configRepository.getOne(property.getKey());
+        ConfigEntity configEntity = configRepository.getReferenceById(property.getKey());
         configEntity.update(!"null".equals(property.getValue()) ? property.getValue() : null);
 //        pluginHelper.reloadProperties(configEntity.getGroupCode());
         pluginHelper.resetPlugins();
@@ -81,10 +81,10 @@ public class ConfigServiceImpl implements ConfigService {
         
         String suffix = property.getKey().replace(ConfigDto.prefix, "");
         
-        OrganGestorEntity organGestor = organGestorRepository.getOne(property.getOrganGestorId());
+        OrganGestorEntity organGestor = organGestorRepository.getReferenceById(property.getOrganGestorId());
 		String keyOrgan = ConfigDto.prefix + "." + organGestor.getEntitat().getCodi() + "." + organGestor.getCodi() + suffix;
         
-        ConfigEntity configEntity = configRepository.getOne(property.getKey());
+        ConfigEntity configEntity = configRepository.getReferenceById(property.getKey());
         
         if (configRepository.findById(keyOrgan) == null ) {
             ConfigEntity nova = new ConfigEntity();
@@ -157,7 +157,7 @@ public class ConfigServiceImpl implements ConfigService {
     @Override
     @Transactional(readOnly = true)
     public ConfigDto findConfig(String key) {
-    	ConfigEntity config = configRepository.getOne(key);
+    	ConfigEntity config = configRepository.getReferenceById(key);
     	return conversioTipusHelper.convertir(config, ConfigDto.class);
     }
 
@@ -199,7 +199,7 @@ public class ConfigServiceImpl implements ConfigService {
     @Transactional
     public void configurableEntitat(String key, boolean configurable) {
         log.info(String.format("Actualització valor configurable entitat de propietat %s a %s ", key, configurable));
-        ConfigEntity configEntity = configRepository.getOne(key);
+        ConfigEntity configEntity = configRepository.getReferenceById(key);
         configEntity.updateConfigurableEntitat(configurable);
         
         List<EntitatEntity> entitats = entitatRepository.findAll();
@@ -215,7 +215,7 @@ public class ConfigServiceImpl implements ConfigService {
     @Transactional
     public void configurableOrgan(String key, boolean configurable) {
         log.info(String.format("Actualització valor configurable organ de propietat %s a %s ", key, configurable));
-        ConfigEntity configEntity = configRepository.getOne(key);
+        ConfigEntity configEntity = configRepository.getReferenceById(key);
         configEntity.updateConfigurableOrgan(configurable);
         
         String suffix = key.replace(ConfigDto.prefix, "");

@@ -1,5 +1,8 @@
 package es.caib.ripea.service.helper;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -12,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import es.caib.ripea.persistence.entity.resourceentity.ExcepcioLogResourceEntity;
 import es.caib.ripea.persistence.entity.resourcerepository.ExcepcioLogResourceRepository;
+import es.caib.ripea.service.intf.config.PropertyConfig;
 import es.caib.ripea.service.intf.dto.EntitatDto;
 import es.caib.ripea.service.intf.dto.ExcepcioLogDto;
 import es.caib.ripea.service.intf.exception.NotFoundException;
@@ -39,6 +43,7 @@ public class ExcepcioLogHelper {
 	private static final int MAX_BYTES_VARCHAR = 4000;
 
 	private final ExcepcioLogResourceRepository excepcioLogResourceRepository;
+	private final ConfigHelper configHelper;
 
 	public List<ExcepcioLogDto> findAll() {
 		List<ExcepcioLogResourceEntity> entities = excepcioLogResourceRepository.findAll(Sort.by(Sort.Direction.DESC, "data"));
@@ -50,11 +55,13 @@ public class ExcepcioLogHelper {
 		return result;
 	}
 
+	/** Finestra de deduplicació per defecte (minuts). */
+	public static final int DEDUP_MINUTS_DEFECTE = 10;
+
 	/**
 	 * Esborra les excepcions registrades fa més de {@code dies} dies. Els dies els decideix qui la crida: la tasca
 	 * setmanal en segon pla els llegeix de la propietat es.caib.ripea.segonpla.monitor.excepcions.dies (veure
-	 * SchedulingConfig). No es llegeix aquí per no afegir la dependència de ConfigHelper, i de tot el que arrossega, a
-	 * aquest helper, que es fa servir des de molts blocs catch.
+	 * SchedulingConfig), que és l'única propietat de retenció de les excepcions.
 	 *
 	 * @throws IllegalArgumentException si dies és inferior a 1 (no s'esborra res).
 	 */
@@ -76,7 +83,58 @@ public class ExcepcioLogHelper {
 			log.warn("Excepció no registrada al monitor d'excepcions perquè l'acció s'executa sense monitors (uri={})", uri, exception);
 			return;
 		}
-		excepcioLogResourceRepository.save(toEntity(uri, exception, param1, param2));
+		String signatura = null;
+		try {
+			signatura = calcularSignatura(exception);
+			if (incrementarSiRepetida(signatura)) return;
+		} catch (Exception e) {
+			// La deduplicació és una optimització: si falla, es registra l'excepció com sempre.
+			log.warn("No s'ha pogut comprovar si l'excepció està repetida: {}", e.toString());
+		}
+		ExcepcioLogResourceEntity entity = toEntity(uri, exception, param1, param2);
+		entity.setSignatura(signatura);
+		entity.setDataDarrera(entity.getData());
+		excepcioLogResourceRepository.save(entity);
+	}
+
+	/** Si ja hi ha una excepció amb la mateixa signatura dins la finestra, n'incrementa el comptador. */
+	private boolean incrementarSiRepetida(String signatura) {
+		int minuts = configHelper.getAsInt(PropertyConfig.EXCEPCIONS_DEDUP_MINUTS, DEDUP_MINUTS_DEFECTE);
+		if (minuts <= 0) return false;
+		Date ara = new Date();
+		Date desde = new Date(ara.getTime() - minuts * 60_000L);
+		Long id = excepcioLogResourceRepository.findIdRecentBySignatura(signatura, desde);
+		if (id == null) return false;
+		return excepcioLogResourceRepository.incrementarOcurrencies(id, ara) > 0;
+	}
+
+	/**
+	 * Hash que identifica "la mateixa excepció": classe, classe de la causa arrel, missatge sense
+	 * dígits (ids, comptadors...) i primer frame de codi de RIPEA de la causa arrel.
+	 */
+	static String calcularSignatura(Throwable exception) {
+		Throwable arrel = ExceptionUtils.getRootCause(exception);
+		if (arrel == null) arrel = exception;
+		String missatge = exception.getMessage() == null ? "" : exception.getMessage().replaceAll("\\d+", "#");
+		StringBuilder sb = new StringBuilder();
+		sb.append(exception.getClass().getName()).append('|')
+			.append(arrel.getClass().getName()).append('|')
+			.append(missatge).append('|');
+		StackTraceElement[] frames = arrel.getStackTrace();
+		StackTraceElement frame = null;
+		for (StackTraceElement f : frames) {
+			if (f.getClassName().startsWith("es.caib.ripea")) { frame = f; break; }
+		}
+		if (frame == null && frames.length > 0) frame = frames[0];
+		if (frame != null) sb.append(frame.getClassName()).append('.').append(frame.getMethodName());
+		try {
+			byte[] hash = MessageDigest.getInstance("SHA-256").digest(sb.toString().getBytes(StandardCharsets.UTF_8));
+			StringBuilder hex = new StringBuilder();
+			for (byte b : hash) hex.append(String.format("%02x", b));
+			return hex.toString().substring(0, 64);
+		} catch (NoSuchAlgorithmException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 	private ExcepcioLogResourceEntity toEntity(String uri, Throwable exception, String param1, String param2) {

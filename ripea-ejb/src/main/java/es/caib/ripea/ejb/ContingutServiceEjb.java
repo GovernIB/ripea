@@ -1,5 +1,6 @@
 package es.caib.ripea.ejb;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -48,12 +49,12 @@ public class ContingutServiceEjb extends AbstractServiceEjb<ContingutService> im
 	public void dadaSave(
 			Long entitatId,
 			Long contingutId,
-			Map<String, Object> valors, 
+			Map<String, Object> valors,
 			Long tascaId) {
 		delegateService.dadaSave(
 				entitatId,
 				contingutId,
-				valors, 
+				valors,
 				tascaId);
 	}
 
@@ -72,7 +73,7 @@ public class ContingutServiceEjb extends AbstractServiceEjb<ContingutService> im
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public void deleteDefinitiu(
 			Long entitatId,
 			Long contingutId) {
@@ -80,7 +81,7 @@ public class ContingutServiceEjb extends AbstractServiceEjb<ContingutService> im
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public void undelete(
 			Long entitatId,
 			Long contingutId) throws IOException {
@@ -97,7 +98,7 @@ public class ContingutServiceEjb extends AbstractServiceEjb<ContingutService> im
 			String rolActual) {
 		delegateService.move(entitatId, contingutOrigenId, contingutDestiId, tascaId, rolActual);
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public String findNtiCsvByDocumentId(Long entitatId, Long documentId) throws NotFoundException {
@@ -120,22 +121,22 @@ public class ContingutServiceEjb extends AbstractServiceEjb<ContingutService> im
 			Long entitatId,
 			Long contingutId,
 			boolean ambFills,
-			boolean ambVersions, 
-			boolean ambPermisos, 
-			String rolActual, 
+			boolean ambVersions,
+			boolean ambPermisos,
+			String rolActual,
 			Long organActualId) {
 		return delegateService.findAmbIdUser(
 				entitatId,
 				contingutId,
 				ambFills,
-				ambVersions, 
-				ambPermisos, 
-				rolActual, 
+				ambVersions,
+				ambPermisos,
+				rolActual,
 				organActualId);
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public ContingutDto findAmbIdAdmin(
 			Long entitatId,
 			Long contingutId) {
@@ -161,7 +162,7 @@ public class ContingutServiceEjb extends AbstractServiceEjb<ContingutService> im
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public List<ContingutLogDto> findLogsPerContingutAdmin(
 			Long entitatId,
 			Long contingutId) {
@@ -177,7 +178,7 @@ public class ContingutServiceEjb extends AbstractServiceEjb<ContingutService> im
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public ContingutLogDetallsDto findLogDetallsPerContingutAdmin(
 			Long entitatId,
 			Long contingutId,
@@ -201,7 +202,7 @@ public class ContingutServiceEjb extends AbstractServiceEjb<ContingutService> im
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public List<ContingutMovimentDto> findMovimentsPerContingutAdmin(
 			Long entitatId,
 			Long contingutId) {
@@ -217,16 +218,16 @@ public class ContingutServiceEjb extends AbstractServiceEjb<ContingutService> im
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public ResultDto<ContingutDto> findAdmin(
 			Long entitatId,
 			ContingutFiltreDto filtre,
-			PaginacioParamsDto paginacioParams, 
+			PaginacioParamsDto paginacioParams,
 			ResultEnumDto resultEnum) {
 		return delegateService.findAdmin(
 				entitatId,
 				filtre,
-				paginacioParams, 
+				paginacioParams,
 				resultEnum);
 	}
 
@@ -272,27 +273,27 @@ public class ContingutServiceEjb extends AbstractServiceEjb<ContingutService> im
 	public PaginaDto<DocumentDto> findDocumentsMassiu(
 			Long entitatId,
 			ContingutMassiuFiltreDto filtre,
-			PaginacioParamsDto paginacioParams, 
+			PaginacioParamsDto paginacioParams,
 			String rolActual) throws NotFoundException {
 		return delegateService.findDocumentsMassiu(
 				entitatId,
 				filtre,
-				paginacioParams, 
+				paginacioParams,
 				rolActual);
 	}
 
 	@Override
 	@RolesAllowed("**")
 	public Long link(
-			Long entitatId, 
-			Long contingutOrigenId, 
-			Long contingutDestiId, 
+			Long entitatId,
+			Long contingutOrigenId,
+			Long contingutDestiId,
 			boolean recursiu)
 			throws NotFoundException, ValidationException {
 		return delegateService.link(
-				entitatId, 
-				contingutOrigenId, 
-				contingutDestiId, 
+				entitatId,
+				contingutOrigenId,
+				contingutDestiId,
 				recursiu);
 	}
 
@@ -313,7 +314,7 @@ public class ContingutServiceEjb extends AbstractServiceEjb<ContingutService> im
 			PaginacioParamsDto paginacioParams, String rolActual) throws NotFoundException {
 		return delegateService.findDocumentsPerCopiarCsv(entitatId, filtre, paginacioParams, rolActual);
 	}
-	
+
     @Override
     @RolesAllowed("**")
     public Boolean netejaContingutsOrfes() {
@@ -321,7 +322,7 @@ public class ContingutServiceEjb extends AbstractServiceEjb<ContingutService> im
     }
 
     @Override
-	@RolesAllowed("IPA_SUPER")
+	@RolesAllowed(BaseConfig.ROLE_SUPER)
     public ResultDocumentsSenseContingut arreglaDocumentsSenseContingut() {
         return delegateService.arreglaDocumentsSenseContingut();
     }
@@ -343,7 +344,7 @@ public class ContingutServiceEjb extends AbstractServiceEjb<ContingutService> im
 			boolean ambPermisos,
 			String rolActual,
 			boolean ambEntitat,
-			boolean ambMapPerTipusDocument, 
+			boolean ambMapPerTipusDocument,
 			boolean ambMapPerEstat) {
 		return delegateService.findAmbIdUser(
 				entitatId,
@@ -353,7 +354,7 @@ public class ContingutServiceEjb extends AbstractServiceEjb<ContingutService> im
 				ambPermisos,
 				rolActual,
 				ambEntitat,
-				ambMapPerTipusDocument, 
+				ambMapPerTipusDocument,
 				ambMapPerEstat);
 	}
 
@@ -367,11 +368,11 @@ public class ContingutServiceEjb extends AbstractServiceEjb<ContingutService> im
 	@RolesAllowed("**")
 	public void checkIfPermitted(
 			Long contingutId,
-			String rolActual, 
+			String rolActual,
 			PermissionEnumDto permission) {
 		delegateService.checkIfPermitted(
 				contingutId,
-				rolActual, 
+				rolActual,
 				permission);
 	}
 
@@ -392,7 +393,7 @@ public class ContingutServiceEjb extends AbstractServiceEjb<ContingutService> im
 	public boolean isDeleted(Long contingutId) {
 		return delegateService.isDeleted(contingutId);
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public PaginaDto<ContingutMassiuDto> findDocumentsPerFirmaMassiu(
@@ -406,7 +407,7 @@ public class ContingutServiceEjb extends AbstractServiceEjb<ContingutService> im
 				paginacioParams,
 				rolActual);
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public List<ContingutDto> getFillsBasicInfo(Long contingutId) {
@@ -434,7 +435,7 @@ public class ContingutServiceEjb extends AbstractServiceEjb<ContingutService> im
 				rolActual,
 				resultEnum);
 	}
-	
+
 	@Override
 	@RolesAllowed("**")
 	public UsuariDto findUsuariCreacio(Long contingutId) {

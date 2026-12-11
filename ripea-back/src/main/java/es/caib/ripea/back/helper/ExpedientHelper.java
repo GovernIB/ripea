@@ -57,7 +57,7 @@ public class ExpedientHelper {
 		String rolActual = (String)request.getSession().getAttribute(RolHelper.SESSION_ATTRIBUTE_ROL_ACTUAL);
 		Boolean teAcces = (Boolean)request.getSession().getAttribute(REQUEST_PARAMETER_ACCES_EXPEDIENTS);
 		if (RolHelper.isRolActualUsuari(request) && teAcces == null && metaExpedientService != null) {
-			teAcces = new Boolean(false);
+			teAcces = Boolean.FALSE;
 			EntitatDto entitatActual = EntitatHelper.getEntitatActual(request);
 			if (entitatActual != null) {
 				teAcces = metaExpedientService.hasPermissionForAnyProcediment(entitatActual.getId(), rolActual, PermissionEnumDto.READ);
@@ -71,11 +71,11 @@ public class ExpedientHelper {
 		String rolActual = (String)request.getSession().getAttribute(RolHelper.SESSION_ATTRIBUTE_ROL_ACTUAL);
 		Boolean teAcces = (Boolean)request.getAttribute(REQUEST_PARAMETER_STATISTICS_EXPEDIENTS);
 		if (RolHelper.isRolActualUsuari(request) && teAcces == null && metaExpedientService != null) {
-			teAcces = new Boolean(false);
+			teAcces = Boolean.FALSE;
 			EntitatDto entitatActual = EntitatHelper.getEntitatActual(request);
 			if (entitatActual != null) {
 				List<MetaExpedientDto> expedientsAccessibles =  metaExpedientService.findActiusAmbEntitatPerConsultaEstadistiques(entitatActual.getId(), null, rolActual);
-				teAcces = new Boolean(expedientsAccessibles != null && !expedientsAccessibles.isEmpty());
+				teAcces = Boolean.valueOf(expedientsAccessibles != null && !expedientsAccessibles.isEmpty());
 			}
 			request.setAttribute(
 					REQUEST_PARAMETER_STATISTICS_EXPEDIENTS,

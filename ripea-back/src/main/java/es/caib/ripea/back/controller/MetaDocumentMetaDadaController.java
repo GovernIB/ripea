@@ -1,5 +1,6 @@
 package es.caib.ripea.back.controller;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -40,7 +41,7 @@ import es.caib.ripea.service.intf.service.MetaDocumentService;
 
 /**
  * Controlador per al manteniment de les meta-dades dels meta-expedients.
- * 
+ *
  * @author Limit Tecnologies <limit@limit.es>
  */
 /*
@@ -61,7 +62,7 @@ public class MetaDocumentMetaDadaController extends BaseAdminController {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		model.addAttribute("metaDocument", metaDocumentService.findById(entitatActual.getId(), null, metaDocumentId));
 		String rolActual = RolHelper.getRolActual(request);
-		model.addAttribute("esRevisor", rolActual.equals("IPA_REVISIO"));
+		model.addAttribute("esRevisor", BaseConfig.ROLE_REVISIO.equals(rolActual));
 		MetaDocumentDto metaDocument = metaDocumentService.findById(metaDocumentId);
 		if (metaDocument.getMetaExpedientId() != null) {
 			MetaExpedientDto metaExpedient = comprovarAccesMetaExpedient(request, metaDocument.getMetaExpedientId());
@@ -132,7 +133,7 @@ public class MetaDocumentMetaDadaController extends BaseAdminController {
 		command.setEntitatId(entitatActual.getId());
 		command.setMetaNodeId(metaDocumentId);
 		model.addAttribute(command);
-		
+
 		model.addAttribute("existContingut",  documentService.countByMetaDocument(entitatActual.getId(), metaDocumentId) != 0);
 		MetaDocumentDto metaDocument = metaDocumentService.findById(metaDocumentId);
 		if (metaDocument.getMetaExpedientId() != null) {
@@ -175,11 +176,11 @@ public class MetaDocumentMetaDadaController extends BaseAdminController {
 		OrganGestorDto organActual = EntitatHelper.getOrganGestorActual(request);
 		MetaDocumentDto metaDocument = metaDocumentService.findById(metaDocumentId);
 		boolean metaExpedientPendentRevisio = metaDocument.getMetaExpedientId() != null ? metaExpedientService.isMetaExpedientPendentRevisio(entitatActual.getId(), metaDocument.getMetaExpedientId()) : false;
-		
+
 		if (command.getId() != null) {
 			metaDadaService.update(entitatActual.getId(), metaDocumentId, MetaDadaCommand.asDto(command), rolActual, organActual != null ? organActual.getId() : null);
-			
-			if (rolActual.equals("IPA_ORGAN_ADMIN") && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
+
+			if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual) && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
 				MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.alerta"));
 			}
 			return getModalControllerReturnValueSuccess(
@@ -189,8 +190,8 @@ public class MetaDocumentMetaDadaController extends BaseAdminController {
 					new Object[] { command.getNom() });
 		} else {
 			metaDadaService.create(entitatActual.getId(), metaDocumentId, MetaDadaCommand.asDto(command), rolActual, organActual != null ? organActual.getId() : null);
-			
-			if (rolActual.equals("IPA_ORGAN_ADMIN") && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
+
+			if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual) && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
 				MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.alerta"));
 			}
 			return getModalControllerReturnValueSuccess(request,
@@ -207,14 +208,14 @@ public class MetaDocumentMetaDadaController extends BaseAdminController {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		MetaDadaDto metaDadaDto = metaDadaService.updateActiva(entitatActual.getId(), metaDocumentId, metaDadaId, true, rolActual, organActual != null ? organActual.getId() : null);
 		MetaDocumentDto metaDocument = metaDocumentService.findById(metaDocumentId);
-		
+
 		if (metaDocument.getMetaExpedientId() != null) {
 			boolean metaExpedientPendentRevisio = metaExpedientService.isMetaExpedientPendentRevisio(entitatActual.getId(), metaDocument.getMetaExpedientId());
-			if (rolActual.equals("IPA_ORGAN_ADMIN") && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
+			if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual) && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
 				MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.alerta"));
 			}
 		}
-		
+
 		return getAjaxControllerReturnValueSuccess(
 				request,
 				"redirect:../../metaDada",
@@ -232,10 +233,10 @@ public class MetaDocumentMetaDadaController extends BaseAdminController {
 		EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 		MetaDadaDto metaDadaDto = metaDadaService.updateActiva(entitatActual.getId(), metaDocumentId, metaDadaId, false, rolActual, organActual != null ? organActual.getId() : null);
 		MetaDocumentDto metaDocument = metaDocumentService.findById(metaDocumentId);
-		
+
 		if (metaDocument.getMetaExpedientId() != null) {
 			boolean metaExpedientPendentRevisio = metaExpedientService.isMetaExpedientPendentRevisio(entitatActual.getId(), metaDocument.getMetaExpedientId());
-			if (rolActual.equals("IPA_ORGAN_ADMIN") && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
+			if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual) && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
 				MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.alerta"));
 			}
 		}
@@ -251,14 +252,14 @@ public class MetaDocumentMetaDadaController extends BaseAdminController {
 	public String delete(HttpServletRequest request, @PathVariable Long metaDocumentId, @PathVariable Long metaDadaId) {
 		OrganGestorDto organActual = EntitatHelper.getOrganGestorActual(request);
 		try {
-			String rolActual = RolHelper.getRolActual(request);	
+			String rolActual = RolHelper.getRolActual(request);
 			EntitatDto entitatActual = getEntitatActualComprovantPermisAdminEntitatOAdminOrganOrRevisor(request);
 			MetaDadaDto metaDadaDto = metaDadaService.delete(entitatActual.getId(), metaDocumentId, metaDadaId, rolActual, organActual != null ? organActual.getId() : null);
-			
+
 			MetaDocumentDto metaDocument = metaDocumentService.findById(metaDocumentId);
 			boolean metaExpedientPendentRevisio = metaDocument.getMetaExpedientId() != null ? metaExpedientService.isMetaExpedientPendentRevisio(entitatActual.getId(), metaDocument.getMetaExpedientId()) : false;
 
-			if (rolActual.equals("IPA_ORGAN_ADMIN") && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
+			if (BaseConfig.ROLE_ORGAN_ADMIN.equals(rolActual) && !metaExpedientPendentRevisio && metaExpedientService.isRevisioActiva()) {
 				MissatgesHelper.info(request, getMessage(request, "metaexpedient.revisio.modificar.alerta"));
 			}
 			return getAjaxControllerReturnValueSuccess(
@@ -268,7 +269,7 @@ public class MetaDocumentMetaDadaController extends BaseAdminController {
 					new Object[] { metaDadaDto.getNom() });
 		} catch (Exception e) {
 			logger.error("Error al esborrar metadada", e);
-			
+
 			return getAjaxControllerReturnValueErrorMessage(
 					request,
 					"redirect:../../metaDada",
@@ -277,6 +278,6 @@ public class MetaDocumentMetaDadaController extends BaseAdminController {
 
 		}
 	}
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(MetaDocumentMetaDadaController.class);
 }

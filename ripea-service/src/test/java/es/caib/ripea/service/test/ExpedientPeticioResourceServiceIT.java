@@ -19,6 +19,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.test.context.support.WithMockUser;
 
+import es.caib.distribucio.rest.client.integracio.domini.InteressatTipus;
+import es.caib.ripea.service.helper.ConfigHelperRolsMock;
 import es.caib.ripea.persistence.entity.ExpedientPeticioEntity;
 import es.caib.ripea.persistence.entity.GrupEntity;
 import es.caib.ripea.persistence.entity.MetaExpedientEntity;
@@ -26,7 +28,9 @@ import es.caib.ripea.persistence.entity.MetaExpedientOrganGestorEntity;
 import es.caib.ripea.persistence.entity.MetaNodeEntity;
 import es.caib.ripea.persistence.entity.OrganGestorEntity;
 import es.caib.ripea.persistence.entity.RegistreEntity;
+import es.caib.ripea.persistence.entity.RegistreInteressatEntity;
 import es.caib.ripea.persistence.repository.ExpedientPeticioRepository;
+import es.caib.ripea.persistence.repository.RegistreInteressatRepository;
 import es.caib.ripea.persistence.repository.RegistreRepository;
 import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.ExpedientPeticioEstatEnumDto;
@@ -34,6 +38,8 @@ import es.caib.ripea.service.intf.dto.ExpedientPeticioFiltreDto;
 import es.caib.ripea.service.intf.dto.ExpedientPeticioListDto;
 import es.caib.ripea.service.intf.dto.PaginaDto;
 import es.caib.ripea.service.intf.model.ExpedientPeticioResource;
+import es.caib.ripea.service.intf.model.RegistreResource;
+import es.caib.ripea.service.intf.registre.RegistreInteressatTipusEnum;
 import es.caib.ripea.service.intf.resourceservice.ExpedientPeticioResourceService;
 import es.caib.ripea.service.intf.service.ExpedientPeticioService;
 import es.caib.ripea.service.intf.utils.Utils;
@@ -61,6 +67,7 @@ public class ExpedientPeticioResourceServiceIT extends BaseServiceIT {
     @Autowired private ExpedientPeticioService expedientPeticioService;                 // JSP
     @Autowired private ExpedientPeticioRepository expedientPeticioRepository;
     @Autowired private RegistreRepository registreRepository;
+    @Autowired private RegistreInteressatRepository registreInteressatRepository;
 
     @BeforeEach
     @Override
@@ -145,11 +152,57 @@ public class ExpedientPeticioResourceServiceIT extends BaseServiceIT {
     }
 
     // =========================================================================
+    // 4) Perspectiva REGISTRE: dades dels interessats per pintar el llistat
+    // =========================================================================
+
+    @Test
+    void laPerspectivaRegistre_retornaElsInteressatsAmbElSeuRepresentant() {
+        OrganGestorEntity organ = testData.organs.get(0);
+        forcarRol(BaseConfig.ROLE_ORGAN_ADMIN, organ.getCodi());
+
+        Long anotacioId = crearAnotacio("INTERESSATS", testData.metaExpedients.get(0), null, organ.getCodi());
+        RegistreEntity registre = expedientPeticioRepository.findById(anotacioId).get().getRegistre();
+        RegistreInteressatEntity representant = registreInteressatRepository.save(
+                RegistreInteressatEntity.getBuilder(InteressatTipus.PERSONA_FISICA)
+                        .documentNumero("77788899N")
+                        .nom("Representant")
+                        .build());
+        registreInteressatRepository.save(
+                RegistreInteressatEntity.getBuilder(InteressatTipus.PERSONA_JURIDICA)
+                        .documentNumero("11111111T")
+                        .raoSocial("Societat")
+                        .representant(representant)
+                        .registre(registre)
+                        .build());
+        flushAndClear();
+
+        RegistreResource registreInfo = expedientPeticioResourceService.findPage(
+                null,
+                null,
+                new String[] {"LLISTAT_ANOTACIONS"},
+                new String[] {ExpedientPeticioResource.PERSPECTIVE_REGISTRE_CODE},
+                PageRequest.of(0, 100)).getContent().get(0).getRegistreInfo();
+
+        // El representant no és un interessat més del registre
+        assertThat(registreInfo.getInteressatsInfo()).hasSize(1);
+        RegistreResource.InteressatResum interessat = registreInfo.getInteressatsInfo().get(0);
+        assertThat(interessat.getTipus()).isEqualTo(RegistreInteressatTipusEnum.PERSONA_JURIDICA);
+        assertThat(interessat.getDocumentNumero()).isEqualTo("11111111T");
+        assertThat(interessat.getNomComplet()).contains("Societat");
+        assertThat(interessat.getRepresentant().getId()).isEqualTo(interessat.getRepresentantInfo().getId());
+        assertThat(interessat.getRepresentantInfo().getDocumentNumero()).isEqualTo("77788899N");
+        assertThat(interessat.getRepresentantInfo().getNomComplet()).contains("Representant");
+        // Les referències que ja es retornaven es mantenen
+        assertThat(registreInfo.getInteressats()).extracting(r -> r.getId()).containsExactly(interessat.getId());
+    }
+
+    // =========================================================================
     // Auxiliars
     // =========================================================================
 
     private void forcarRol(String rol, String organCodi) {
         Mockito.lenient().when(configHelper.getRolActual()).thenReturn(rol);
+        ConfigHelperRolsMock.delegaFuncionsRol(configHelper);
         Mockito.lenient().when(configHelper.getOrganActualCodi()).thenReturn(organCodi);
     }
 

@@ -1,5 +1,6 @@
 package es.caib.ripea.ejb;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import java.util.List;
 
 import javax.annotation.security.RolesAllowed;
@@ -24,19 +25,19 @@ public class TipusDocumentalServiceEjb extends AbstractServiceEjb<TipusDocumenta
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public TipusDocumentalDto create(
-			Long entitatId, 
+			Long entitatId,
 			TipusDocumentalDto tipusDocumental) throws NotFoundException {
 		return delegateService.create(
-				entitatId, 
+				entitatId,
 				tipusDocumental);
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public TipusDocumentalDto update(
-			Long entitatId, 
+			Long entitatId,
 			TipusDocumentalDto tipusDocumental) throws NotFoundException {
 		return delegateService.update(
 				entitatId,
@@ -44,38 +45,38 @@ public class TipusDocumentalServiceEjb extends AbstractServiceEjb<TipusDocumenta
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public TipusDocumentalDto delete(
-			Long entitatId, 
+			Long entitatId,
 			Long id) throws NotFoundException {
 		return delegateService.delete(
-				entitatId, 
+				entitatId,
 				id);
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public TipusDocumentalDto findById(
-			Long entitatId, 
+			Long entitatId,
 			Long id) throws NotFoundException {
 		return delegateService.findById(
-				entitatId, 
+				entitatId,
 				id);
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public PaginaDto<TipusDocumentalDto> findByEntitatPaginat(
 			Long entitatId,
 			PaginacioParamsDto paginacioParams)
 			throws NotFoundException {
 		return delegateService.findByEntitatPaginat(
-				entitatId, 
+				entitatId,
 				paginacioParams);
 	}
 
 	@Override
-	@RolesAllowed("IPA_ADMIN")
+	@RolesAllowed(BaseConfig.ROLE_ADMIN)
 	public TipusDocumentalDto updateActiu(
 			Long entitatId,
 			Long id,

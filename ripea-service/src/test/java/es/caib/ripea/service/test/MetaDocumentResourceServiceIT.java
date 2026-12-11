@@ -11,6 +11,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.test.context.support.WithMockUser;
 
+import es.caib.ripea.service.helper.ConfigHelperRolsMock;
 import es.caib.ripea.service.intf.base.model.ResourceReference;
 import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.DocumentNtiEstadoElaboracionEnumDto;
@@ -43,6 +44,7 @@ public class MetaDocumentResourceServiceIT extends BaseServiceIT {
 
         Mockito.lenient().when(configHelper.getEntitatActualCodi()).thenReturn("ENT_TEST");
         Mockito.lenient().when(configHelper.getRolActual()).thenReturn(BaseConfig.ROLE_ADMIN);
+        ConfigHelperRolsMock.delegaFuncionsRol(configHelper);
         Mockito.lenient().when(configHelper.getOrganActualCodi()).thenReturn(null);
     }
 

@@ -7,7 +7,6 @@ import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.ContingutTipusEnumDto;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.*;
@@ -31,8 +30,9 @@ public abstract class ContingutEntity extends RipeaAuditable<Long> {
 	@Column(name = "tipus", nullable = false)
 	protected ContingutTipusEnumDto tipus;
 	@ManyToOne(optional = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "pare_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "pare_contingut_fk")
+	@JoinColumn(
+			name = "pare_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "pare_contingut_fk"))
 	protected ContingutEntity pare;
 	@OneToMany(
 			mappedBy = "pare",
@@ -60,16 +60,19 @@ public abstract class ContingutEntity extends RipeaAuditable<Long> {
 	@Column(name = "arxiu_reintents")
 	protected int arxiuReintents;
 	@ManyToOne(optional = false, fetch = FetchType.LAZY)
-	@JoinColumn(name = "entitat_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "entitat_contingut_fk")
+	@JoinColumn(
+			name = "entitat_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "entitat_contingut_fk"))
 	protected EntitatEntity entitat;
 	@ManyToOne(optional = true, fetch = FetchType.LAZY)
-	@JoinColumn(name = "expedient_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_contingut_fk")
+	@JoinColumn(
+			name = "expedient_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "expedient_contingut_fk"))
 	protected ExpedientEntity expedient;
 	@ManyToOne(optional = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "contmov_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "contmov_contingut_fk")
+	@JoinColumn(
+			name = "contmov_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "contmov_contingut_fk"))
 	protected ContingutMovimentEntity darrerMoviment;
 	@OneToMany(
 			mappedBy = "contingut",

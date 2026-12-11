@@ -9,7 +9,6 @@ import es.caib.ripea.service.intf.dto.LogObjecteTipusEnumDto;
 import es.caib.ripea.service.intf.dto.LogTipusEnumDto;
 import es.caib.ripea.service.intf.utils.Utils;
 import lombok.Getter;
-import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.domain.Persistable;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -49,12 +48,14 @@ public class ContingutLogEntity extends RipeaAuditable<Long> {
 	@Column(name = "param2", length = 256)
 	private String param2;
 	@ManyToOne(optional = true, fetch = FetchType.LAZY)
-	@JoinColumn(name = "contmov_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "contmov_contlog_fk")
+	@JoinColumn(
+			name = "contmov_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "contmov_contlog_fk"))
 	protected ContingutMovimentEntity contingutMoviment;
 	@ManyToOne(optional = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "pare_id")
-	@ForeignKey(name = BaseConfig.DB_PREFIX + "pare_contlog_fk")
+	@JoinColumn(
+			name = "pare_id",
+			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "pare_contlog_fk"))
 	protected ContingutLogEntity pare;
 
 	public void updateParams(

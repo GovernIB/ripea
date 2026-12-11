@@ -103,6 +103,7 @@ import es.caib.ripea.service.intf.dto.DocumentFirmaTipusEnumDto;
 import es.caib.ripea.service.intf.dto.DocumentNotificacioEstatEnumDto;
 import es.caib.ripea.service.intf.dto.DocumentTipusEnumDto;
 import es.caib.ripea.service.intf.dto.DocumentVersioDto;
+import es.caib.ripea.service.intf.dto.ElementTipusEnumDto;
 import es.caib.ripea.service.intf.dto.EntitatDto;
 import es.caib.ripea.service.intf.dto.ExpedientDto;
 import es.caib.ripea.service.intf.dto.ExpedientEstatDto;
@@ -169,6 +170,7 @@ public class ContingutHelper {
 	@Autowired private ExpedientInteressatHelper expedientInteressatHelper;
 	@Autowired private DocumentFirmaPortafirmesHelper documentFirmaPortafirmesHelper;
 	@Autowired private ExecutorService executor;
+	@Autowired private ProcesSegonPlaHelper procesSegonPlaHelper;
 	@Autowired private Environment env;
 
 	private static final int NO_ESBORRAT = 0;
@@ -201,7 +203,7 @@ public class ContingutHelper {
 
 	public ContingutDto toContingutDto(
 			ContingutEntity contingut,
-			boolean ambPath, 
+			boolean ambPath,
 			boolean pathNomesFinsExpedientArrel) {
 		return toContingutDto(
 				contingut,
@@ -268,7 +270,7 @@ public class ContingutHelper {
 
 		if (!params.isOnlyForList()) {
 			setDetailedProperties(resposta, contingut, params);
-			if (params.isAmbExpedientPare()) { 
+			if (params.isAmbExpedientPare()) {
 				setExpedientPare(resposta, contingut, params);
 			}
 			List<ContingutDto> pathCalculatPerFills = calculaPathPerFills(resposta, contingut, params);
@@ -277,7 +279,7 @@ public class ContingutHelper {
 			}
 		}
 		logMsg("toContingutDto[" + tipus + "] end (" + contingut.getId() + ", level=" + params.getLevel() + "): "+ (System.currentTimeMillis() - t1) + " ms");
-		
+
 		if (contingut.getCreatedBy()!=null && contingut.getCreatedBy().get()!=null) {
 			UsuariEntity ue = usuariRepository.findByCodi(contingut.getCreatedBy().get());
 			if (ue!=null) {
@@ -289,7 +291,7 @@ public class ContingutHelper {
 				resposta.setCreatedBy(aux);
 			}
 		}
-		
+
 		if (contingut.getLastModifiedBy()!=null && contingut.getLastModifiedBy().get()!=null) {
 			UsuariEntity ue = usuariRepository.findByCodi(contingut.getLastModifiedBy().get());
 			if (ue!=null) {
@@ -301,7 +303,7 @@ public class ContingutHelper {
 				resposta.setLastModifiedBy(aux);
 			}
 		}
-		
+
 		return resposta;
 	}
 
@@ -317,19 +319,19 @@ public class ContingutHelper {
 	}
 
 	public int getFillsHierarchicalCount(Long contingutIdBase) {
-		
+
 		//En JPA no existe soporte directo para consultas recursivas, ya que JPQL no permite expresiones como WITH RECURSIVE o CONNECT BY.
-		
+
 	    String dialect = env.getProperty("spring.jpa.properties.hibernate.dialect");
 	    boolean isOracle = dialect != null && dialect.toLowerCase().contains("oracle");
-	    
+
 	    if (isOracle) {
 	    	return contingutRepository.countByPareIdOracle(contingutIdBase);
 	    } else {
 	    	return contingutRepository.countByPareIdPostgres(contingutIdBase);
 	    }
 	}
-	
+
 	private void setBasicProperties(ContingutDto resposta, ContingutEntity contingut) {
 		resposta.setId(contingut.getId());
 		resposta.setNom(contingut.getNom());
@@ -397,19 +399,19 @@ public class ContingutHelper {
 	}
 
 	private void setDades(NodeDto resposta, NodeEntity node) {
-		
+
 		long t1 = System.currentTimeMillis();
-		
+
 		List<DadaEntity> dades = dadaRepository.findByNode(node);
 		resposta.setDades(conversioTipusHelper.convertirList(dades, DadaDto.class));
-		
+
 		Map<Long, List<DadaDto>> dadesDominiPresents = new HashMap<Long, List<DadaDto>>();
-		
+
 		for (int i=dades.size()-1; i>=0 ; i--) {
-			
+
 			DadaDto aux = resposta.getDades().get(i);
 			aux.setValor(dades.get(i).getValor());
-			
+
 			Long idMetaDada = aux.getMetaDada().getId();
 			if (MetaDadaTipusEnumDto.DOMINI.equals(aux.getMetaDada().getTipus())) {
 				List<DadaDto> mdd = null;
@@ -423,13 +425,13 @@ public class ContingutHelper {
 				resposta.getDades().remove(aux);
 			}
 		}
-		
+
 		//Les dades de tipus domini, s'han d'agrupar per mostrarse correctament a la select múltiple:
 		if (dadesDominiPresents.size()>0) {
 			DadaDto dadaDominiFinal = null;
 			for (Map.Entry<Long, List<DadaDto>> entry : dadesDominiPresents.entrySet()) {
 			    List<DadaDto> lista = entry.getValue();
-			    
+
 				String dominiJoined = "";
 				dadaDominiFinal = lista.get(0);
 				for (DadaDto dadaDom: lista) {
@@ -442,7 +444,7 @@ public class ContingutHelper {
 				resposta.getDades().add(dadaDominiFinal);
 			}
 		}
-		
+
 		logMsg("setDades time (" + node.getId() + "):  " + (System.currentTimeMillis() - t1) + " ms");
 	}
 
@@ -547,7 +549,7 @@ public class ContingutHelper {
 				.ambMapPerTipusDocument(params.isAmbMapPerTipusDocument())
 				.ambMapPerEstat(params.isAmbMapPerEstat())
 				.build();
-		
+
 		return aux;
 	}
 
@@ -604,7 +606,7 @@ public class ContingutHelper {
 		dto.setGrupNom(expedient.getGrup() != null ? expedient.getGrup().getDescripcio() : null);
         dto.setPrioritat(expedient.getPrioritat());
         dto.setPrioritatMotiu(expedient.getPrioritatMotiu());
-        
+
         return errorsValidacio;
 	}
 
@@ -660,7 +662,7 @@ public class ContingutHelper {
 	}
 
 	private void setExpedientComplet(ExpedientDto dto, ExpedientEntity expedient, ToContingutParams params) {
-		
+
 		setExpedientInformacioBasica(dto, expedient);
 		setExpedientInformacioDocumental(dto, expedient);
 		setExpedientNextEstat(dto, expedient);
@@ -815,9 +817,9 @@ public class ContingutHelper {
 		dto.setEstat(document.getEstat());
 		dto.setUbicacio(document.getUbicacio());
 		dto.setData(document.getData());
-		if(document.getMetaDocument()!=null && 
-			document.getMetaDocument().getMultiplicitat()!=null &&				
-			(document.getMetaDocument().getMultiplicitat().equals(MultiplicitatEnumDto.M_1) || 
+		if(document.getMetaDocument()!=null &&
+			document.getMetaDocument().getMultiplicitat()!=null &&
+			(document.getMetaDocument().getMultiplicitat().equals(MultiplicitatEnumDto.M_1) ||
 			 document.getMetaDocument().getMultiplicitat().equals(MultiplicitatEnumDto.M_1_N))) {
 				//Si la obligatorietat es M_1 o M1_N
 				dto.setObligatori(true);
@@ -835,10 +837,10 @@ public class ContingutHelper {
 		dto.setVersioDarrera(document.getVersioDarrera());
 		dto.setVersioCount(document.getVersioCount());
 		dto.setGesDocOriginalId(document.getGesDocOriginalId());
-		
-		if (params.isAmbVersions() && 
-			pluginHelper.arxiuSuportaVersionsDocuments() && 
-			document.getEsborrat() == NO_ESBORRAT && 
+
+		if (params.isAmbVersions() &&
+			pluginHelper.arxiuSuportaVersionsDocuments() &&
+			document.getEsborrat() == NO_ESBORRAT &&
 			Utils.hasValue(document.getArxiuUuid())) {
 				setVersions(dto, document);
 		}
@@ -981,22 +983,22 @@ public class ContingutHelper {
 		resposta.setOrdre(contingut.getOrdre());
 		return resposta;
 	}
-	
+
 	public ContingutDto toContingutDtoSimplificat(ContingutEntity contingut, boolean nomesFinsExpedientArrel, List<ContingutDto> pathDto) {
-		
+
 		ContingutDto resposta = null;
 		Class<?> realClass = Hibernate.getClass(contingut);
-		
+
 		if (realClass.equals(ExpedientEntity.class)) {
 			ExpedientDto expedient = new ExpedientDto();
 			resposta = expedient;
 		}
-		
+
 		if (realClass.equals(CarpetaEntity.class)) {
 			CarpetaDto carpeta = new CarpetaDto();
 			resposta = carpeta;
 		}
-		
+
 		List<ContingutDto> pathCalculatPerThisContingut = null;
 		if (contingut instanceof ExpedientEntity) {
 			pathCalculatPerThisContingut = null;
@@ -1007,7 +1009,7 @@ public class ContingutHelper {
 				pathCalculatPerThisContingut = getPathContingutComDto(contingut, nomesFinsExpedientArrel);
 			}
 		}
-		
+
 		resposta.setId(contingut.getId());
 		resposta.setNom(contingut.getNom());
 		resposta.setPath(pathCalculatPerThisContingut);
@@ -1022,7 +1024,7 @@ public class ContingutHelper {
 		} else {
 			fills = contingutRepository.findByPareAndEsborratAndOrdenat(contingut, 0);
 		}
-		
+
 		List<ContingutDto> fillsDto = new ArrayList<ContingutDto>();
 		for (ContingutEntity fill: fills) {
 			if (fill instanceof CarpetaEntity) {
@@ -1045,24 +1047,24 @@ public class ContingutHelper {
 
 	public boolean checkIfUserIsAdminOfContingut(Long contingutId, String rolActual) {
 
-		ContingutEntity contingut = contingutRepository.getOne(contingutId);
+		ContingutEntity contingut = contingutRepository.getReferenceById(contingutId);
 		boolean admin = false;
 		if (rolActual != null) {
-			if (rolActual.equals("IPA_ADMIN")) {
+			if (RolHelper.isAdminEntitat(rolActual)) {
 				admin = permisosHelper.isGrantedAll(
 						contingut.getEntitat().getId(),
 						EntitatEntity.class,
 						new Permission[] { ExtendedPermission.ADMINISTRATION },
 						SecurityContextHolder.getContext().getAuthentication());
 			}
-			if (rolActual.equals("IPA_ADMIN_LECTURA")) {
+			if (RolHelper.isAdminLecturaEntitat(rolActual)) {
 				admin = permisosHelper.isGrantedAll(
 						contingut.getEntitat().getId(),
 						EntitatEntity.class,
 						new Permission[] { ExtendedPermission.ADMINISTRATION_READ },
 						SecurityContextHolder.getContext().getAuthentication());
 			}
-			if (rolActual.equals("IPA_ORGAN_ADMIN")) {
+			if (RolHelper.isAdminOrgan(rolActual)) {
 				if (contingut.getExpedientPare().getOrganGestor() != null) {
 					boolean grantedOrgan = false;
 					List<OrganGestorEntity> organsGestors = organGestorHelper.findPares(contingut.getExpedientPare().getOrganGestor(), true);
@@ -1072,7 +1074,7 @@ public class ContingutHelper {
 								public Long getObjectIdentifier(OrganGestorEntity entitat) {
 									return entitat.getId();
 								}
-							},							
+							},
 							OrganGestorEntity.class,
 							new Permission[] { ExtendedPermission.ADMINISTRATION },
 							SecurityContextHolder.getContext().getAuthentication());
@@ -1091,7 +1093,7 @@ public class ContingutHelper {
 			MetaDocumentEntity metaDocument,
 			RespostaConsultaEstatEnviament resposta,
 			String prefixNom) {
-		
+
 		DocumentDto dto = new DocumentDto();
 		MetaNodeDto metaNode = null;
 		String interessatNif = null;
@@ -1120,7 +1122,7 @@ public class ContingutHelper {
 			contingutTitol = prefixNom+"_" + notificacio.getAssumpte().replaceAll("\\s+","_") + "-" + interessatNif + "-" + interessatNom;
 		else
 			contingutTitol = prefixNom+"_" + notificacio.getAssumpte().replaceAll("\\s+","_");
-		
+
 		dto.setNom(Utils.abbreviate(contingutTitol, 1024));
 		dto.setDocumentTipus(DocumentTipusEnumDto.DIGITAL);
 		dto.setUbicacio(null);
@@ -1160,13 +1162,13 @@ public class ContingutHelper {
 		try {
 			if (isCertificacioAmbFirma(resposta.getCertificacioContingut())) {
 				pluginHelper.validaSignaturaObtenirFirmes(
-						dto.getFitxerNom(), 
-						resposta.getCertificacioContingut(), 
-						null, 
+						dto.getFitxerNom(),
+						resposta.getCertificacioContingut(),
+						null,
 						resposta.getCertificacioTipusMime(),
 						true);
-				
-				
+
+
 				dto.setAmbFirma(true);
 			}
 		} catch (Exception e) {
@@ -1211,16 +1213,16 @@ public class ContingutHelper {
 			boolean comprovarPermisCreate,
 			boolean comprovarPermisDelete,
 			boolean checkPerMassiuAdmin,
-			boolean comprovarAgafatPerUsuariActual, 
+			boolean comprovarAgafatPerUsuariActual,
 			String rolActual) {
-		
+
 		if (RolHelper.isAdminLecturaEntitat(rolActual)) {
 			throw new ValidationException(
 					contingutId,
 					ContingutEntity.class,
 					"El rol actual es de nomes lectura i no pot modificar contingut: "+rolActual);
 		}
-		
+
 		entityComprovarHelper.comprovarEntitat(
 				entitatId,
 				false,
@@ -1228,10 +1230,10 @@ public class ContingutHelper {
 				false,
 				true,
 				false);
-		
+
 		ContingutEntity contingut = entityComprovarHelper.comprovarContingut(contingutId);
 		contingut = HibernateHelper.deproxy(contingut);
-		
+
 		// Comprova el permís de modificació de l'expedient superior
 		ExpedientEntity expedient = getExpedientSuperior(
 				contingut,
@@ -1239,13 +1241,17 @@ public class ContingutHelper {
 				false,
 				true,
 				rolActual);
-		
+
 		if (expedient == null) {
 			throw new ValidationException(
 					contingutId,
 					ContingutEntity.class,
 					"No es pot modificar un contingut que no està associat a un expedient");
 		}
+
+		// Mentre s'executa un procés en segon pla sobre l'expedient (p.ex. el tancament des de REACT), ningú el pot
+		// modificar. El propi procés n'està exempt.
+		procesSegonPlaHelper.comprovarNoBloquejat(ElementTipusEnumDto.EXPEDIENT, expedient.getId());
 
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
@@ -1262,15 +1268,15 @@ public class ContingutHelper {
 						ContingutEntity.class,
 						"L'expedient al qual pertany el contingut no està agafat per cap usuari");
 			}
-		
+
 			if (!auth.getName().equals(agafatPer.getCodi())) {
-				
+
 				boolean permisosPerTasca = false;
 				UsuariEntity usuariEntity = usuariRepository.findById(SecurityContextHolder.getContext().getAuthentication().getName()).orElse(null);
 				if (usuariEntity!=null && expedient.getId()!=null) {
 					permisosPerTasca = expedientTascaRepository.countTasquesResponsableExpedient(usuariEntity, expedient.getId())>0;
 		    	}
-				
+
 				//Abans de donar error per no tenir l'expedient agafat, miram si l'usuari es responsable de alguna tasca del expedient
 				if (!permisosPerTasca) {
 					throw new ValidationException(
@@ -1291,7 +1297,7 @@ public class ContingutHelper {
 						comprovarPermisWrite = false;
 				}
 			}
-			
+
 			entityComprovarHelper.comprovarExpedient(
 					expedientEntity.getId(),
 					false,
@@ -1326,34 +1332,34 @@ public class ContingutHelper {
 		ContingutEntity contingut = entityComprovarHelper.comprovarContingut(contingutId);
 		// Comprova el permís de lectura de l'expedient superior
 		getExpedientSuperior(contingut, true, false, false, null);
-		if (ContingutTipusEnumDto.EXPEDIENT.equals(contingut.getTipus())) {				
+		if (ContingutTipusEnumDto.EXPEDIENT.equals(contingut.getTipus())) {
 			entityComprovarHelper.comprovarExpedient(contingut.getId(), false, comprovarPermisRead, comprovarPermisWrite, false, false, null);
 		}
 		return contingut;
 	}
-	
+
 	public DocumentEntity comprovarDocumentPerTasca(Long tascaId, Long documentId) {
 		comprovarContingutPertanyTascaAccesible(tascaId, documentId);
-		DocumentEntity document = documentRepository.getOne(documentId);
+		DocumentEntity document = documentRepository.getReferenceById(documentId);
 		return document;
 	}
-	
+
 	public ContingutEntity comprovarContingutPertanyTascaAccesible(
 			Long tascaId,
 			Long contingutId) {
 
 		ContingutEntity contingut = entityComprovarHelper.comprovarContingut(
 				contingutId);
-		
+
 		entityComprovarHelper.comprovarEntitat(
 				contingut.getEntitat().getId(),
 				true,
 				false,
-				false, 
-				false, 
+				false,
+				false,
 				false);
-		
-		ExpedientTascaEntity expedientTascaEntity = expedientTascaRepository.getOne(tascaId);
+
+		ExpedientTascaEntity expedientTascaEntity = expedientTascaRepository.getReferenceById(tascaId);
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
 		if (!expedientTascaEntity.getExpedient().getId().equals(contingut.getExpedientPare().getId())) {
@@ -1383,8 +1389,8 @@ public class ContingutHelper {
 
 		return contingut;
 	}
-	
-	
+
+
 	public NodeEntity comprovarNodePertanyTascaAccesible(
 			Long tascaId,
 			Long contingutId) {
@@ -1405,9 +1411,9 @@ public class ContingutHelper {
 			Long contingutId,
 			Long tascaId,
 			String rolActual) throws IOException {
-		
+
 		ContingutEntity contingut = null;
-		
+
 		if (tascaId == null) {
 			contingut = comprovarContingutDinsExpedientModificable(
 				entitatId,
@@ -1415,14 +1421,14 @@ public class ContingutHelper {
 				false,
 				false,
 				false,
-				true, 
-				false, 
-				true, 
+				true,
+				false,
+				true,
 				rolActual);
 		} else {
 		  contingut = comprovarContingutPertanyTascaAccesible(tascaId, contingutId);
 		}
-		
+
 		if (contingut instanceof ExpedientEntity) {
 			entityComprovarHelper.comprovarEstatExpedient(entitatId, contingutId, ExpedientEstatEnumDto.OBERT);
 		}
@@ -1479,40 +1485,40 @@ public class ContingutHelper {
 		ExpedientEntity expedientPare = contingut.getExpedientPare();
 		if (contingut.getNumeroRegistre() != null && expedientPare != null && expedientPare.getRegistresImportats() != null) { // Importat
 			String[] registresImportatsArr = expedientPare.getRegistresImportats().split(",");
-			
+
 			List<String> registresImportats = new ArrayList<>();
-			
+
 			if (registresImportatsArr.length > 1)
 				registresImportats = new ArrayList<>(Arrays.asList(registresImportatsArr));
-			else	
+			else
 				registresImportats.add(registresImportatsArr[0]);
-				
+
 			// Si és carpeta, esborrar número registre de l'expedient
 			if (contingut instanceof CarpetaEntity)
 				registresImportats.remove(contingut.getNumeroRegistre());
-			
+
 			// Si és document, comprovar que no hi ha hagi més documents relacionats amb el mateix registre
 			if (contingut instanceof DocumentEntity) {
 				boolean hasMultiplesDocumentsImportats = contingutRepository.hasMultiplesDocumentsImportatsRegistre(
-						expedientPare, 
+						expedientPare,
 						contingut.getNumeroRegistre());
-				
+
 				// Si només hi ha un document importat, llavors esborrar el seu número de l'expedient
-				if (! hasMultiplesDocumentsImportats) 
+				if (! hasMultiplesDocumentsImportats)
 					registresImportats.remove(contingut.getNumeroRegistre());
 			}
-				
+
 			expedientPare.removeRegistresImportats();
-			
+
 			for (String numeroRegistre : registresImportats) {
 				expedientPare.updateRegistresImportats(numeroRegistre);
 			}
 		}
-		
+
 		//O no es definitiu, o la propietat de esborrar definitius esta a true
 		boolean conteDefinitius = conteDocumentsDefinitius(contingut);
 		boolean permetEsborrarPerDefinitiu = !conteDefinitius || isPermesEsborrarFinals();
-		
+
 		if (permetEsborrarPerDefinitiu) {
 			if (!conteDocumentsAnotacions(contingut)) {
 				//Marca el contingut i tots els seus fills com a esborrats de forma recursiva
@@ -1531,7 +1537,7 @@ public class ContingutHelper {
 					ContingutEntity.class,
 					"Un contingut definitiu no es pot esborrar, verificau la propietat "+PropertyConfig.PERMATRE_ESBORRAR_FINAL);
 		}
-		
+
 		// Cancel·lar enviament si el document conté enviaments pendents
 		if (contingut instanceof DocumentEntity) {
 			if (expedientPare != null) {
@@ -1550,18 +1556,18 @@ public class ContingutHelper {
 //						document, rolActual);
 //			}
 		}
-		
+
 		//O no es definitiu, o la propietat de esborrar definitius esta a true
 		if (permetEsborrarPerDefinitiu) {
-			
+
 			boolean contingutExisteixArxiu = true;
-			
+
 			// Si el contingut és un document guarda una còpia del fitxer esborrat
 			// per a poder recuperar-lo posteriorment
 			if (contingut instanceof DocumentEntity) {
-				
+
 				DocumentEntity document = (DocumentEntity)contingut;
-				
+
 				if (DocumentTipusEnumDto.DIGITAL.equals(document.getDocumentTipus()) && document.getGesDocAdjuntId() == null) {
 					try {
 						fitxerDocumentEsborratGuardarEnTmp((DocumentEntity)contingut);
@@ -1585,8 +1591,8 @@ public class ContingutHelper {
 						}
 					}
 				}
-			} 
-			
+			}
+
 			try {
 				// Elimina contingut a l'arxiu si existeix
 				if (contingutExisteixArxiu)
@@ -1605,7 +1611,7 @@ public class ContingutHelper {
 	private boolean isMissatgeNotrobat(String message) {
 		return (message.contains("No s'ha trobat l'arxiu") || message.contains("GdibException: Node not found") || message.contains("Petición mal formada. No fue informado el identificador o localizador del documento"));
 	}
-	
+
 	public boolean conteDocumentsDefinitius(ContingutEntity contingut) {
 		boolean conteDefinitius = false;
 		ContingutEntity deproxied = HibernateHelper.deproxy(contingut);
@@ -1623,7 +1629,7 @@ public class ContingutHelper {
 		}
 		return conteDefinitius;
 	}
-	
+
 	public boolean conteDocumentsAnotacions(ContingutEntity contingut) {
 		boolean conteDefinitius = false;
 		ContingutEntity deproxied = HibernateHelper.deproxy(contingut);
@@ -1668,7 +1674,7 @@ public class ContingutHelper {
 		outContent.write(fitxer.getContingut());
 		outContent.close();
 	}
-	
+
 	private void fitxerDocumentEsborratGuardarFirmaEnTmp(
 			DocumentEntity document) throws IOException {
 		organGestorHelper.actualitzarOrganCodi(organGestorHelper.getOrganCodiFromContingutId(document.getId()));
@@ -1678,14 +1684,14 @@ public class ContingutHelper {
 				null,
 				true,
 				false);
-	
+
 		byte[]  firmaContingut =  documentHelper.getFirmaDetachedFromArxiuDocument(arxiuDocument);
-		
+
 		if (firmaContingut != null) {
 			File fContent = new File(getBaseDirFirma() + "/" + document.getId());
 			fContent.getParentFile().mkdirs();
 			FileOutputStream outContent = new FileOutputStream(fContent);
-			
+
 			outContent.write(firmaContingut);
 			outContent.close();
 		}
@@ -1719,7 +1725,7 @@ public class ContingutHelper {
 		if (expedient != null) {
 			// if user has write permissions to expedient estat don't need to check metaExpedient permissions
 			if (expedient.getEstatAdditional() == null || !hasEstatPermissons(expedient.getEstatAdditional().getId())) {
-				
+
 				entityComprovarHelper.comprovarExpedient(
 						expedient.getId(),
 						false,
@@ -1786,7 +1792,7 @@ public class ContingutHelper {
 				agafatPer(agafatPer).
 				grup(grupEntity).
 				build();
-		
+
 		// Calcula en número del nou expedient
 		long sequenciaMetaExpedient = metaExpedientHelper.obtenirProximaSequenciaExpedient(
 				metaExpedient,
@@ -1798,7 +1804,7 @@ public class ContingutHelper {
 				metaExpedient.getCodi());
 
 		ExpedientEntity expedientCreat = expedientRepository.save(expedientCrear);
-		
+
 		// Calcula número del nou expedient
 		expedientCreat.updateNumero(expedientHelper.calcularNumero(expedientCreat));
 		// Calcula l'identificador del nou expedient
@@ -1834,7 +1840,7 @@ public class ContingutHelper {
 				true,
 				false,
 				false,
-				false, 
+				false,
 				false, true, null);
 		ContingutEntity contingutDesti = comprovarContingutDinsExpedientModificable(
 				entitatId,
@@ -1842,7 +1848,7 @@ public class ContingutHelper {
 				false,
 				false,
 				true,
-				false, 
+				false,
 				false, true, null);
 		// Comprova el tipus del contingut que es vol moure
 		if (!(contingutOrigen instanceof DocumentEntity)) {
@@ -1893,15 +1899,15 @@ public class ContingutHelper {
 				contingutOrigen,
 				contingutDesti,
 				recursiu);
-		
+
 		reOrdenaContingut(contingutOrigen, null);
-		
+
 		if (contingutDesti.getExpedient() == null) {
 			contingutCopia.updateExpedient((ExpedientEntity) contingutDesti);
 		} else {
 			contingutCopia.updateExpedient(contingutDesti.getExpedient());
 		}
-		
+
 		contingutLogHelper.log(
 				contingutCopia,
 				LogTipusEnumDto.COPIA,
@@ -1909,14 +1915,14 @@ public class ContingutHelper {
 				null,
 				true,
 				true);
-		
+
 		ContingutDto dto = toContingutDto(contingutOrigen, false, false);
-		
+
 		arxiuPropagarCopia(contingutOrigen,contingutDesti, contingutCopia);
-		
+
 		return dto;
 	}
-	
+
 	private ContingutEntity copiarContingut(
 			EntitatEntity entitat,
 			ContingutEntity contingutOrigen,
@@ -1949,15 +1955,15 @@ public class ContingutHelper {
 					contingutDesti.getExpedient(),
 					documentOrigen.getUbicacio(),
 					documentOrigen.getNtiIdDocumentoOrigen(),
-					null, 
-					documentOrigen.getDocumentFirmaTipus(), 
+					null,
+					documentOrigen.getDocumentFirmaTipus(),
 					documentOrigen.getExpedientEstatAdditional());
-			
+
 			DocumentEntity docCreat = (DocumentEntity)creat;
 			docCreat.updateFitxer(
 					documentOrigen.getFitxerNom(),
 					documentOrigen.getFitxerContentType(),
-					documentOrigen.getFitxerContingut(), 
+					documentOrigen.getFitxerContingut(),
 					documentOrigen.getFitxerTamany());
 			docCreat.setVersioDarrera(documentOrigen.getVersioDarrera());
 			docCreat.setVersioCount(documentOrigen.getVersioCount());
@@ -1989,23 +1995,23 @@ public class ContingutHelper {
 		}
 		return creat;
 	}
-	
+
 	private void comprovarContingutDesti(ContingutEntity origen, ContingutEntity desti) {
 		if (desti == null)
 			return;
-		
+
 		ContingutEntity contingutPare = desti.getPare();
 		if (contingutPare == null || (contingutPare != null && ! contingutPare.equals(origen))) {
 			comprovarContingutDesti(origen, desti.getPare());
 			return;
 		}
-		
+
 		throw new ValidationException(
 				origen,
 				origen.getClass(),
 				"No es pot moure una carpeta a un fill");
 	}
-	
+
 	public void move(
 			Long entitatId,
 			Long contingutOrigenId,
@@ -2029,7 +2035,7 @@ public class ContingutHelper {
 
 		ContingutEntity contingutOrigen = null;
 		ContingutEntity contingutDesti = null;
-		
+
 		if (tascaId==null) {
 			contingutOrigen = comprovarContingutDinsExpedientModificable(
 					entitatId,
@@ -2037,8 +2043,8 @@ public class ContingutHelper {
 					true,
 					false,
 					false,
-					true, 
-					false, 
+					true,
+					false,
 					true,
 					rolActual);
 			contingutDesti = comprovarContingutDinsExpedientModificable(
@@ -2047,34 +2053,34 @@ public class ContingutHelper {
 					false,
 					false,
 					true,
-					false, 
-					false, 
+					false,
+					false,
 					true,
 					rolActual);
 		} else {
 			contingutOrigen= comprovarContingutPertanyTascaAccesible(tascaId, contingutOrigenId);
 			contingutDesti= comprovarContingutPertanyTascaAccesible(tascaId, contingutDestiId);
 		}
-		
+
 		if (contingutOrigen.equals(contingutDesti)) {
 			throw new ValidationException(
 					contingutDestiId,
 					contingutDesti.getClass(),
 					"No es poden moure elements dins de si mateixos");
 		}
-		
+
 //		if (contingutDesti instanceof DocumentEntity) {
 //			throw new ValidationException(
 //					contingutDestiId,
 //					contingutDesti.getClass(),
 //					"Només es poden moure elements dins d'una carpeta");
 //		}
-		
+
 		// Comprova que no es mou dins de un fill
 		if (contingutOrigen instanceof CarpetaEntity && isCarpetaLogica()) {
 			comprovarContingutDesti(contingutOrigen, contingutDesti);
 		}
-		
+
 		// Comprova el tipus del contingut que es vol moure
 //		if (contingutOrigen instanceof CarpetaEntity && !isCarpetaLogica()) {
 //			throw new ValidationException(
@@ -2191,7 +2197,7 @@ public class ContingutHelper {
 			ContingutEntity origen,
 			String uuidExpedientDesti) {
 		List<ContingutEntity> fills = contingutRepository.findByPareAndEsborratAndOrdenat(origen, 0);
-		
+
 		for (ContingutEntity fill : fills) {
 			// El justificant pendent de moure és a la sèrie de Regweb i no es mou de l'Arxiu
 			if (fill instanceof DocumentEntity && !((DocumentEntity) fill).isJustificantMoureError()) {
@@ -2200,15 +2206,15 @@ public class ContingutHelper {
 						null,
 						uuidExpedientDesti);
 			}
-			
+
 			if (fill instanceof CarpetaEntity) {
 				arxiuCarpetaLogicaPropagarMoviment(
-						fill, 
+						fill,
 						uuidExpedientDesti);
-			}	
+			}
 		}
 	}
-	
+
 	public ContingutMovimentEntity ferIEnregistrarMoviment(
 			ContingutEntity contingut,
 			ContingutEntity desti,
@@ -2233,18 +2239,18 @@ public class ContingutHelper {
 		} else {
 			contingut.updateExpedient(desti.getExpedient());
 		}
-		
+
 		if (contingut instanceof CarpetaEntity) {
 			moureContingutFill(contingut, desti, comentari);
 		}
-		
+
 		if (contingut instanceof DocumentEntity) {
 			moureEnviaments(contingut);
 		}
 
 		return contenidorMoviment;
 	}
-	
+
 	private void moureContingutFill(ContingutEntity origen, ContingutEntity desti, String comentari) {
 	    List<ContingutEntity> fills = contingutRepository.findByPareAndEsborratAndOrdenat(origen, 0);
 
@@ -2257,17 +2263,17 @@ public class ContingutHelper {
 					usuariHelper.getUsuariAutenticat(),
 					comentari).build();
 			fill.updateDarrerMoviment(contenidorMovimentRepository.save(contenidorMoviment));
-	    	
+
 			if (desti.getExpedient() == null) {
 				fill.updateExpedient((ExpedientEntity) desti);
 			} else {
 				fill.updateExpedient(desti.getExpedient());
 			}
-	    	
+
 			if (fill instanceof DocumentEntity) {
 				moureEnviaments(fill);
 			}
-			
+
 	        if (fill instanceof CarpetaEntity) {
 	            moureContingutFill(fill, desti, comentari);
 	        }
@@ -2276,19 +2282,19 @@ public class ContingutHelper {
 
 	private void moureEnviaments(ContingutEntity contingut) {
 		ExpedientEntity expedient = contingut.getExpedient();
-		
+
 		List<DocumentPortafirmesEntity> enviaments = documentPortafirmesRepository.findByDocument((DocumentEntity)contingut);
-	    
+
 	    for (DocumentEnviamentEntity enviament : enviaments) {
 	        enviament.updateExpedient(expedient);
 	    }
-	    
+
 	    List<DocumentNotificacioEntity> notificacions = documentNotificacioRepository.findByDocumentOrderByCreatedDateAsc((DocumentEntity)contingut);
-	    
+
 	    for (DocumentNotificacioEntity notificacio : notificacions) {
 	    	notificacio.updateExpedient(expedient);
 	    }
-	    
+
 	    cacheHelper.evictEnviamentsPortafirmesPendentsPerExpedient(expedient.getId());
 	    cacheHelper.evictNotificacionsPendentsPerExpedient(expedient);
 	}
@@ -2299,21 +2305,21 @@ public class ContingutHelper {
 		while (contingutActual != null && contingutActual.getPare() != null) {
 			contingutActual = contingutActual.getPare();
 		}
-		return contingutRepository.getOne(contingutActual.getId());
+		return contingutRepository.getReferenceById(contingutActual.getId());
 	}
 
 	public void undelete(Long contingutId) {
 		ContingutEntity contingut = entityComprovarHelper.comprovarContingut(contingutId);
 		undelete(contingut);
 	}
-	
+
 	public void undelete(ContingutEntity contingut) {
 		// No es comproven permisos perquè això només ho pot fer l'administrador
 		if (contingut.getEsborrat() == 0) {
 			logger.error("Aquest contingut no està esborrat (contingutId=" + contingut.getId() + ")");
 			throw new ValidationException(contingut.getId(), ContingutEntity.class, "Aquest contingut no està esborrat");
 		}
-		
+
 		if (contingut instanceof DocumentEntity) {
 			String uniqueNameInPare = getUniqueNameInPare(contingut.getNom(), contingut.getPare().getId());
 			contingut.updateNom(uniqueNameInPare);
@@ -2350,49 +2356,49 @@ public class ContingutHelper {
 			if (contingut instanceof ExpedientEntity) {
 				arxiuPropagarModificacio((ExpedientEntity) contingut);
 			} else if (contingut instanceof DocumentEntity) {
-				
+
 				DocumentEntity document = (DocumentEntity)contingut;
 				if (DocumentTipusEnumDto.DIGITAL.equals(document.getDocumentTipus())) {
 
 					DocumentFirmaTipusEnumDto documentFirmaTipus = document.getDocumentFirmaTipus();
 					List<ArxiuFirmaDto> firmes = null;
-					
+
 					if (documentFirmaTipus == DocumentFirmaTipusEnumDto.SENSE_FIRMA) {
 						fitxer = fitxerDocumentEsborratLlegir(document);
 					} else if (documentFirmaTipus == DocumentFirmaTipusEnumDto.FIRMA_ADJUNTA) {
-						
+
 						fitxer = fitxerDocumentEsborratLlegir(document);
 						firmes = documentHelper.validaFirmaDocument(
-								document, 
+								document,
 								fitxer,
-								null, 
-								false, 
+								null,
+								false,
 								true);
-						
+
 					} else if (documentFirmaTipus == DocumentFirmaTipusEnumDto.FIRMA_SEPARADA) {
-						
+
 						fitxer = fitxerDocumentEsborratLlegir(document);
 						byte[] firmaContingut = firmaSeparadaEsborratLlegir(document);
 						firmes = documentHelper.validaFirmaDocument(
-								document, 
+								document,
 								fitxer,
-								firmaContingut, 
-								false, 
+								firmaContingut,
+								false,
 								true);
-					} 
-					
+					}
+
 					ArxiuEstatEnumDto arxiuEstat = documentHelper.getArxiuEstat(documentFirmaTipus, null, document.isFirmaParcial());
-							
+
 					if (arxiuEstat == ArxiuEstatEnumDto.ESBORRANY && documentFirmaTipus == DocumentFirmaTipusEnumDto.FIRMA_SEPARADA) {
 						pluginHelper.arxiuPropagarFirmaSeparada(
 								document,
 								firmes.get(0).getFitxer());
 					}
-					
+
 					if (firmes == null && (fitxer== null || Utils.isEmpty(fitxer.getContingut()))) {
 						throw new ValidationException("No s'ha pogut recuperar el contingut del document esborrat.");
 					}
-					
+
 					arxiuPropagarModificacio(
 							document,
 							fitxer,
@@ -2418,23 +2424,23 @@ public class ContingutHelper {
 			cacheHelper.evictErrorsValidacioAndNotify(expedient.getId());
 		}
 	}
-	
+
 	public void deleteDefinitiu(Long contingutId) {
 		ContingutEntity contingut = entityComprovarHelper.comprovarContingut(contingutId);
 		deleteDefinitiu(contingut);
 	}
-	
+
 	public void deleteDefinitiu(ContingutEntity contingut) {
-		
+
 		if (contingut.getPare() != null) {
 			contingut.getPare().getFills().remove(contingut);
 		}
-		
+
 		if (contingut instanceof ExpedientEntity && contingut.getFills() != null && !contingut.getFills().isEmpty()) {
-			
+
 			List<ContingutEntity> descendants = new ArrayList<>();
 			findDescendants(contingut, descendants, false, true);
-			
+
 			Iterator<ContingutEntity> itr = descendants.iterator();
 			while (itr.hasNext()) {
 				ContingutEntity cont = itr.next();
@@ -2446,7 +2452,7 @@ public class ContingutHelper {
 				} else {
 					contingutRepository.delete(cont);
 				}
-				
+
 			}
 		} else if (contingut instanceof DocumentEntity) {
 			documentHelper.deleteDefinitiu((DocumentEntity) contingut);
@@ -2454,7 +2460,7 @@ public class ContingutHelper {
 			contingutRepository.delete(contingut);
 		}
 	}
-	
+
 	public void findDescendants(
 			ContingutEntity contingut,
 			List<ContingutEntity> descendants,
@@ -2501,7 +2507,7 @@ public class ContingutHelper {
 		}
 	}
 
-	public void arxiuPropagarModificacio(ExpedientEntity expedient) { 
+	public void arxiuPropagarModificacio(ExpedientEntity expedient) {
 		pluginHelper.arxiuExpedientActualitzar(expedient);
 	}
 
@@ -2509,7 +2515,7 @@ public class ContingutHelper {
 			CarpetaEntity carpeta) {
 		boolean utilitzarCarpetesEnArxiu = !isCarpetaLogica();
 		if (utilitzarCarpetesEnArxiu) {
-				pluginHelper.arxiuCarpetaActualitzar( 
+				pluginHelper.arxiuCarpetaActualitzar(
 						carpeta,
 						carpeta.getPare());
 		}
@@ -2519,7 +2525,7 @@ public class ContingutHelper {
 	public Exception guardarCarpetaArxiu(Long carpetaId) {
 
 		Exception exception = null;
-		CarpetaEntity carpeta = carpetaRepository.getOne(carpetaId);
+		CarpetaEntity carpeta = carpetaRepository.getReferenceById(carpetaId);
 
 		if (carpeta.getExpedient().getArxiuUuid() != null) {
 			if (carpeta.getArxiuUuid() != null) {
@@ -2549,7 +2555,7 @@ public class ContingutHelper {
 			DocumentFirmaTipusEnumDto documentFirmaTipus,
 			List<ArxiuFirmaDto> firmes,
 			ArxiuEstatEnumDto arxiuEstat) {
-		
+
 		try {
 			pluginHelper.arxiuDocumentActualitzar(
 					document,
@@ -2570,14 +2576,14 @@ public class ContingutHelper {
 				throw e;
 			}
 		}
-		
+
 		documentHelper.actualitzarVersionsDocument((DocumentEntity) document);
-		
+
 		// Arxiu changes file size of some signed documents so we have to consult it after sending document to arxiu
 		Document documentArxiu = pluginHelper.arxiuDocumentConsultar(document.getArxiuUuid());
 		long tamany = documentArxiu.getContingut().getTamany();
 		document.updateFitxerTamany(tamany);
-		
+
 		if (arxiuEstat == ArxiuEstatEnumDto.DEFINITIU) {
 			boolean ambFirmes = firmes != null && ! firmes.isEmpty();
 			if ((!document.getEstat().equals(DocumentEstatEnumDto.FIRMA_PARCIAL) && ! isConversioDefinitiuActiu())
@@ -2644,7 +2650,7 @@ public class ContingutHelper {
 		if (desti instanceof CarpetaEntity && isCarpetaLogica()) {
 			desti = desti.getExpedient();
 		}
-		
+
 		if (contingut instanceof DocumentEntity) {
 			ContingutArxiu contingutArxiu = pluginHelper.arxiuDocumentCopiar(
 					(DocumentEntity)contingut,
@@ -2677,12 +2683,12 @@ public class ContingutHelper {
 					"Només es pot enllaçar un contingut del tipus document");
 		}
 	}
-	
+
 	public String arxiuDocumentPropagarMoviment(
 			String uuid,
 			ContingutEntity desti,
 			String uuidExpedientDesti) {
-		
+
 			String identificador = null;
 			if (desti instanceof ExpedientEntity || (desti instanceof CarpetaEntity && !isCarpetaLogica())) {
 				identificador = pluginHelper.arxiuDocumentMoure(
@@ -2709,7 +2715,7 @@ public class ContingutHelper {
 		while (contingutActual != null && contingutActual.getPare() != null) {
 			if (path == null)
 				path = new ArrayList<ContingutEntity>();
-			ContingutEntity c = contingutRepository.getOne(contingutActual.getPare().getId());
+			ContingutEntity c = contingutRepository.getReferenceById(contingutActual.getPare().getId());
 			path.add(c);
 			contingutActual = c;
 		}
@@ -2757,7 +2763,7 @@ public class ContingutHelper {
 		}
 		return pathDto;
 	}
-	
+
 	public List<ContingutDto> getPathContingutComDto(ContingutEntity contingut, boolean nomesFinsExpedientArrel) {
 		List<ContingutEntity> path = getPathContingut(contingut);
 		List<ContingutDto> pathDto = null;
@@ -2800,7 +2806,7 @@ public class ContingutHelper {
 			fitxer.setContingut(indexGenerated);
 		return fitxer;
 	}
-	
+
 	public FitxerDto generarIndexPdf(
 			EntitatEntity entitatActual,
 			List<CarpetaEntity> carpetes) throws IOException {
@@ -2897,7 +2903,7 @@ public class ContingutHelper {
 	}
 
 	//Al crear un nou contingut, si assigna ordre, colocant-lo al final del contenidor pare.
-	//Opcional: Si se li passa un ordre concret, reordena tots els germans, i se li assigna el ordre indicat. 
+	//Opcional: Si se li passa un ordre concret, reordena tots els germans, i se li assigna el ordre indicat.
 	public void reOrdenaContingut(ContingutEntity nouContingutEntity, Integer ordreAssignat) {
 		if (nouContingutEntity!=null && nouContingutEntity.getPare()!=null) {
 			List<ContingutEntity> fills = contingutRepository.findByPareAndEsborratAndOrdenatOrdre(nouContingutEntity.getPare(), 0);
@@ -2940,7 +2946,7 @@ public class ContingutHelper {
 					documentFirmaPortafirmesHelper.portafirmesCancelar(entitatId, documentEntity, rolActual);
 				}
 			}
-			
+
 			List<ContingutEntity> continguts = contingutRepository.findByPareAndNomOrderByEsborratAsc(
 					contingut.getPare(),
 					contingut.getNom());
@@ -2997,8 +3003,8 @@ public class ContingutHelper {
 			return null;
 		}
 	}
-	
-	
+
+
 	public byte[] firmaSeparadaEsborratLlegir(
 			DocumentEntity document)  {
 		File fContent = new File(getBaseDirFirma() + "/" + document.getId());
@@ -3028,7 +3034,7 @@ public class ContingutHelper {
 			fContent.delete();
 		}
 	}
-	
+
 
 	public String getUniqueNameInPare(String nomPerComprovar, Long pareId) {
 
@@ -3048,19 +3054,19 @@ public class ContingutHelper {
 		}
 		return nomPerComprovar;
 	}
-	
-	
+
+
 
 	public void checkIfPermitted(
 			Long contingutId,
-			String rolActual, 
+			String rolActual,
 			PermissionEnumDto permission) {
-		
+
 		ContingutEntity contingut = contingutRepository.findById(contingutId).orElse(null);
 		if (contingut == null) {
 			throw new NotFoundException(contingutId, ContingutEntity.class);
 		}
-		
+
 		entityComprovarHelper.comprovarExpedient(
 				contingut.getExpedientPare().getId(),
 				false,
@@ -3069,11 +3075,11 @@ public class ContingutHelper {
 				permission == PermissionEnumDto.CREATE,
 				permission == PermissionEnumDto.DELETE,
 				rolActual);
-	
+
 	}
-	
+
 	public List<CodiValorDto> sincronitzarEstatArxiu(Long entitatId, Long contingutId) {
-		
+
 		organGestorHelper.actualitzarOrganCodi(organGestorHelper.getOrganCodiFromContingutId(contingutId));
 
 		if (cacheHelper.mostrarLogsIntegracio())
@@ -3090,7 +3096,7 @@ public class ContingutHelper {
 			throw new ValidationException(contingutId, ContingutEntity.class,
 					"El contingut amb id=" + contingutId + "a sincronitzar no és de tipus expedient");
 		}
-		
+
 		List<CodiValorDto> resultat = new ArrayList<>();
 
 		synchronized (SynchronizationHelper.get0To99Lock(contingutId, SynchronizationHelper.locksExpedients)) {
@@ -3114,7 +3120,7 @@ public class ContingutHelper {
 
 		return resultat;
 	}
-	
+
 	private CodiValorDto sincronitzaExpedient(ExpedientEntity expedient) {
 
 		if (cacheHelper.mostrarLogsIntegracio())
@@ -3131,7 +3137,7 @@ public class ContingutHelper {
 			};
 			return setResultatSync(OK, messageHelper.getMessage("contingutHelper.sincronitzaExpedient.expOk"));
 		} else {
-			
+
 			//Si té interessats pendents de sincronitzar, feim un update
 			if (expedient.getInteressatsORepresentants()!=null) {
 				for (InteressatEntity interessat: expedient.getInteressatsORepresentants()) {
@@ -3144,7 +3150,7 @@ public class ContingutHelper {
 					}
 				}
 			}
-			
+
 			// Si ja està guardat, sincronitzam l'estat
 			es.caib.plugins.arxiu.api.Expedient arxiuExpedient = pluginHelper.arxiuExpedientConsultar(expedient);
 			if (arxiuExpedient == null)
@@ -3161,7 +3167,7 @@ public class ContingutHelper {
 			return setResultatSync(INFO, messageHelper.getMessage("contingutHelper.sincronitzaExpedient.noNeed"));
 		}
 	}
-	
+
 	private ExpedientEstatEnumDto getExpedientEstat(ExpedientMetadades metadades) {
 		ExpedientEstatEnumDto estat = null;
 		if (metadades != null) {
@@ -3180,7 +3186,7 @@ public class ContingutHelper {
 		}
 		return estat;
 	}
-	
+
 	private List<CodiValorDto> sincronitzaCarpetes(List<CarpetaEntity> carpetes) {
 		List<CodiValorDto> resultat = new ArrayList<>();
 		if (carpetes != null) {
@@ -3246,7 +3252,7 @@ public class ContingutHelper {
 			} catch (Exception e) {
 				exception = e;
 			}
-			return setResultatSync(ERROR, 
+			return setResultatSync(ERROR,
 					messageHelper.getMessage("contingutHelper.sincronitzaExpedient.docKo", new Object[] {document.getNom()}) + " " + exception.getMessage());
 		} else if (isPendentMoureArxiu(document)) {
 			try {
@@ -3280,23 +3286,23 @@ public class ContingutHelper {
 			//Actualitzar les metadades del DocumentEntity amb la informació de Arxiu (no inclou estat)
 			pluginHelper.propagarMetadadesDocument(arxiuDocument, document);
 			document.setArxiuPropagat(true);
-			
+
 			// Actualitzar estat
 			if (estat != null && !estat.equals(document.getArxiuEstat())) {
 				document.updateArxiuEstat(estat);
-				if (ArxiuEstatEnumDto.DEFINITIU.equals(estat) 
-						&& arxiuDocument.getFirmes() != null 
+				if (ArxiuEstatEnumDto.DEFINITIU.equals(estat)
+						&& arxiuDocument.getFirmes() != null
 						&& !arxiuDocument.getFirmes().isEmpty()
 						&& !DocumentEstatEnumDto.DEFINITIU.equals(document.getEstat())) {
 					document.updateEstat(DocumentEstatEnumDto.CUSTODIAT);
 				}
-				
+
 				return setResultatSync(OK, messageHelper.getMessage("contingutHelper.sincronitzaExpedient.docOk", new Object[] {document.getNom(), estat}));
 			}
 			return setResultatSync(INFO, messageHelper.getMessage("contingutHelper.sincronitzaExpedient.docNoNeed"));
 		}
 	}
-	
+
 	private static ArxiuEstatEnumDto getDocumentArxiuEstat(Document arxiuDocument) {
 		ArxiuEstatEnumDto estat = null;
 		if (arxiuDocument != null && arxiuDocument.getEstat() != null) {
@@ -3337,10 +3343,10 @@ public class ContingutHelper {
 			logger.info("[SYNC] " + missatge); // + (dadesAddicionals != null ? dadesAddicionals : ""));
 		return CodiValorDto.builder().codi(estat).valor(missatge).build();
 	}
-	
+
 	public void firmaSeparadaEsborratEsborrar(
 			DocumentEntity document)  {
-		
+
 		File fContent = new File(getBaseDirFirma() + "/" + document.getId());
 		fContent.getParentFile().mkdirs();
 		if (fContent.exists()) {
@@ -3359,9 +3365,9 @@ public class ContingutHelper {
 			return items.get(0).getId();
 		} else {
 			return null;
-		}			
+		}
 	}
-	
+
 	public int checkUniqueContraint (String nom, Long pareId, Long entitatId, ContingutTipusEnumDto tipus) {
 		List<ContingutEntity> items = contingutRepository.findByNomAndTipusAndPareIdAndEntitatIdAndEsborrat(
 				nom,
@@ -3371,7 +3377,7 @@ public class ContingutHelper {
 				0);
 		return items!=null?items.size():0;
 	}
-	
+
 	public int checkUniqueContraint (String nom, ContingutEntity pare, EntitatEntity entitat, ContingutTipusEnumDto tipus) {
 		return checkUniqueContraint(nom, pare!=null ?pare.getId() :null, entitat.getId(), tipus);
 	}
@@ -3379,7 +3385,7 @@ public class ContingutHelper {
 	public String getBaseDir() {
 		return configHelper.getConfig(PropertyConfig.APP_DATA_DIR) + "/esborrats-tmp";
 	}
-	
+
 	public String getBaseDirFirma() {
 		return configHelper.getConfig(PropertyConfig.APP_DATA_DIR) + "/esborrats-firma-tmp";
 	}
@@ -3395,11 +3401,11 @@ public class ContingutHelper {
 	private boolean isPermesEsborrarFinals() {
 		return configHelper.getAsBoolean(PropertyConfig.PERMATRE_ESBORRAR_FINAL);
 	}
-	
+
 	public boolean isConversioDefinitiuActiu() {
 		return configHelper.getAsBoolean(PropertyConfig.CONVERSIO_DEFINITIU);
 	}
-	
+
 	private boolean isCertificacioAmbFirma(byte[] certificacioContingut) {
 		boolean hasFirma = false;
 		try {
@@ -3507,7 +3513,7 @@ public class ContingutHelper {
 		ResultDocumentSenseContingutBuilder resultBuilder = ResultDocumentSenseContingut.builder();
 		organGestorHelper.actualitzarOrganCodi(organGestorHelper.getOrganCodiFromAnnexId(annexId));
 		try {
-			RegistreAnnexEntity registreAnnex = registreAnnexRepository.getOne(annexId);
+			RegistreAnnexEntity registreAnnex = registreAnnexRepository.getReferenceById(annexId);
 			String annexUuid = registreAnnex.getUuid();
 			resultBuilder.uuidOrigen(annexUuid);
 
@@ -3522,7 +3528,7 @@ public class ContingutHelper {
 
 			// Annex associat amb document sense uuid
 
-			CarpetaEntity carpetaEntity = carpetaRepository.getOne(document.getPareId());
+			CarpetaEntity carpetaEntity = carpetaRepository.getReferenceById(document.getPareId());
 			Carpeta carpeta = pluginHelper.arxiuCarpetaConsultar(carpetaEntity);
 
 			logger.info("Contingut de la carpeta '{}';", carpeta.getNom());
@@ -3705,8 +3711,8 @@ public class ContingutHelper {
 					contingutDesti.getExpedient(),
 					documentOrigen.getUbicacio(),
 					uuidDocumentoOrigen,
-					null, 
-					documentOrigen.getDocumentFirmaTipus(), 
+					null,
+					documentOrigen.getDocumentFirmaTipus(),
 					documentOrigen.getExpedientEstatAdditional());
 		}
 		if (creat != null) {
@@ -3750,7 +3756,7 @@ public class ContingutHelper {
 		}
 		return creat;
 	}
-	
+
 	public int getArxiuMaxReintentsDocuments() {
 		String arxiuMaxReintentsDocuments = configHelper.getConfig(PropertyConfig.MAX_REINTENTS_DOCUMENTS);
 		return arxiuMaxReintentsDocuments != null && !arxiuMaxReintentsDocuments.isEmpty() ? Integer.valueOf(arxiuMaxReintentsDocuments) : 0;

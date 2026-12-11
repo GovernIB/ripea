@@ -1,8 +1,18 @@
 import Moment from "moment/moment";
+import { caES, esES } from '@mui/x-date-pickers/locales';
+import type { Dayjs } from 'dayjs';
 
 export const formatDate = (date: string, format: string = 'DD/MM/Y HH:mm:ss'): string | null => {
     return date ? Moment(date).format(format) : null;
 }
+
+/**
+ * Dates de les llistes de la pantalla d'inici, que arriben en tres formats: data sense hora («2025-08-05»), data i
+ * hora sense zona («2025-06-23T17:21:58.013123») i data i hora amb desplaçament («2026-11-19T13:38:34.410+00:00»).
+ * Moment interpreta els dos primers com a hora local i converteix el tercer a l'hora local. Sense valor, text buit.
+ */
+export const formatDia = (date?: string | null): string => (date ? formatDate(date, 'DD/MM/Y') ?? '' : '');
+export const formatDiaHora = (date?: string | null): string => (date ? formatDate(date, 'DD/MM/Y HH:mm') ?? '' : '');
 
 export const formatIso = (date: string) =>{
     return formatDate(date, "Y-MM-DDTHH:mm:ss")
@@ -62,3 +72,35 @@ export const formatDuracio = (
     }
     return restantsStr;
 }
+
+/**
+ * Capçalera d'un dia de la setmana als calendaris dels selectors de data. MUI X només en mostra la
+ * inicial, que en català és una «D» per a tots set dies; aquí se'n mostren les dues lletres del
+ * locale de la data (Dl, Dt... en català; Lu, Ma... en castellà).
+ */
+export const formatDayOfWeek = (date: Dayjs): string => {
+    const dia = date.format('dd');
+    return dia.charAt(0).toUpperCase() + dia.slice(1);
+};
+
+// Les traduccions oficials de MUI X porten alguns errors, que es corregeixen per damunt.
+const PICKERS_LOCALE_TEXTS = {
+    ca: {
+        ...caES.components.MuiLocalizationProvider.defaultProps.localeText,
+        todayButtonLabel: 'Avui',
+        fieldClearLabel: 'Neteja el valor',
+        fieldYearPlaceholder: (params: { digitAmount: number }) => 'A'.repeat(params.digitAmount),
+        // El paquet les porta intercanviades
+        timeTableLabel: "tria l'hora",
+        dateTableLabel: 'tria la data',
+    },
+    es: {
+        ...esES.components.MuiLocalizationProvider.defaultProps.localeText,
+        day: 'Día',
+        weekDay: 'Día de la semana',
+    },
+};
+
+/** Textos dels selectors de data de MUI. Sense paquet per a l'idioma, MUI fa servir l'anglès. */
+export const getPickersLocaleText = (language: string) =>
+    PICKERS_LOCALE_TEXTS[language as keyof typeof PICKERS_LOCALE_TEXTS];

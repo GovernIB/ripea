@@ -21,18 +21,21 @@ import java.util.List;
 public class ExpedientTascaResourceEntity extends BaseAuditableEntity<ExpedientTascaResource> {
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "expedient_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "exp_exptasc_fk")
+    @JoinColumn(
+            name = "expedient_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "exp_exptasc_fk"))
     private ExpedientResourceEntity expedient;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "metaexp_tasca_id")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "metaexptasca_exptasc_fk")
+    @JoinColumn(
+            name = "metaexp_tasca_id",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "metaexptasca_exptasc_fk"))
     private MetaExpedientTascaResourceEntity metaExpedientTasca;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "responsable_actual_codi")
-    @org.hibernate.annotations.ForeignKey(name = BaseConfig.DB_PREFIX + "usuari_exptasc_fk")
+    @JoinColumn(
+            name = "responsable_actual_codi",
+            foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "usuari_exptasc_fk"))
     private UsuariResourceEntity responsableActual;
 
     @ManyToMany(fetch = FetchType.LAZY)

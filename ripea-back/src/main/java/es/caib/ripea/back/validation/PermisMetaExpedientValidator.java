@@ -52,7 +52,7 @@ public class PermisMetaExpedientValidator implements ConstraintValidator<PermisM
 					valid = false;
 					context.buildConstraintViolationWithTemplate(
 							MessageHelper.getInstance().getMessage("metaexpedient.permis.validator.organ.gestor", null, new RequestContext(request).getLocale()))
-					.addNode("organGestorId")
+					.addPropertyNode("organGestorId")
 					.addConstraintViolation();
 				}
 			}

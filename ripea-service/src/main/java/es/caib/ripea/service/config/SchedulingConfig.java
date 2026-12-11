@@ -1,5 +1,6 @@
 package es.caib.ripea.service.config;
 
+import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.helper.ConfigHelper;
 import es.caib.ripea.service.helper.IncorporacioDocumentsSegonPlaHelper;
 import es.caib.ripea.service.helper.IncorporacioDocumentsSegonPlaHelper.ProcessadorElement;
@@ -40,6 +41,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -98,6 +100,11 @@ public class SchedulingConfig implements SchedulingConfigurer {
     private final String codiEsborrarIntegracionsAntigues = "esborrarIntegracionsAntigues";
     private final String codiIncorporarCertificatsRemeses = "incorporarCertificatsRemeses";
     private final String codiIncorporarJustificantsRegistre = "incorporarJustificantsRegistre";
+    /** Tasques que, en reprogramar-les, no s'interrompen si s'estan executant (veure {@link #rescheduleTask}). */
+    private final Set<String> tasquesNoInterrompibles = Set.of(
+            codiExecucioAccionsMassives,
+            codiIncorporarCertificatsRemeses,
+            codiIncorporarJustificantsRegistre);
 
      @Bean
      public TaskScheduler taskScheduler() {
@@ -154,7 +161,29 @@ public class SchedulingConfig implements SchedulingConfigurer {
             if (codiActualitzarDocumentsPermesosPinbal.equals(taskCodi) || "totes".equals(taskCodi)) {
                 rescheduleTask(codiActualitzarDocumentsPermesosPinbal, getTrigger(codiActualitzarDocumentsPermesosPinbal));
             }
+            if (codiEsborrarExcepcionsMesAntigues.equals(taskCodi) || "totes".equals(taskCodi)) {
+                rescheduleTask(codiEsborrarExcepcionsMesAntigues, getTrigger(codiEsborrarExcepcionsMesAntigues));
+            }
+            if (codiEsborrarIntegracionsAntigues.equals(taskCodi) || "totes".equals(taskCodi)) {
+                rescheduleTask(codiEsborrarIntegracionsAntigues, getTrigger(codiEsborrarIntegracionsAntigues));
+            }
+            if (codiIncorporarCertificatsRemeses.equals(taskCodi) || "totes".equals(taskCodi)) {
+                rescheduleIncorporacioDocuments(codiIncorporarCertificatsRemeses, PropertyConfig.INCORPORAR_CERTIFICATS_REMESES_INICI);
+            }
+            if (codiIncorporarJustificantsRegistre.equals(taskCodi) || "totes".equals(taskCodi)) {
+                rescheduleIncorporacioDocuments(codiIncorporarJustificantsRegistre, PropertyConfig.INCORPORAR_JUSTIFICANTS_REGISTRE_INICI);
+            }
         }
+    }
+
+    /**
+     * Reprograma un procés d'incorporació de documents. Com en arrencar el servidor, no recupera les execucions del cron
+     * anteriors al reinici: si la tasca s'havia aturat, la propera execució serà la següent del cron. Per executar-la
+     * abans, cal canviar temporalment el cron de la propietat.
+     */
+    private void rescheduleIncorporacioDocuments(String codiTasca, String propietatCron) {
+        incorporacioDocumentsSegonPlaHelper.reiniciarComprovacio(codiTasca);
+        rescheduleTask(codiTasca, getTriggerIncorporacioDocuments(codiTasca, propietatCron));
     }
 
     public void addTask(String taskId, Runnable task, Trigger trigger) {
@@ -167,10 +196,11 @@ public class SchedulingConfig implements SchedulingConfigurer {
     public void rescheduleTask(String taskId, Trigger newTrigger) {
         ScheduledFuture<?> scheduledTask = scheduledTasks.get(taskId);
         if (scheduledTask != null) {
-            // Cancelar la tarea existente. L'execució massiva en curs no s'interromp: una interrupció a mitges d'un
-            // element el pot deixar fet a l'extern però no a la BD. La nova programació no n'agafa cap altra
-            // mentre aquesta no acabi (ExecucioMassivaServiceImpl.executeNextMassiveScheduledTask).
-            scheduledTask.cancel(!codiExecucioAccionsMassives.equals(taskId));
+            // Cancelar la tarea existente. L'execució massiva i els processos d'incorporació de documents en curs no
+            // s'interrompen: una interrupció a mitges d'un element el pot deixar fet a l'extern però no a la BD, i el
+            // procés d'incorporació el donaria per tractat. La nova programació no n'inicia cap altra mentre aquesta no
+            // acabi (ExecucioMassivaServiceImpl.executeNextMassiveScheduledTask i executarIncorporacioDocuments).
+            scheduledTask.cancel(!tasquesNoInterrompibles.contains(taskId));
             // Añadir la tarea con el nuevo trigger
             Runnable task = tasks.get(taskId);
             if (task != null) {
@@ -184,7 +214,7 @@ public class SchedulingConfig implements SchedulingConfigurer {
     	comprovarUsuariSistema();
     	if(SecurityContextHolder.getContext().getAuthentication()==null) {
 			// Crear un usuario autenticado simulado
-	        User user = new User(UsuariHelper.CODI_USUARI_SISTEMA, "", Collections.singletonList(new SimpleGrantedAuthority("IPA_ADMIN")));
+	        User user = new User(UsuariHelper.CODI_USUARI_SISTEMA, "", Collections.singletonList(new SimpleGrantedAuthority(BaseConfig.ROLE_ADMIN)));
 	        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
 	        SecurityContextHolder.getContext().setAuthentication(authentication);
     	}
@@ -207,7 +237,7 @@ public class SchedulingConfig implements SchedulingConfigurer {
                     + ": es tornarà a intentar a la tasca següent. " + ex.getMessage());
         }
     }
-    
+
     @Override
     public void configureTasks(ScheduledTaskRegistrar taskRegistrar) {
 
@@ -255,7 +285,7 @@ public class SchedulingConfig implements SchedulingConfigurer {
 							aplicacioService.stopTimer(sample, "METRICS@Subsystem_Background.consultarIGuardarAnotacions", "resultado", "error");
 						} finally {
                         	SecurityContextHolder.clearContext();
-                        }                 	
+                        }
                     }
                 },
                 getTrigger(codiConsultarIGuardarAnotacionsPendents)
@@ -276,7 +306,7 @@ public class SchedulingConfig implements SchedulingConfigurer {
 							tractarErrorTascaSegonPla(th, codiCanviarEstatEnDistribucio);
 						} finally {
                         	SecurityContextHolder.clearContext();
-                        }					
+                        }
 					}
 		        },
                 getTrigger(codiCanviarEstatEnDistribucio)
@@ -312,7 +342,7 @@ public class SchedulingConfig implements SchedulingConfigurer {
 							tractarErrorTascaSegonPla(th, codiEnviarEmailsInformantDeNouComentariPerProcediment);
 						} finally {
                         	SecurityContextHolder.clearContext();
-                        }                      
+                        }
                     }
                 },
                 getTrigger(codiEnviarEmailsInformantDeNouComentariPerProcediment)
@@ -335,7 +365,7 @@ public class SchedulingConfig implements SchedulingConfigurer {
                         	}
                         } catch(Throwable th) {
                         	tractarErrorTascaSegonPla(th, codiEnviarEmailsAgrupats);
-                        	aplicacioService.stopTimer(sample, "METRICS@Subsystem_Background.enviarEmailsAgrupats", "resultado", "error");                     	
+                        	aplicacioService.stopTimer(sample, "METRICS@Subsystem_Background.enviarEmailsAgrupats", "resultado", "error");
                         } finally {
                         	SecurityContextHolder.clearContext();
                         }
@@ -432,7 +462,7 @@ public class SchedulingConfig implements SchedulingConfigurer {
                 },
                 getTrigger(codiConsultaDeCanvisAlOrganigrama)
         );
-        
+
         addTask(
                 codiTancarExpedientsEnArxiu,
                 new Runnable() {
@@ -474,7 +504,7 @@ public class SchedulingConfig implements SchedulingConfigurer {
                 },
                 getTrigger(codiGenerarJsonMetriques)
         );
-        
+
         addTask(
         		codiGenerarEstadistiquesDiaries,
                 new Runnable() {
@@ -614,10 +644,15 @@ public class SchedulingConfig implements SchedulingConfigurer {
         if (!incorporacioDocumentsSegonPlaHelper.isMomentInici(codiTasca, propietatCron)) {
             return;
         }
-        monitorTasquesService.inici(codiTasca);
+        // Si la tasca s'ha reprogramat des del monitor de tasques, l'execució anterior pot seguir en curs
+        if (!incorporacioDocumentsSegonPlaHelper.marcarEnExecucio(codiTasca)) {
+            log.warn("[{}] No s'inicia una nova execució perquè l'anterior encara no ha acabat", codiTasca);
+            return;
+        }
         // El darrer progrés del bucle és el resum de l'execució
         AtomicReference<String> resum = new AtomicReference<>();
         try {
+            monitorTasquesService.inici(codiTasca);
             createAuthenticationContext();
             if (abansExecucio != null) {
                 abansExecucio.run();
@@ -638,10 +673,15 @@ public class SchedulingConfig implements SchedulingConfigurer {
         } catch (Throwable th) {
             tractarErrorTascaSegonPla(th, codiTasca);
         } finally {
-            if (despresExecucio != null) {
-                despresExecucio.accept(resum.get());
+            try {
+                if (despresExecucio != null) {
+                    despresExecucio.accept(resum.get());
+                }
+            } finally {
+                IncorporacioDocumentsSegonPlaHelper.netejarContextFil();
+                // Sempre: si no, la tasca no es tornaria a executar fins a reiniciar el servidor
+                incorporacioDocumentsSegonPlaHelper.desmarcarEnExecucio(codiTasca);
             }
-            IncorporacioDocumentsSegonPlaHelper.netejarContextFil();
         }
     }
 
@@ -928,8 +968,14 @@ public class SchedulingConfig implements SchedulingConfigurer {
             return new Trigger() {
                 @Override
                 public Date nextExecutionTime(TriggerContext triggerContext) {
-                    CronTrigger trigger = new CronTrigger("0 0 3 * * SAT");
-                	//CronTrigger trigger = new CronTrigger("0 */4 * * * *");
+                    CronTrigger trigger;
+                    try {
+                        String cron = configHelper.getConfig(PropertyConfig.EXCEPCIONS_NETEJA_CRON);
+                        trigger = new CronTrigger(cron != null ? cron : "0 0 3 * * SAT");
+                    } catch (Exception e) {
+                        log.error("Cron invàlid a {}, s'utilitza el per defecte", PropertyConfig.EXCEPCIONS_NETEJA_CRON, e);
+                        trigger = new CronTrigger("0 0 3 * * SAT");
+                    }
                     Date nextExecution = trigger.nextExecutionTime(triggerContext);
                     Long longNextExecution = nextExecution.getTime() - System.currentTimeMillis();
                     monitorTasquesService.updateProperaExecucio(codiEsborrarExcepcionsMesAntigues, longNextExecution);
@@ -1004,6 +1050,6 @@ public class SchedulingConfig implements SchedulingConfigurer {
 		monitorTasquesService.error(codiTasca, errMsg);
 		aplicacioService.excepcioSave(codiTasca, th);
 	}
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(SchedulingConfig.class);
 }

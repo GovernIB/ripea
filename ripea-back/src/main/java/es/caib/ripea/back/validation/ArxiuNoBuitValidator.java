@@ -39,7 +39,7 @@ public class ArxiuNoBuitValidator implements ConstraintValidator<ArxiuNoBuit, Do
 			context.buildConstraintViolationWithTemplate(
 					MessageHelper.getInstance().getMessage(
 							"contingut.expedient.relacionar.validacio.mateix"))
-			.addNode("arxiu")
+			.addPropertyNode("arxiu")
 			.addConstraintViolation();
 			valid = false;
 		} else {

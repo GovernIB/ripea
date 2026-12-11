@@ -19,7 +19,6 @@ import es.caib.ripea.persistence.entity.EntitatEntity;
 import es.caib.ripea.persistence.entity.ExecucioMassivaEntity;
 import es.caib.ripea.persistence.repository.ExecucioMassivaContingutRepository;
 import es.caib.ripea.persistence.repository.ExecucioMassivaRepository;
-import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.ExecucioMassivaEstatDto;
 import es.caib.ripea.service.intf.dto.ExecucioMassivaProcesEstatDto;
 import es.caib.ripea.service.intf.exception.NotFoundException;
@@ -108,7 +107,7 @@ public class ExecucioMassivaCuaHelper {
 	 * mostra a la interfície. {@link #cancelar} ho torna a comprovar tot.
 	 */
 	public static boolean potCancelar(String creador, String usuariActual, String rolActual) {
-		return (creador != null && creador.equals(usuariActual)) || BaseConfig.ROLE_ADMIN.equals(rolActual);
+		return (creador != null && creador.equals(usuariActual)) || RolHelper.isAdminEntitat(rolActual);
 	}
 
 	/**
@@ -183,7 +182,7 @@ public class ExecucioMassivaCuaHelper {
 
 	private boolean isAdministradorEntitat(Long entitatId, String rolActual, Authentication auth) {
 		//Només ADMINISTRATION: l'administrador de lectura (ADMINISTRATION_READ) no pot fer canvis
-		return BaseConfig.ROLE_ADMIN.equals(rolActual) && permisosHelper.isGrantedAll(
+		return RolHelper.isAdminEntitat(rolActual) && permisosHelper.isGrantedAll(
 				entitatId,
 				EntitatEntity.class,
 				new Permission[] { ExtendedPermission.ADMINISTRATION },
