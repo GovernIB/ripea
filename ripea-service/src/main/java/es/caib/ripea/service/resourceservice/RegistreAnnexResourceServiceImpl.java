@@ -7,8 +7,16 @@ import java.util.List;
 import java.util.Map;
 
 import javax.annotation.PostConstruct;
+import javax.persistence.criteria.CriteriaBuilder;
+import javax.persistence.criteria.Expression;
+import javax.persistence.criteria.Join;
+import javax.persistence.criteria.Predicate;
+import javax.persistence.criteria.Root;
+import javax.persistence.criteria.Subquery;
 
+import org.apache.commons.collections4.ListUtils;
 import org.hibernate.Hibernate;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import com.turkraft.springfilter.FilterBuilder;
@@ -16,12 +24,14 @@ import com.turkraft.springfilter.parser.Filter;
 
 import es.caib.plugins.arxiu.api.Document;
 import es.caib.ripea.persistence.entity.EntitatEntity;
+import es.caib.ripea.persistence.entity.MetaExpedientEntity;
 import es.caib.ripea.persistence.entity.OrganGestorEntity;
 import es.caib.ripea.persistence.entity.resourceentity.ExpedientPeticioResourceEntity;
+import es.caib.ripea.persistence.entity.resourceentity.ExpedientResourceEntity;
+import es.caib.ripea.persistence.entity.resourceentity.MetaExpedientResourceEntity;
 import es.caib.ripea.persistence.entity.resourceentity.RegistreAnnexResourceEntity;
 import es.caib.ripea.persistence.repository.ExecucioMassivaContingutRepository;
 import es.caib.ripea.persistence.repository.OrganGestorRepository;
-import es.caib.ripea.persistence.repository.RegistreAnnexRepository;
 import es.caib.ripea.service.base.service.BaseMutableResourceService;
 import es.caib.ripea.service.helper.ConfigHelper;
 import es.caib.ripea.service.helper.EntityComprovarHelper;
@@ -69,7 +79,6 @@ public class RegistreAnnexResourceServiceImpl extends BaseMutableResourceService
 	private final ExecucioMassivaHelper execucioMassivaHelper;
 	private final ExecucioMassivaContingutRepository execucioMassivaContingutRepository;
 
-	private final RegistreAnnexRepository registreAnnexRepository;
 	private final OrganGestorRepository organGestorRepository;
 
     @PostConstruct
@@ -85,60 +94,104 @@ public class RegistreAnnexResourceServiceImpl extends BaseMutableResourceService
     
     @Override
     protected String additionalSpringFilter(String currentSpringFilter, String[] namedQueries) {
-    	
+
     	String entitatActualCodi = configHelper.getEntitatActualCodi();
-        String rolActual		 = configHelper.getRolActual();
-    	EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(entitatActualCodi, false, false, false, true,false);
-    	
-    	Filter filtreIdsPermesos = null;
+    	entityComprovarHelper.comprovarEntitat(entitatActualCodi, false, false, false, true,false);
+
         Filter filtreBase = FilterBuilder.and(
                 FilterBuilder.equal(RegistreAnnexResource.Fields.registre + "." +ContingutResource.Fields.entitat + "." + EntitatResource.Fields.codi,
                 		entitatActualCodi != null?entitatActualCodi:"................................................................................")
         );
-        
-        Map<String, String> mapaNamedQueries =  Utils.namedQueriesToMap(namedQueries);
-    	if (mapaNamedQueries.size()>0 && mapaNamedQueries.containsKey("MASSIU_PENDENT_PROCESSAR")) {
-    		
-    		OrganGestorEntity ogEntity	= organGestorRepository.findByEntitatIdAndCodi(entitat.getId(), configHelper.getOrganActualCodi());
-    		
-    		PermisosPerAnotacions permisosPerAnotacions = expedientPeticioHelper.findPermisosPerAnotacions(
-    				entitat.getId(),
-    				null,
-    				rolActual,
-                    ogEntity!=null ?ogEntity.getId() :null);
-    		
-    		List<Long> idsAnexesPendentsProcessar = registreAnnexRepository.findIdsPendentsProcesar(
-    				entitat,
-    				rolActual, 
-					permisosPerAnotacions.getProcedimentsPermesos(),
-					permisosPerAnotacions.getAdminOrganCodisOrganAmbDescendents(),
-					permisosPerAnotacions.isAdminOrganHasPermisAdminComu(),
-					true, "", //filtre nom
-					true, "", //filtre numero
-					true, null, //filtre data inici
-					true, null, //filtre data fi
-					true, null, //filtre metaExpedient
-					true, null //filtre expedient
-			);
-        	
-    		if (idsAnexesPendentsProcessar.isEmpty()) {
-    			return FilterBuilder.equal("id", 0).generate();
-    		} else {
-    		
-		    	List<String> permesosClausulesIn = Utils.getIdsEnGruposMil(idsAnexesPendentsProcessar);
-		    	if (permesosClausulesIn!=null) {
-			        for (String aux: permesosClausulesIn) {
-				        if (aux != null && !aux.isEmpty()) {
-				        	filtreIdsPermesos = FilterBuilder.or(filtreIdsPermesos, Filter.parse("id IN (" + aux + ")"));
-				        }
-			        }
-		    	}
-		    	
-		    	return filtreIdsPermesos.generate();
+
+        //Amb MASSIU_PENDENT_PROCESSAR, la condició d'annex pendent i els permisos els afegeix additionalSpecification.
+    	return filtreBase.generate();
+    }
+
+    @Override
+    protected Specification<RegistreAnnexResourceEntity> additionalSpecification(String[] namedQueries) {
+    	if (!Utils.namedQueriesToMap(namedQueries).containsKey("MASSIU_PENDENT_PROCESSAR")) {
+    		return null;
+    	}
+    	String rolActual = configHelper.getRolActual();
+    	EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(configHelper.getEntitatActualCodi(), false, false, false, true,false);
+    	OrganGestorEntity ogEntity = organGestorRepository.findByEntitatIdAndCodi(entitat.getId(), configHelper.getOrganActualCodi());
+    	PermisosPerAnotacions permisosPerAnotacions = expedientPeticioHelper.findPermisosPerAnotacions(
+    			entitat.getId(),
+    			null,
+    			rolActual,
+    			ogEntity!=null ?ogEntity.getId() :null);
+    	List<Long> procedimentsPermesosIds = new ArrayList<>();
+    	if (permisosPerAnotacions.getProcedimentsPermesos() != null) {
+    		for (MetaExpedientEntity procedimentPermes: permisosPerAnotacions.getProcedimentsPermesos()) {
+    			procedimentsPermesosIds.add(procedimentPermes.getId());
     		}
     	}
-    	
-    	return filtreBase.generate();
+    	return annexosPendentsProcessarSpecification(
+    			rolActual,
+    			procedimentsPermesosIds,
+    			permisosPerAnotacions.getAdminOrganCodisOrganAmbDescendents(),
+    			permisosPerAnotacions.isAdminOrganHasPermisAdminComu());
+    }
+
+    /**
+     * Annexos d'anotacions incorporades a un expedient que estan pendents de processar (sense document): la mateixa
+     * condició que RegistreAnnexRepository.findIdsPendentsProcesar (JSP), aplicada dins la mateixa select del llistat.
+     * Abans s'obtenien els ids amb aquella consulta i s'afegien al filtre com a "id IN (...)": amb volum (210.217
+     * annexos a RIPEA_PERF, 14/12/2026) el llistat retornava un 500.
+     * El "left join a.registre.expedientPeticions e" de la consulta del JSP aquí és un EXISTS sobre les peticions del
+     * registre. A la consulta del JSP, "e.expedient.esborrat" i "e.metaExpedient.organGestor" són joins implícits que
+     * Hibernate genera com a joins interiors per a tots els rols, també per a IPA_ADMIN (comprovat a la SQL del log de
+     * PRO): per això aquí la petició ha de tenir expedient i procediment. L'entitat ja l'aplica additionalSpringFilter.
+     * Si es canvia alguna condició, cal canviar-la també a la consulta del JSP.
+     */
+    private Specification<RegistreAnnexResourceEntity> annexosPendentsProcessarSpecification(
+    		String rolActual,
+    		List<Long> procedimentsPermesosIds,
+    		List<String> organsPermesosCodis,
+    		boolean hasPermisAdminComu) {
+    	return (root, query, cb) -> {
+    		Subquery<Long> peticions = query.subquery(Long.class);
+    		Root<ExpedientPeticioResourceEntity> peticio = peticions.from(ExpedientPeticioResourceEntity.class);
+    		Join<ExpedientPeticioResourceEntity, ExpedientResourceEntity> expedient = peticio.join("expedient");
+    		Join<ExpedientPeticioResourceEntity, MetaExpedientResourceEntity> procediment = peticio.join("metaExpedient");
+    		List<Predicate> condicions = new ArrayList<>();
+    		condicions.add(cb.equal(peticio.get("registre").get("id"), root.get("registre").get("id")));
+    		condicions.add(cb.equal(expedient.get("esborrat"), 0));
+    		if ("IPA_ORGAN_ADMIN".equals(rolActual)) {
+    			Predicate procedimentOrgan = cb.and(
+    					cb.isNotNull(procediment.get("organGestor")),
+    					inEnGrupsDeMil(cb, peticio.get("metaExpedient").get("id"), procedimentsPermesosIds));
+    			Predicate procedimentComu = hasPermisAdminComu
+    					? cb.and(
+    							cb.isNull(procediment.get("organGestor")),
+    							inEnGrupsDeMil(cb, peticio.join("registre").get("destiCodi"), organsPermesosCodis))
+    					: cb.disjunction();
+    			condicions.add(cb.or(procedimentOrgan, procedimentComu));
+    		} else if ("tothom".equals(rolActual)) {
+    			condicions.add(inEnGrupsDeMil(cb, peticio.get("metaExpedient").get("id"), procedimentsPermesosIds));
+    		} else if (!"IPA_ADMIN".equals(rolActual)) {
+    			//Cap altre rol veu annexos pendents (com a la consulta del JSP)
+    			condicions.add(cb.disjunction());
+    		}
+    		peticions.select(peticio.<Long>get("id")).where(condicions.toArray(new Predicate[0]));
+    		return cb.and(
+    				cb.isNull(root.get("document")),
+    				cb.exists(peticions));
+    	};
+    }
+
+    /**
+     * "expressio IN (valors)" en grups de 1.000 valors units amb OR (límit d'Oracle per llista). Sense valors, fals.
+     */
+    private static Predicate inEnGrupsDeMil(CriteriaBuilder cb, Expression<?> expressio, List<?> valors) {
+    	if (valors == null || valors.isEmpty()) {
+    		return cb.disjunction();
+    	}
+    	List<Predicate> grups = new ArrayList<>();
+    	for (List<?> grup: ListUtils.partition(valors, 1000)) {
+    		grups.add(expressio.in(grup));
+    	}
+    	return cb.or(grups.toArray(new Predicate[0]));
     }
     
     private class AnnexFirmesPerspectiveApplicator implements PerspectiveApplicator<RegistreAnnexResourceEntity, RegistreAnnexResource> {

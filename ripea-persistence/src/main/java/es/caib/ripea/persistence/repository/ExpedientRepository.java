@@ -710,6 +710,9 @@ public interface ExpedientRepository extends JpaRepository<ExpedientEntity, Long
 			@Param("esNullPrioritat") boolean esNullPrioritat,
 			@Param("prioritatEnum") PrioritatEnumDto prioritatEnum);
 
+	// El llistat REACT de tancament massiu aplica aquestes mateixes condicions de documents i metadades amb una
+	// Specification (ExpedientResourceServiceImpl.expedientsTancablesSpecification). Si se'n canvia alguna, cal
+	// canviar-la també allà perquè les dues interfícies retornin els mateixos expedients.
 	@Query(	"select " +
 			"    e.id " +
 			"from " +
