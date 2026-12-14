@@ -25,6 +25,7 @@ import javax.persistence.Transient;
 import javax.persistence.UniqueConstraint;
 
 import org.apache.commons.lang3.StringUtils;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.ForeignKey;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -104,6 +105,9 @@ public class MetaExpedientEntity extends MetaNodeEntity {
     @Column(name = "gestio_amb_grups_activa", nullable = false)
     private boolean gestioAmbGrupsActiva;
     
+	//Es carrega en lots: un llistat de procediments (p. ex. els permesos de les accions massives, 543 a RIPEA_PERF)
+	//feia una consulta de grups per procediment (N+1). Amb el lot, una consulta per cada 100 procediments.
+	@BatchSize(size = 100)
 	@ManyToMany(fetch = FetchType.EAGER)
 	@JoinTable(
 			name = BaseConfig.DB_PREFIX + "metaexpedient_grup",

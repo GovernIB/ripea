@@ -21,6 +21,8 @@ import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
+import org.hibernate.annotations.BatchSize;
+
 import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.dto.CrearReglaDistribucioEstatEnumDto;
 import es.caib.ripea.service.intf.dto.MetaExpedientRevisioEstatEnumDto;
@@ -80,6 +82,9 @@ public class MetaExpedientResourceEntity extends MetaNodeResourceEntity<MetaExpe
 	@OneToMany(mappedBy = "metaExpedient", cascade = { CascadeType.ALL })
 	private Set<MetaExpedientOrganGestorResourceEntity> metaExpedientOrganGestors;
 	
+	//Es carrega en lots: un llistat de procediments (p. ex. els permesos de les accions massives, 543 a RIPEA_PERF)
+	//feia una consulta de grups per procediment (N+1). Amb el lot, una consulta per cada 100 procediments.
+	@BatchSize(size = 100)
 	@ManyToMany(fetch = FetchType.EAGER)
 	@JoinTable(
 			name = BaseConfig.DB_PREFIX + "metaexpedient_grup",

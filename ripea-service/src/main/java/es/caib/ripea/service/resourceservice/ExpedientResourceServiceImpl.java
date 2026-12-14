@@ -319,10 +319,17 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 			}
 		}
 		Specification<P> finalSpecification = processSpecification(processedSpecification);
-		
+
+		//Les accions massives no fan join amb cap col·lecció (ni els filtres del grid ni els d'additionalSpringFilter
+		//ni els d'additionalSpecification): no hi pot haver files repetides i el DISTINCT no fa falta. A més, el
+		//DISTINCT obliga Oracle a calcular totes les files abans de tallar la pàgina: al tancament massiu (120.000
+		//expedients a RIPEA_PERF, 14/12/2026) la consulta de la pàgina passava de 33 s amb DISTINCT a 7-10 s sense.
+		//Si s'afegeix un filtre sobre una col·lecció a les accions massives, cal tornar a aplicar el DISTINCT.
+		boolean ambDistinct = !Utils.namedQueriesToMap(namedFilters).containsKey("MASSIVE_ACTION_QUERY");
+
 		Specification<P> distinctSpecification = (root, query, criteriaBuilder) -> {
 			if (finalSpecification!=null) {
-				query.distinct(true);
+				query.distinct(ambDistinct);
 				return finalSpecification.toPredicate(root, query, criteriaBuilder);
 			} else {
 				return null;
