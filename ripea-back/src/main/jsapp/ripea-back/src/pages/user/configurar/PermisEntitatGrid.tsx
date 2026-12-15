@@ -1,17 +1,15 @@
 import {useTranslation} from "react-i18next";
 import {
-    GridPage,
+    MuiDialog,
     useMuiDataGridApiRef,
 } from "reactlib";
-import {ScreenFrame} from "../../../components/ScreenFrame.tsx";
-import {icons} from "../../../util/icons.ts";
 import StyledMuiGrid, {ToolbarButton} from "../../../components/StyledMuiGrid.tsx";
-import {Button, Icon} from "@mui/material";
+import {Icon} from "@mui/material";
 import {usePermisEntitatCreate, usePermisEntitatModify, usePermisActions} from "../actions/ModifyPermis.tsx";
-import {useNavigate, useParams} from "react-router-dom";
 import {useEntitatSession} from "../../../components/Session.tsx";
-import {useMemo} from "react";
+import {useMemo, useState} from "react";
 import {PermisSidCell} from '@src/components/PersonaCell.tsx';
+import Load from "@src/components/Load.tsx";
 
 const sortModel: any = [{field: 'sic', sort: 'asc'}]
 const columns = [
@@ -44,12 +42,10 @@ const columns = [
     },
 ]
 
-const PermisEntitatGrid = ()=> {
+const PermisEntitatGrid = ({ id }:any) => {
     const {t} = useTranslation();
-    const { id } = useParams();
     const {value: entitat} = useEntitatSession()
     const gridApiRef = useMuiDataGridApiRef();
-    const navigate = useNavigate();
 
     const entitatId = useMemo(() => (
         id || entitat?.id
@@ -80,38 +76,65 @@ const PermisEntitatGrid = ()=> {
         },
     ]
 
-    return <GridPage>
-        <ScreenFrame icon={icons.permis} title={t('page.user.menu.permisos')}
-            actions={id ? <Button variant="outlined" onClick={()=>navigate('/entitat')}>
-                <Icon>arrow_back</Icon>
-                {t('common.back')}
-            </Button> : undefined}
-        >
-            <StyledMuiGrid
-                apiRef={gridApiRef}
-                resourceName={"aclSidResource"}
-                persistentStateActive={false}
-                popupEditUpdateActive
-                columns={columns}
-                sortModel={sortModel}
-                namedQueries={[`ENTITY#${entitatId}`]}
-                perspectives={[`PERMISION#ENTITY#${entitatId}`]}
-                rowAdditionalActions={actions}
-                toolbarElementsWithPositions={[
-                    {
-                        position: 3,
-                        element: <ToolbarButton 
-                            title={t('page.permision.action.new.label')}
-                            icon={'add'} 
-                            onClick={()=>handelCreate(entitatId)}
-                            color={'primary'}>{t('page.permision.action.new.label')}</ToolbarButton>,
-                    },
-                ]}
-                toolbarHideCreate
-            />
-        </ScreenFrame>
+    return <>
+        <StyledMuiGrid
+            apiRef={gridApiRef}
+            resourceName={"aclSidResource"}
+            persistentStateActive={false}
+            popupEditUpdateActive
+            columns={columns}
+            sortModel={sortModel}
+            namedQueries={[`ENTITY#${entitatId}`]}
+            perspectives={[`PERMISION#ENTITY#${entitatId}`]}
+            rowAdditionalActions={actions}
+            toolbarElementsWithPositions={[
+                {
+                    position: 3,
+                    element: <ToolbarButton
+                        title={t('page.permision.action.new.label')}
+                        icon={'add'}
+                        onClick={()=>handelCreate(entitatId)}
+                        color={'primary'}>{t('page.permision.action.new.label')}</ToolbarButton>,
+                },
+            ]}
+            toolbarHideCreate
+        />
         {contentCreate}
         {contentModify}
-    </GridPage>
+    </>
 }
-export default PermisEntitatGrid;
+
+const usePermisEntitatGrid = (refresh?: () => void) => {
+    const {t} = useTranslation();
+    const [entity, setEntity] = useState<any>();
+    const [open, setOpen] = useState<any>();
+
+    const handleShow = (row:any) => {
+        setEntity(row);
+        setOpen(true);
+    }
+    const handleClose = () => {
+        setEntity(undefined);
+        setOpen(false);
+        refresh?.();
+    }
+
+    const dialog =
+        <MuiDialog
+            open={open}
+            closeCallback={handleClose}
+            title={`${t('page.user.menu.permisos')}: ${entity?.nom}`}
+            componentProps={{ fullWidth: true, maxWidth: 'xl' }}
+        >
+            <Load value={entity}>
+                <PermisEntitatGrid id={entity?.id}/>
+            </Load>
+        </MuiDialog>
+
+    return {
+        handleShow,
+        handleClose,
+        dialog,
+    }
+}
+export default usePermisEntitatGrid;

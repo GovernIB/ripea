@@ -1,5 +1,5 @@
 import {useTranslation} from "react-i18next";
-import {useState} from "react";
+import {useMemo, useState} from "react";
 import {GridPage, useBaseAppContext, useMuiDataGridApiRef, useResourceApiService} from "reactlib";
 import {useConfirmDialogButtons} from "@src/util/buttonsOverride.tsx";
 import {ScreenFrame} from "../../../components/ScreenFrame.tsx";
@@ -10,6 +10,7 @@ import GridFormField from "../../../components/GridFormField.tsx";
 import * as builder from "../../../util/springFilterUtils.ts";
 import StyledMuiFilter from "../../../components/StyledMuiFilter.tsx";
 import PermisosButton from "../../../components/PermisosButton.tsx";
+import usePermisGrupGrid from "@src/pages/user/configurar/PermisGrupGrid.tsx";
 
 const GrupFilterForm = () => {
     return <>
@@ -62,16 +63,6 @@ const columns:any[] = [
         field: 'organGestor',
         flex: 1,
     },
-    {
-        field: 'permis',
-        headerName: '',
-        sortable: false,
-        flex: 0.25,
-        renderCell: (params:any) => <PermisosButton
-            numPermisos={params?.row?.numPermisos}
-            to={`/grupPermis/${params?.row?.id}/permis`}
-        />
-    }
 ]
 
 const sortModel: any = [{field: 'codi', sort: 'asc'}]
@@ -138,6 +129,20 @@ const GrupGrid = () => {
             onClick: esborrarMassiu,
         },
     ]
+    const { handleShow, dialog } = usePermisGrupGrid();
+
+    const additionalColumns = useMemo(() => [
+        ...columns,
+        {
+            field: 'permis',
+            headerName: '',
+            sortable: false,
+            flex: 0.25,
+            renderCell: (params: any) =>
+                <PermisosButton numPermisos={params?.row?.numPermisos}
+                                onClick={() => handleShow(params?.row)}/>,
+        },
+    ], [columns, handleShow])
 
     return <GridPage>
         <ScreenFrame icon={icons.grup} title={t('page.user.menu.grups')}>
@@ -151,7 +156,7 @@ const GrupGrid = () => {
                 popupEditUpdateActive
                 popupEditFormDialogResourceTitle={t('page.grup.title')}
                 popupEditFormContent={<GrupForm/>}
-                columns={columns}
+                columns={additionalColumns}
                 filter={springFilter}
                 toolbarShowFilterCount
                 sortModel={sortModel}
@@ -166,6 +171,7 @@ const GrupGrid = () => {
                 }}
             />
         </ScreenFrame>
+        {dialog}
     </GridPage>
 }
 export default GrupGrid;

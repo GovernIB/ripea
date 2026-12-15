@@ -7,6 +7,8 @@ import { Grid, Icon, Typography } from '@mui/material';
 import PermisosButton from '../../components/PermisosButton.tsx';
 import GridFormField, { FileFormField } from '../../components/GridFormField.tsx';
 import { useEntitatActions } from './details/EntitatActions.tsx';
+import {useMemo} from "react";
+import usePermisEntitatGrid from "@src/pages/user/configurar/PermisEntitatGrid.tsx";
 
 const EntitatGridForm = () => {
     const { t } = useTranslation();
@@ -56,14 +58,6 @@ const columns = [
         flex: 0.5,
         renderCell: (params: any) => params?.row?.activa && <Icon>check</Icon>,
     },
-    {
-        field: 'numPermisos',
-        headerName: '',
-        sortable: false,
-        flex: 0.25,
-        // hidden: !(rol?.isAdmin || rol?.isOrganAdmin),
-        renderCell: (params: any) => <PermisosButton numPermisos={params?.row?.numPermisos} to={`/entitat/${params?.row?.id}/permis`} />,
-    },
 ];
 const perspectives: any[] = ['PERMISOS'];
 const sortModel: any[] = [{ field: 'nom', sort: 'asc' }];
@@ -77,6 +71,21 @@ export const EntitatGrid = () => {
     };
 
     const { actions, components } = useEntitatActions(refresh);
+    const { handleShow, dialog } = usePermisEntitatGrid();
+
+    const additionalColumns = useMemo(() => [
+        ...columns,
+        {
+            field: 'numPermisos',
+            headerName: '',
+            sortable: false,
+            flex: 0.25,
+            // hidden: !(rol?.isAdmin || rol?.isOrganAdmin),
+            renderCell: (params: any) =>
+                <PermisosButton numPermisos={params?.row?.numPermisos}
+                                onClick={() => handleShow(params?.row)}/>,
+        },
+    ], [columns, handleShow])
 
     return (
         <GridPage>
@@ -85,7 +94,7 @@ export const EntitatGrid = () => {
                     apiRef={apiRef}
                     resourceName={'entitatResource'}
                     popupEditFormDialogResourceTitle={t('page.entitat.title')}
-                    columns={columns}
+                    columns={additionalColumns}
                     sortModel={sortModel}
                     perspectives={perspectives}
                     popupEditCreateActive
@@ -100,8 +109,9 @@ export const EntitatGrid = () => {
                         deleteSuccess: 'page.entitat.action.delete.ok',
                     }}
                 />
-                {components}
             </ScreenFrame>
+            {components}
+            {dialog}
         </GridPage>
     );
 };

@@ -1,15 +1,11 @@
 import {useTranslation} from "react-i18next";
 import {
-    GridPage,
+    MuiDialog,
     useMuiDataGridApiRef, useResourceApiService,
 } from "reactlib";
-import {ScreenFrame} from "../../../components/ScreenFrame.tsx";
-import {icons} from "../../../util/icons.ts";
 import StyledMuiGrid, {ToolbarButton} from "../../../components/StyledMuiGrid.tsx";
-import {Box, Button, Icon, Typography} from "@mui/material";
+import {Box, Icon, Typography} from "@mui/material";
 import {useEffect, useMemo, useState} from "react";
-import {useNavigate, useParams} from "react-router-dom";
-import {setTitlePage} from "../../../TitleHeaderConfigurator.tsx";
 import {
     usePermisActions,
     usePermisMetaExpedientNodeCreate,
@@ -285,11 +281,7 @@ const PermisMetaExpedientNodeGrid = (props:any) => {
 }
 
 const perspectives = ["PERMISOS"];
-const PermisMetaExpedientGrid = ()=> {
-    const {t} = useTranslation();
-    const { id } = useParams();
-    const navigate = useNavigate();
-
+const PermisMetaExpedientGrid = ({id}:any)=> {
     const {
         isReady: apiIsReady,
         getOne: apiGetOne,
@@ -309,27 +301,54 @@ const PermisMetaExpedientGrid = ()=> {
         }
     }, [apiIsReady, id]);
 
-    useEffect(() => {
-        setTitlePage('page.user.menu.procedimentPermis', {nom: entity?.nom})
-    }, [entity]);
-
-    return <GridPage>
-        <Load value={entity}>
-            <ScreenFrame icon={icons.permis} title={t('page.user.menu.procedimentPermis', {nom: entity?.nom})}
-                      actions={<Button variant="outlined" onClick={()=>navigate('/metaExpedient')}>
-                          <Icon>arrow_back</Icon>
-                          {t('common.back')}
-                      </Button>}>
-                {(entity?.procedimentComu || entity?.errorPermisos) &&
-                    <PermisMetaExpedientOrganGrid id={id} esErronea={!entity?.procedimentComu && entity?.errorPermisos}/>
-                }
-                {(!entity?.procedimentComu || entity?.errorPermisos) &&
-                    <Box sx={{mt: entity?.errorPermisos ? 3 : 0}}>
-                        <PermisMetaExpedientNodeGrid id={id} esErronea={entity?.procedimentComu && entity?.errorPermisos}/>
-                    </Box>
-                }
-            </ScreenFrame>
-        </Load>
-    </GridPage>
+    return <Load value={entity}>
+        {/*<ScreenFrame icon={icons.permis} title={t('page.user.menu.procedimentPermis', {nom: entity?.nom})}*/}
+        {/*          actions={<Button variant="outlined" onClick={()=>navigate('/metaExpedient')}>*/}
+        {/*              <Icon>arrow_back</Icon>*/}
+        {/*              {t('common.back')}*/}
+        {/*          </Button>}>*/}
+            {(entity?.procedimentComu || entity?.errorPermisos) &&
+                <PermisMetaExpedientOrganGrid id={id} esErronea={!entity?.procedimentComu && entity?.errorPermisos}/>
+            }
+            {(!entity?.procedimentComu || entity?.errorPermisos) &&
+                <Box sx={{mt: entity?.errorPermisos ? 3 : 0}}>
+                    <PermisMetaExpedientNodeGrid id={id} esErronea={entity?.procedimentComu && entity?.errorPermisos}/>
+                </Box>
+            }
+        {/*</ScreenFrame>*/}
+    </Load>
 }
-export default PermisMetaExpedientGrid;
+const usePermisMetaExpedientGrid = (refresh?: () => void) => {
+    const {t} = useTranslation();
+    const [entity, setEntity] = useState<any>();
+    const [open, setOpen] = useState<any>();
+
+    const handleShow = (row:any) => {
+        setEntity(row);
+        setOpen(true);
+    }
+    const handleClose = () => {
+        setEntity(undefined);
+        setOpen(false);
+        refresh?.();
+    }
+
+    const dialog =
+        <MuiDialog
+            open={open}
+            closeCallback={handleClose}
+            title={t('page.user.menu.procedimentPermis', {nom: entity?.nom})}
+            componentProps={{ fullWidth: true, maxWidth: 'xl' }}
+        >
+            <Load value={entity}>
+                <PermisMetaExpedientGrid id={entity?.id}/>
+            </Load>
+        </MuiDialog>
+
+    return {
+        handleShow,
+        handleClose,
+        dialog,
+    }
+}
+export default usePermisMetaExpedientGrid;

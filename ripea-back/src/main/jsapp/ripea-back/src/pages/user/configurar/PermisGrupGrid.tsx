@@ -1,16 +1,14 @@
 import {useTranslation} from "react-i18next";
 import {
-    GridPage,
+    MuiDialog,
     useMuiDataGridApiRef,
 } from "reactlib";
-import {ScreenFrame} from "../../../components/ScreenFrame.tsx";
-import {icons} from "../../../util/icons.ts";
 import StyledMuiGrid, {ToolbarButton} from "../../../components/StyledMuiGrid.tsx";
-import {useEffect} from "react";
-import {useParams} from "react-router-dom";
+import {useEffect, useState} from "react";
 import {setTitlePage} from "../../../TitleHeaderConfigurator.tsx";
 import {usePermisGrupCreate, usePermisActions} from "../actions/ModifyPermis.tsx";
 import {PermisSidCell} from '@src/components/PersonaCell.tsx';
+import Load from "@src/components/Load.tsx";
 
 const sortModel: any = [{field: 'sid', sort: 'asc'}]
 const columns = [
@@ -25,9 +23,8 @@ const columns = [
     },
 ]
 
-const PermisGrupGrid = ()=> {
+const PermisGrupGrid = ({id}:any) => {
     const {t} = useTranslation();
-    const { id } = useParams();
     const gridApiRef = useMuiDataGridApiRef();
 
     const refresh = () => {
@@ -52,32 +49,63 @@ const PermisGrupGrid = ()=> {
         setTitlePage('page.user.menu.grupPermis')
     }, []);
 
-    return <GridPage>
-        <ScreenFrame icon={icons.permis} title={t('page.user.menu.grupPermis')}>
-            <StyledMuiGrid
-                apiRef={gridApiRef}
-                resourceName={"aclSidResource"}
-                persistentStateActive={false}
-                popupEditUpdateActive
-                columns={columns}
-                sortModel={sortModel}
-                namedQueries={[`GRUP#${id}`]}
-                perspectives={[`PERMISION#GRUP#${id}`]}
-                rowAdditionalActions={actions}
-                toolbarElementsWithPositions={[
-                    {
-                        position: 3,
-                        element: <ToolbarButton 
-                            title={t('common.nouPermis')}
-                            icon={'add'}
-                            onClick={()=>handelCreate(id)}
-                            color={'primary'}>{t('common.nouPermis')}</ToolbarButton>,
-                    },
-                ]}
-                toolbarHideCreate
-            />
-        </ScreenFrame>
+    return <>
+        <StyledMuiGrid
+            apiRef={gridApiRef}
+            resourceName={"aclSidResource"}
+            persistentStateActive={false}
+            popupEditUpdateActive
+            columns={columns}
+            sortModel={sortModel}
+            namedQueries={[`GRUP#${id}`]}
+            perspectives={[`PERMISION#GRUP#${id}`]}
+            rowAdditionalActions={actions}
+            toolbarElementsWithPositions={[
+                {
+                    position: 3,
+                    element: <ToolbarButton
+                        title={t('common.nouPermis')}
+                        icon={'add'}
+                        onClick={()=>handelCreate(id)}
+                        color={'primary'}>{t('common.nouPermis')}</ToolbarButton>,
+                },
+            ]}
+            toolbarHideCreate
+        />
         {contentCreate}
-    </GridPage>
+    </>
 }
-export default PermisGrupGrid;
+const usePermisGrupGrid = (refresh?: () => void) => {
+    const {t} = useTranslation();
+    const [entity, setEntity] = useState<any>();
+    const [open, setOpen] = useState<any>();
+
+    const handleShow = (row:any) => {
+        setEntity(row);
+        setOpen(true);
+    }
+    const handleClose = () => {
+        setEntity(undefined);
+        setOpen(false);
+        refresh?.();
+    }
+
+    const dialog =
+        <MuiDialog
+            open={open}
+            closeCallback={handleClose}
+            title={`${t('page.user.menu.grupPermis')}: ${entity?.descripcio}`}
+            componentProps={{ fullWidth: true, maxWidth: 'xl' }}
+        >
+            <Load value={entity}>
+                <PermisGrupGrid id={entity?.id}/>
+            </Load>
+        </MuiDialog>
+
+    return {
+        handleShow,
+        handleClose,
+        dialog,
+    }
+}
+export default usePermisGrupGrid;

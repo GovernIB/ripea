@@ -1,16 +1,11 @@
 import {useTranslation} from "react-i18next";
 import {
-    GridPage,
     MuiDialog,
-    useMuiDataGridApiRef, useResourceApiService,
+    useMuiDataGridApiRef,
 } from "reactlib";
-import {ScreenFrame} from "../../../components/ScreenFrame.tsx";
-import {icons} from "../../../util/icons.ts";
 import StyledMuiGrid, {ToolbarButton} from "../../../components/StyledMuiGrid.tsx";
-import {Button, Icon} from "@mui/material";
-import {useEffect, useState} from "react";
-import {useNavigate, useParams} from "react-router-dom";
-import {setTitlePage} from "../../../TitleHeaderConfigurator.tsx";
+import {Icon} from "@mui/material";
+import {useState} from "react";
 import {
     usePermisActions,
     usePermisOrganGestorCreate,
@@ -82,28 +77,9 @@ const columns = [
 
 // Contingut de la graella de permisos d'un òrgan gestor, reutilitzable tant en una pàgina
 // pròpia (ruta /organgestor/:id/permis) com dins d'una finestra modal.
-export const PermisOrganGestorContent = ({id, onEntityChange}: {id: string, onEntityChange?: (entity:any) => void}) => {
+export const PermisOrganGestorContent = ({id}: {id: string}) => {
     const {t} = useTranslation();
     const gridApiRef = useMuiDataGridApiRef();
-
-    const {
-        isReady: apiIsReady,
-        getOne: apiGetOne,
-    } = useResourceApiService('organGestorResource');
-    const [entity, setEntity] = useState<any>();
-
-    useEffect(() => {
-        if(apiIsReady && id){
-            apiGetOne(id)
-                .then((app) => setEntity(app))
-        } else {
-            setEntity(undefined)
-        }
-    }, [apiIsReady, id]);
-
-    useEffect(() => {
-        onEntityChange?.(entity)
-    }, [entity]);
 
     const refresh = () => {
         gridApiRef?.current?.refresh?.();
@@ -130,7 +106,7 @@ export const PermisOrganGestorContent = ({id, onEntityChange}: {id: string, onEn
         },
     ]
 
-    return <Load value={entity}>
+    return <Load value={id}>
         <StyledMuiGrid
             apiRef={gridApiRef}
             resourceName={"aclSidResource"}
@@ -156,53 +132,31 @@ export const PermisOrganGestorContent = ({id, onEntityChange}: {id: string, onEn
     </Load>
 }
 
-const PermisOrganGestorGrid = ()=> {
-    const {t} = useTranslation();
-    const { id } = useParams();
-    const navigate = useNavigate();
-    const [entity, setEntity] = useState<any>();
-
-    useEffect(() => {
-        setTitlePage('page.user.menu.organPermis', {nom: entity?.nom})
-    }, [entity]);
-
-    return <GridPage>
-        <ScreenFrame icon={icons.permis} title={t('page.user.menu.organPermis', {nom: entity?.nom})}
-                      actions={<Button variant="outlined" onClick={()=>navigate('/organgestor')}>
-                          <Icon>arrow_back</Icon>
-                          {t('common.back')}
-                      </Button>}>
-            {id && <PermisOrganGestorContent id={id} onEntityChange={setEntity}/>}
-        </ScreenFrame>
-    </GridPage>
-}
-export default PermisOrganGestorGrid;
-
 // Finestra modal amb els permisos d'un òrgan gestor, per obrir-la sense sortir de la pantalla
 // de llistat (evita perdre la pàgina/vista/scroll en tornar).
 export const useOrganGestorPermisDialog = (refresh?: () => void) => {
     const {t} = useTranslation();
-    const [organGestorId, setOrganGestorId] = useState<string>();
+    const [open, setOpen] = useState<any>();
     const [entity, setEntity] = useState<any>();
 
-    const handleShow = (id:string) => {
-        setEntity(undefined);
-        setOrganGestorId(id);
+    const handleShow = (entity:any) => {
+        setEntity(entity);
+        setOpen(true);
     }
     const handleClose = () => {
-        setOrganGestorId(undefined);
         setEntity(undefined);
+        setOpen(false);
         refresh?.();
     }
 
     const dialog =
         <MuiDialog
-            open={!!organGestorId}
+            open={open}
             closeCallback={handleClose}
             title={t('page.user.menu.organPermis', {nom: entity?.nom})}
             componentProps={{ fullWidth: true, maxWidth: 'xl' }}
         >
-            {organGestorId && <PermisOrganGestorContent id={organGestorId} onEntityChange={setEntity}/>}
+            <PermisOrganGestorContent id={entity?.id}/>
         </MuiDialog>
 
     return {

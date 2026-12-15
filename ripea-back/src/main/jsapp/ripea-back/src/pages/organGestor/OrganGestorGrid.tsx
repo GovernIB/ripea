@@ -82,7 +82,7 @@ const OrganGestorGrid = () => {
                 sortable: false,
                 flex: 0.2,
                 renderCell: (params: any) => (
-                    <PermisosButton numPermisos={params?.row?.numPermisos} onClick={() => handleShowPermis(params?.row?.id)} />
+                    <PermisosButton numPermisos={params?.row?.numPermisos} onClick={() => handleShowPermis(params?.row)} />
                 ),
             },
         ],

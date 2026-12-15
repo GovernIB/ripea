@@ -22,6 +22,7 @@ import useActualitzar from "./actions/Actualitzar.tsx";
 import {useSessionContext} from "../../components/SessionStorageContext.tsx";
 import Load from "../../components/Load.tsx";
 import {useConfirmDialogButtons} from "@src/util/buttonsOverride.tsx";
+import usePermisMetaExpedientGrid from "@src/pages/user/configurar/PermisMetaExpedientGrid.tsx";
 
 // Form
 export const MetaExpedientForm = ({ isAdmin }: any) => {
@@ -143,6 +144,8 @@ const MetaExpedientGrid = () => {
     const refresh = () => {
         apiRef?.current?.refresh?.();
     }
+
+    const {handleShow, dialog} = usePermisMetaExpedientGrid(refresh);
 
     const readOnly = useMemo(() => {
         return rol.isRevisor || rol.isAdminLectura
@@ -282,7 +285,7 @@ const MetaExpedientGrid = () => {
                             numPermisos={params?.row?.numPermisos}
                             error={params?.row?.errorPermisos}
                             title={params?.row?.errorPermisos ? t('page.metaExpedient.alert.errorPermisos') : undefined}
-                            to={`/metaExpedient/${params?.row?.id}/permis`}
+                            onClick={() => handleShow(params?.row)}
                         />
                     ),
                 },
@@ -395,6 +398,7 @@ const MetaExpedientGrid = () => {
             {contentActualitzar}
             {components}
         </ScreenFrame>
+        {dialog}
     </GridPage>
 }
 export default MetaExpedientGrid;

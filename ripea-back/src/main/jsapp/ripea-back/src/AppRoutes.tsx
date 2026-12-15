@@ -29,10 +29,6 @@ import MetaExpedientGrid from "./pages/metaExpedient/MetaExpedientGrid.tsx";
 import GrupGrid from "./pages/user/configurar/GrupGrid.tsx";
 import OrganGestorGrid from "./pages/organGestor/OrganGestorGrid.tsx";
 import TipusDocumentalGrid from "./pages/user/configurar/TipusDocumentalGrid.tsx";
-import PermisEntitatGrid from "./pages/user/configurar/PermisEntitatGrid.tsx";
-import PermisGrupGrid from "./pages/user/configurar/PermisGrupGrid.tsx";
-import PermisOrganGestorGrid from "./pages/user/configurar/PermisOrganGestorGrid.tsx";
-import PermisMetaExpedientGrid from "./pages/user/configurar/PermisMetaExpedientGrid.tsx";
 import AdjuntarAnnexosPendentsGrid from "./pages/user/accionsMassives/AdjuntarAnnexosPendentsGrid.tsx";
 import DominiGrid from "./pages/user/configurar/DominiGrid.tsx";
 import MetaDadaGrid from "./pages/metaExpedient/details/elements/MetaDadaGrid.tsx";
@@ -153,7 +149,7 @@ const AppRoutes: React.FC = () => {
 
         <Route element={<ProtectedRoute allowedRoles={[rols.SUPER]} />}>
             <Route path={"entitat"} element={<EntitatGrid />} />
-            <Route path={"entitat/:id/permis"} element={<PermisEntitatGrid/>} />
+            {/*<Route path={"entitat/:id/permis"} element={<PermisEntitatGrid/>} />*/}
             <Route path={"entitat/:id/configurar"} element={<PropietatsByEntitat/>} />
             <Route path={"avis"} element={<AvisGrid/>} />
             <Route path={"pinbalServei"} element={<ServeiPinbalGrid/>} />
@@ -204,7 +200,7 @@ const AppRoutes: React.FC = () => {
         {/* Configurar */}
         <Route element={<ProtectedRoute allowedRoles={[rols.ADMIN, rols.ADMIN_LECTURA, rols.ORGAN_ADMIN, rols.DISSENY, rols.REVISIO]} />}>
             <Route path="metaExpedient" element={<MetaExpedientGrid/>} />
-            <Route path="metaExpedient/:id/permis" element={<PermisMetaExpedientGrid/>} />
+            {/*<Route path="metaExpedient/:id/permis" element={<PermisMetaExpedientGrid/>} />*/}
             <Route path="metaExpedient/:id/:element" element={<MetaExpedientElements/>} />
             <Route path="expedientEstat/:id" element={<MetaExpedientElements/>} />
             <Route path="metaExpedient/:id/tasca/:tascaId/validacio" element={<MetaExpedientTascaValidacioGrid/>} />
@@ -212,13 +208,13 @@ const AppRoutes: React.FC = () => {
         </Route>
         <Route element={<ProtectedRoute allowedRoles={[rols.ADMIN, rols.ORGAN_ADMIN, rols.DISSENY]} />}>
             <Route path="grup" element={<GrupGrid/>} />
-            <Route path="grupPermis/:id/permis" element={<PermisGrupGrid/>} />
+            {/*<Route path="grupPermis/:id/permis" element={<PermisGrupGrid/>} />*/}
         </Route>
         <Route element={<ProtectedRoute allowedRoles={[rols.ADMIN]} />}>
             <Route path="tipusDocumental" element={<TipusDocumentalGrid/>} />
             <Route path="organgestor" element={<OrganGestorGrid/>} />
-            <Route path="organgestor/:id/permis" element={<PermisOrganGestorGrid/>} />
-            <Route path="permis" element={<PermisEntitatGrid/>} />
+            {/*<Route path="organgestor/:id/permis" element={<PermisOrganGestorGrid/>} />*/}
+            {/*<Route path="permis" element={<PermisEntitatGrid/>} />*/}
             <Route path="domini" element={<DominiGrid/>} />
             <Route element={<ProtectedRoute params={['isUrlInstruccioEnabled']}/>}>
                 <Route path="urlInstruccio" element={<UrlInstruccioGrid/>} />
