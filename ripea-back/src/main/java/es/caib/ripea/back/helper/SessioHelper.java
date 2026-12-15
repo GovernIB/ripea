@@ -2,6 +2,7 @@ package es.caib.ripea.back.helper;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 
 import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.LocaleResolver;
@@ -27,6 +28,8 @@ public class SessioHelper {
 	public static final String SESSION_ATTRIBUTE_MOURE_VISTA = "SessioHelper.moureVista";
 	/** Pàgina pública que informa l'usuari donat de baixa (exclosa de l'interceptor de sessió). */
 	public static final String URL_USUARI_INACTIU = "/public/usuariInactiu";
+	/** Pàgina pública que informa l'usuari que se li està canviant el codi (exclosa de l'interceptor de sessió). */
+	public static final String URL_USUARI_CANVI_CODI = "/public/usuariCanviCodi";
 	
 	private static boolean propietatsInicialitzades = false;
 	private static String capLogo = null;
@@ -45,7 +48,18 @@ public class SessioHelper {
 		String resultat = null;
 		
 		if (request.getUserPrincipal() != null && !request.getServletPath().startsWith("/error")) {
-			
+
+			if (aplicacioService.isUsuariActualBloquejatPerCanviCodi()) {
+				// Canvi de codi d'usuari en curs, com a codi antic o com a nou: no pot fer res fins que acabi. Es comprova
+				// a cada petició, també amb una sessió ja oberta. S'invalida la sessió de RIPEA (no la de Keycloak, que
+				// és de totes les aplicacions) perquè, quan acabi, torni a entrar amb el codi i les dades que toquin.
+				HttpSession sessio = request.getSession(false);
+				if (sessio != null) {
+					sessio.invalidate();
+				}
+				return request.getContextPath() + URL_USUARI_CANVI_CODI;
+			}
+
 			Boolean autenticacioProcessada = (Boolean)request.getSession().getAttribute(SESSION_ATTRIBUTE_AUTH_PROCESSADA);
 			UsuariDto usuariActual = null;
 			EntitatDto entitatActual = null;
@@ -133,6 +147,11 @@ public class SessioHelper {
 	/** Indica si la redirecció retornada per processarAutenticacio és la de l'usuari donat de baixa. */
 	public static boolean isRedireccioUsuariInactiu(HttpServletRequest request, String redireccio) {
 		return redireccio != null && redireccio.equals(request.getContextPath() + URL_USUARI_INACTIU);
+	}
+
+	/** Indica si la redirecció retornada per processarAutenticacio és la de l'usuari amb un canvi de codi en curs. */
+	public static boolean isRedireccioUsuariCanviCodi(HttpServletRequest request, String redireccio) {
+		return redireccio != null && redireccio.equals(request.getContextPath() + URL_USUARI_CANVI_CODI);
 	}
 
 	/** L'usuari donat de baixa ha de poder tancar la sessió per entrar amb un altre usuari. */

@@ -43,6 +43,14 @@ public interface AplicacioService {
 	public void processarAutenticacioUsuari(boolean comprovaAmbUsuariPlugin) throws NotFoundException;
 
 	/**
+	 * Indica si l'usuari autenticat té un canvi de codi en curs, com a codi antic o com a nou: mentre dura no pot
+	 * fer cap petició. Es consulta a cada petició i no accedeix a la BD: els codis bloquejats es guarden en memòria
+	 * (només val amb un sol node).
+	 */
+	@PermitAll
+	public boolean isUsuariActualBloquejatPerCanviCodi();
+
+	/**
 	 * Obté l'usuari actual.
 	 *
 	 * @return L'usuari actual.
@@ -303,10 +311,12 @@ public interface AplicacioService {
 	/**
 	 * Canvia el codi d'un usuari (crea l'usuari nou o el fusiona amb l'existent) i reassigna les seves dades.
 	 * Els codis es normalitzen (sense espais als extrems i en minúscules). Si després de normalitzar són iguals,
-	 * no fa res i retorna 0.
+	 * no fa res i retorna 0. Mentre dura, els dos usuaris queden bloquejats: no poden fer cap petició i les seves
+	 * execucions massives pendents s'ajornen.
 	 *
 	 * @throws es.caib.ripea.service.intf.exception.ValidationException si algun codi és buit, si el codi antic
-	 *         és el de l'usuari autenticat o si l'usuari antic no existeix.
+	 *         o el nou és el de l'usuari autenticat, si l'usuari antic no existeix, si algun dels dos codis ja té
+	 *         un canvi en curs o si algun dels dos usuaris té execucions massives en curs.
 	 */
 	@PreAuthorize("hasRole('IPA_SUPER')")
 	public Long updateUsuariCodi(String codiAntic, String codiNou);

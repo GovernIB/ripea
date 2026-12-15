@@ -144,6 +144,22 @@ public class UsuariEntity implements Serializable {
 	@Column(name = "baixa_motiu", length = 1024)
 	private String baixaMotiu;
 
+	// Canvi de codi d'usuari (AplicacioServiceImpl.updateUsuariCodi). Són només de lectura per a l'entitat i les
+	// escriu UsuariRepository amb consultes pròpies: una instància carregada abans de bloquejar l'usuari i desada
+	// després esborraria el bloqueig.
+	/** Només a l'usuari antic i mentre dura el canvi: codi al qual es canvia. Bloqueja els dos codis. */
+	@Column(name = "codi_nou", length = 64, insertable = false, updatable = false)
+	private String codiNou;
+
+	/** A l'usuari antic, inici del canvi en curs (el bloqueig caduca sol); a l'usuari nou, data del canvi fet. */
+	@Column(name = "data_canvi_codi", insertable = false, updatable = false)
+	@Temporal(TemporalType.TIMESTAMP)
+	private Date dataCanviCodi;
+
+	/** A l'usuari nou, codi que tenia abans del canvi. */
+	@Column(name = "codi_antic", length = 64, insertable = false, updatable = false)
+	private String codiAntic;
+
 	public ContingutVistaEnumDto getVistaActual() {
 		return vistaActual;
 	}

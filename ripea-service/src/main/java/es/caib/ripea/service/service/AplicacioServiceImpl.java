@@ -9,11 +9,12 @@ import java.util.Properties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.acls.model.AclCache;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.caib.ripea.persistence.entity.DocumentEnviamentInteressatEntity;
@@ -96,6 +97,7 @@ import es.caib.ripea.service.helper.PluginHelper;
 import es.caib.ripea.service.helper.RegistreJustificantHelper;
 import es.caib.ripea.service.helper.RolHelper;
 import es.caib.ripea.service.helper.TipusDocumentalHelper;
+import es.caib.ripea.service.helper.UsuariCanviCodiHelper;
 import es.caib.ripea.service.helper.UsuariHelper;
 import es.caib.ripea.service.helper.UsuarisRefreshHelper;
 import es.caib.ripea.service.intf.config.PropertyConfig;
@@ -126,6 +128,9 @@ public class AplicacioServiceImpl implements AplicacioService {
 
 	@Autowired private UsuariRepository usuariRepository;
 	@Autowired private CacheHelper cacheHelper;
+	@Autowired private UsuariCanviCodiHelper usuariCanviCodiHelper;
+	// Per obrir la transacció pròpia del canvi de codi d'usuari (executarCanviCodi) a través del proxy
+	@Lazy @Autowired private AplicacioServiceImpl self;
 	@Autowired private PluginHelper pluginHelper;
 	@Autowired private ApplicationHelper applicationHelper;
 	@Autowired private ConversioTipusHelper conversioTipusHelper;
@@ -194,7 +199,6 @@ public class AplicacioServiceImpl implements AplicacioService {
     @Autowired private DocumentPortafirmesRepository documentPortafirmesRepository;
     @Autowired private DocumentFirmaPortafirmesHelper firmaPortafirmesHelper;
     @Autowired private AclSidRepository aclSidRepository;
-    @Autowired private AclCache aclCache;
     @Autowired private CertificatRemesaHelper certificatRemesaHelper;
     @Autowired private DocumentNotificacioRepository documentNotificacioRepository;
     @Autowired private RegistreJustificantHelper registreJustificantHelper;
@@ -253,12 +257,23 @@ public class AplicacioServiceImpl implements AplicacioService {
 		}
 	}
 
+	@Override
+	public boolean isUsuariActualBloquejatPerCanviCodi() {
+		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+		return auth != null && usuariCanviCodiHelper.isCodiBloquejat(auth.getName());
+	}
+
 	@Transactional
 	@Override
 	public void processarAutenticacioUsuari(boolean comprovaAmbUsuariPlugin) {
 
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 		String codiUsuariLowerCase = auth.getName().toLowerCase();
+
+		if (usuariCanviCodiHelper.isCodiBloquejat(codiUsuariLowerCase)) {
+			// Canvi de codi en curs: no es pot crear ni modificar cap dels dos usuaris mentre dura
+			throw new ValidationException(messageHelper.getMessage("usuari.canvi.codi.bloquejat"));
+		}
 
 		logger.debug("Processant autenticació (usuariCodi=" + codiUsuariLowerCase + ")");
 		UsuariEntity usuari = usuariRepository.findById(codiUsuariLowerCase).orElse(null);
@@ -592,14 +607,7 @@ public class AplicacioServiceImpl implements AplicacioService {
 	public void evictCachesUsuariActual() {
 		String usuariCodi = SecurityContextHolder.getContext().getAuthentication().getName();
 		logger.debug("Evict de les caches dependents dels rols de l'usuari (usuariCodi=" + usuariCodi + ")");
-		cacheHelper.evictEntitatsAccessiblesUsuari(usuariCodi);
-		cacheHelper.evictFindRolsAmbCodi(usuariCodi);
-		cacheHelper.evictCountAnotacionsPendents(usuariCodi);
-		// La clau d'aquestes caches és {entitatId, usuariCodi}: s'evicta l'entrada de l'usuari per a cada entitat
-		for (Long entitatId : entitatRepository.findAllIds()) {
-			cacheHelper.evictOrganismesEntitatAmbPermis(entitatId, usuariCodi);
-			cacheHelper.evictOrganismesEntitatAmbPermisDisseny(entitatId, usuariCodi);
-		}
+		cacheHelper.evictCachesUsuari(usuariCodi);
 	}
 
 	@Override
@@ -775,10 +783,16 @@ public class AplicacioServiceImpl implements AplicacioService {
 		return pluginHelper.integracioDiagnostic(codi, filtre);
 	}
 
+	 /**
+	  * Canvi de codi d'usuari. Sense transacció: cada fase té la seva (vegeu UsuariCanviCodiHelper).
+	  * 1. Bloqueja els dos codis en una transacció pròpia i confirmada: ni l'un ni l'altre no poden fer cap
+	  *    petició ni executar execucions massives mentre dura.
+	  * 2. Espera el marge perquè acabin les peticions dels dos usuaris que ja estaven en curs.
+	  * 3. Fa el canvi en una altra transacció, que en confirmar-se esborra l'usuari antic i, amb ell, el bloqueig.
+	  * 4. Si no s'ha fet, desfà el bloqueig; si s'ha fet, esborra les caches dels dos codis, ja després del commit.
+	  */
 	 @Override
-	 @Transactional
 	 public Long updateUsuariCodi(String codiAnticEntrada, String codiNouEntrada) {
-		 Long registresModificats = 0l;
 		 // Els codis es desen com els desa el login (en minúscules): un codi nou en majúscules crearia un usuari
 		 // que no coincidiria mai amb el de l'inici de sessió.
 		 String codiAntic = Utils.normalitzarCodiUsuari(codiAnticEntrada);
@@ -789,16 +803,52 @@ public class AplicacioServiceImpl implements AplicacioService {
 		 if (codiAntic.equals(codiNou)) {
 			 // Mateix codi: no hi ha res a canviar. Si es continués, s'acabaria esborrant l'usuari.
 			 logger.info("Canvi de codi d'usuari sense efecte: el codi antic i el nou són el mateix (" + codiAntic + ")");
-			 return registresModificats;
+			 return 0l;
 		 }
 		 String codiUsuariActual = Utils.normalitzarCodiUsuari(SecurityContextHolder.getContext().getAuthentication().getName());
 		 if (codiAntic.equals(codiUsuariActual)) {
 			 throw new ValidationException(messageHelper.getMessage("usuari.antic.es.actual"));
 		 }
-		 UsuariEntity usuariAntic = usuariRepository.findByCodi(codiAntic);
-		 if (usuariAntic == null) {
-			 throw new ValidationException(messageHelper.getMessage("usuari.antic.not.found"));
+		 if (codiNou.equals(codiUsuariActual)) {
+			 // El bloqueig del codi nou deixaria fora de l'aplicació qui fa el canvi
+			 throw new ValidationException(messageHelper.getMessage("usuari.nou.es.actual"));
 		 }
+		 UsuariCanviCodiHelper.Bloqueig bloqueig = usuariCanviCodiHelper.bloquejar(codiAntic, codiNou);
+		 usuariCanviCodiHelper.activarBloqueig(bloqueig);
+		 boolean fet = false;
+		 try {
+			 Thread.sleep(UsuariCanviCodiHelper.MARGE_MS);
+			 Long registresModificats = self.executarCanviCodi(bloqueig);
+			 fet = true;
+			 usuariCanviCodiHelper.netejarCachesCanviFet(bloqueig);
+			 return registresModificats;
+		 } catch (InterruptedException ex) {
+			 Thread.currentThread().interrupt();
+			 throw new RuntimeException("S'ha interromput el canvi de codi d'usuari " + codiAntic + " -> " + codiNou, ex);
+		 } finally {
+			 if (!fet) {
+				 try {
+					 usuariCanviCodiHelper.desbloquejar(bloqueig);
+				 } catch (Exception ex) {
+					 logger.error("No s'ha pogut desfer el bloqueig del canvi de codi d'usuari " + codiAntic + " -> " + codiNou
+							 + ": caducarà sol als " + (UsuariCanviCodiHelper.CADUCITAT_MS / 60000) + " minuts", ex);
+				 }
+			 }
+			 usuariCanviCodiHelper.desactivarBloqueig(bloqueig);
+		 }
+	 }
+
+	 /**
+	  * Transacció del canvi de codi (només per a updateUsuariCodi, a través del proxy). Si queda alguna taula amb
+	  * FK cap a l'usuari antic sense actualitzar, en esborrar-lo falla el commit i no s'aplica res.
+	  */
+	 @Transactional(propagation = Propagation.REQUIRES_NEW, timeout = UsuariCanviCodiHelper.TIMEOUT_CANVI_S)
+	 public Long executarCanviCodi(UsuariCanviCodiHelper.Bloqueig bloqueig) {
+		 String codiAntic = bloqueig.getCodiAntic();
+		 String codiNou = bloqueig.getCodiNou();
+		 usuariCanviCodiHelper.comprovarAbansDelCanvi(bloqueig);
+		 Long registresModificats = 0l;
+		 UsuariEntity usuariAntic = usuariRepository.findByCodi(codiAntic);
 		 createOrUpdateUsuari(codiNou, usuariAntic);
 		 //Actualitzam la informació de auditoria de les taules:
 		 registresModificats += updateUsuariAuditoria(codiAntic, codiNou);
@@ -808,14 +858,9 @@ public class AplicacioServiceImpl implements AplicacioService {
 		 registresModificats += updateUsuariReferencies(codiAntic, codiNou);
 		 //Eliminam l'usuari antic
 		 usuariRepository.delete(usuariAntic);
-		 //Netejam caches per que es tornin a consultar les dades la proxima vegada.
-		 cacheHelper.evictEntitatsAccessiblesUsuari(codiAntic);
-		 cacheHelper.evictEntitatsAccessiblesUsuari(codiNou);
-		 cacheHelper.evictAllReadAclById();
-		 cacheHelper.evictFindRolsAmbCodi(codiAntic);
-		 cacheHelper.evictFindRolsAmbCodi(codiNou);
-		 aclCache.clearCache();
-		return registresModificats;
+		 // Historial a l'usuari nou. L'esborrat de l'antic, que es fa efectiu aquí, treu el bloqueig dels dos codis.
+		 usuariCanviCodiHelper.registrarCanviFet(bloqueig);
+		 return registresModificats;
 	 }
 
 	 private Long updateUsuariAuditoria(String codiAntic, String codiNou) {

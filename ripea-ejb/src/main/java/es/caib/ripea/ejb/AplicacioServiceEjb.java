@@ -6,8 +6,8 @@ import java.util.Properties;
 import javax.annotation.security.PermitAll;
 import javax.annotation.security.RolesAllowed;
 import javax.ejb.Stateless;
-
-import org.jboss.ejb3.annotation.TransactionTimeout;
+import javax.ejb.TransactionAttribute;
+import javax.ejb.TransactionAttributeType;
 
 import es.caib.ripea.ejb.base.AbstractServiceEjb;
 import es.caib.ripea.service.intf.dto.DiagnosticFiltreDto;
@@ -52,6 +52,14 @@ public class AplicacioServiceEjb extends AbstractServiceEjb<AplicacioService> im
 	@PermitAll
 	public void processarAutenticacioUsuari(boolean comprovaAmbUsuariPlugin) {
 		delegateService.processarAutenticacioUsuari(comprovaAmbUsuariPlugin);
+	}
+
+	/** Es crida a cada petició i normalment no accedeix a la BD: no cal obrir cap transacció. */
+	@Override
+	@PermitAll
+	@TransactionAttribute(TransactionAttributeType.SUPPORTS)
+	public boolean isUsuariActualBloquejatPerCanviCodi() {
+		return delegateService.isUsuariActualBloquejatPerCanviCodi();
 	}
 
 	@Override
@@ -339,10 +347,14 @@ public class AplicacioServiceEjb extends AbstractServiceEjb<AplicacioService> im
 		return delegateService.integracioDiagnostic(codi, filtre);
 	}
 
-	/** Timeout propi (en segons) per a la transacció del canvi de codi, com el jboss.xml de la versió 0.9. */
+	/**
+	 * Sense transacció: el servei n'obre una per fase (bloqueig confirmat abans del canvi, i el canvi amb el seu
+	 * timeout). Si s'unissin a una transacció de l'EJB, el bloqueig no el veuria ningú fins al final, i la de l'EJB
+	 * caducaria mentre espera el canvi.
+	 */
 	@Override
 	@RolesAllowed({ "IPA_SUPER" })
-	@TransactionTimeout(value = 1200)
+	@TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
 	public Long updateUsuariCodi(String codiAntic, String codiNou) {
 		return delegateService.updateUsuariCodi(codiAntic, codiNou);
 	}

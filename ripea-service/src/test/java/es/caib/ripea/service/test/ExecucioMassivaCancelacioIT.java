@@ -193,7 +193,8 @@ public class ExecucioMassivaCancelacioIT extends BaseServiceIT {
                 ExecucioMassivaProcesEstatDto.PENDENT,
                 ExecucioMassivaProcesEstatDto.EN_CURS,
                 "node2",
-                new Date(ara.getTime() + 1000));
+                new Date(ara.getTime() + 1000),
+                ara);
 
         assertThat(reclamades).isEqualTo(1);
         assertThat(recarregar(id).getNode()).isEqualTo("node2");
@@ -213,6 +214,7 @@ public class ExecucioMassivaCancelacioIT extends BaseServiceIT {
                 ExecucioMassivaProcesEstatDto.EN_CURS,
                 "node1",
                 new Date(ara.getTime() - 300000),
+                ara,
                 PageRequest.of(0, 50));
 
         assertThat(ids).contains(pendent).doesNotContain(cancelada, finalitzada);
@@ -266,7 +268,8 @@ public class ExecucioMassivaCancelacioIT extends BaseServiceIT {
                 ExecucioMassivaProcesEstatDto.PENDENT,
                 ExecucioMassivaProcesEstatDto.EN_CURS,
                 node,
-                new Date(ara.getTime() - 300000));
+                new Date(ara.getTime() - 300000),
+                ara);
         entityManager.flush();
         entityManager.clear();
         return reclamades;

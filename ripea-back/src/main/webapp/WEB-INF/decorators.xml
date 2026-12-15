@@ -11,6 +11,7 @@
 		<pattern>*/tag*</pattern>
 		<pattern>*/react*</pattern>
 		<pattern>/public/usuariInactiu*</pattern>
+		<pattern>/public/usuariCanviCodi*</pattern>
 	</excludes>
 	<decorator name="senseCapNiPeus" page="senseCapNiPeus.jsp">
 		<pattern>/scanweb*</pattern>

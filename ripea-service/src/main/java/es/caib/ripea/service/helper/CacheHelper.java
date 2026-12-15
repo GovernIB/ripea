@@ -18,6 +18,7 @@ import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.acls.model.Acl;
@@ -112,6 +113,8 @@ public class CacheHelper {
 	@Autowired private MutableAclService aclService;
 	@Autowired private EventHelper eventHelper;
 	@Autowired private CacheManager cacheManager;
+	// Per cridar els mètodes @CacheEvict d'aquesta mateixa classe a través del proxy
+	@Lazy @Autowired private CacheHelper self;
 	
 	private PluginHelper pluginHelper;
 	@Autowired
@@ -205,6 +208,21 @@ public class CacheHelper {
 	public void evictAllOrganismesEntitatAmbPermis() {}
 	@CacheEvict(value = "findOrganismesEntitatAmbPermisDisseny", key="{#entitatId, #usuariCodi}")
 	public void evictOrganismesEntitatAmbPermisDisseny(Long entitatId, String usuariCodi) {}
+
+	/**
+	 * Esborra en aquest node les caches que depenen dels rols i dels permisos de l'usuari. Les fa servir l'inici
+	 * de sessió (els rols poden haver canviat a Keycloak) i el canvi de codi d'usuari, per als dos codis.
+	 */
+	public void evictCachesUsuari(String usuariCodi) {
+		self.evictEntitatsAccessiblesUsuari(usuariCodi);
+		self.evictFindRolsAmbCodi(usuariCodi);
+		self.evictCountAnotacionsPendents(usuariCodi);
+		// La clau d'aquestes caches és {entitatId, usuariCodi}: s'evicta l'entrada de l'usuari per a cada entitat
+		for (Long entitatId : entitatRepository.findAllIds()) {
+			self.evictOrganismesEntitatAmbPermis(entitatId, usuariCodi);
+			self.evictOrganismesEntitatAmbPermisDisseny(entitatId, usuariCodi);
+		}
+	}
 	
 	//Metode de encapsulament, ja que el metode send comanda podria donar errors de connexio
 	//i en tal cas el metode no quedaria cacheat si incloem la crida a comanda dins el metode anotat amb "Cacheable"

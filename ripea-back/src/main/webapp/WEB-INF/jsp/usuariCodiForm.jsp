@@ -116,6 +116,11 @@
 								lineRow.find('.status-icon').removeClass('fa-spinner fa-spin').addClass('fa-times text-danger');
 								lineRow.find('.result').append('<span class="result-info text-danger"><spring:message code="usuari.antic.es.actual"/></span>');
 								processNextLine(index + 1);								
+							} else if (usuariActualCodi==codiNou) {
+								// El bloqueig del codi nou mentre dura el canvi deixaria fora qui el fa
+								lineRow.find('.status-icon').removeClass('fa-spinner fa-spin').addClass('fa-times text-danger');
+								lineRow.find('.result').append('<span class="result-info text-danger"><spring:message code="usuari.nou.es.actual"/></span>');
+								processNextLine(index + 1);
 							} else if (response.usuariNouExists) {
 								// Codi nou ja existeix
 								confirmAction('usuari.nou.exists', codiAntic, codiNou, function () {
