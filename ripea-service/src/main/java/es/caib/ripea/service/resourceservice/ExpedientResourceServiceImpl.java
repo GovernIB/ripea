@@ -380,6 +380,11 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
      * filtres opcionals «(:esNull... = true or ...)» van com a variables d'enllaç i Oracle no els pot descartar en
      * preparar el pla. Amb el volum de RIPEA_PERF (16/12/2026) la consulta passava de 28 s i la llista sempre sortia
      * amb temps esgotat; la mateixa SQL sense aquests filtres en tarda ~6.
+     *
+     * No es carrega el procediment amb LEFT JOIN FETCH: amb aquest join, preparar el pla (hard parse) d'aquesta
+     * consulta costava 23-28 s a Oracle (sense, 3,5 s) i el límit de temps la cancel·lava abans d'acabar de
+     * preparar-lo, de manera que el pla no quedava mai guardat. El nom del procediment surt de la fórmula
+     * metaExpedientNom de la mateixa select.
      */
     @Override
     @Transactional(readOnly = true)
@@ -393,8 +398,7 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
                 ExpedientResourceEntity.class,
                 tancables,
                 (root, cb) -> Arrays.asList(cb.asc(root.get("createdDate")), cb.asc(root.get("id"))),
-                maxim,
-                ExpedientResource.Fields.metaExpedient).stream()
+                maxim).stream()
                 .map(fila)
                 .collect(Collectors.toList());
     }
