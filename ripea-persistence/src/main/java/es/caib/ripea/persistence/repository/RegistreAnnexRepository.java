@@ -84,6 +84,9 @@ public interface RegistreAnnexRepository extends JpaRepository<RegistreAnnexEnti
 			@Param("expedient") ExpedientEntity expedient,
 			Pageable pageable);	
 
+	// El llistat REACT d'annexos pendents de processar aplica aquestes mateixes condicions amb una Specification
+	// (RegistreAnnexResourceServiceImpl.annexosPendentsProcessarSpecification). Si se'n canvia alguna, cal canviar-la
+	// també allà.
 	@Query(	"select " +
 			"    a.id " +
 			"from " +

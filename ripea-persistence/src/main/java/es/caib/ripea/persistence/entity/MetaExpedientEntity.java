@@ -1,6 +1,3 @@
-/**
- * 
- */
 package es.caib.ripea.persistence.entity;
 
 import java.util.ArrayList;
@@ -26,6 +23,7 @@ import javax.persistence.UniqueConstraint;
 
 import org.apache.commons.lang3.StringUtils;
 import javax.persistence.ForeignKey;
+import org.hibernate.annotations.BatchSize;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import es.caib.ripea.service.intf.config.BaseConfig;
@@ -107,6 +105,9 @@ public class MetaExpedientEntity extends MetaNodeEntity {
     @Column(name = "gestio_amb_grups_activa", nullable = false)
     private boolean gestioAmbGrupsActiva;
     
+	//Es carrega en lots: un llistat de procediments (p. ex. els permesos de les accions massives, 543 a RIPEA_PERF)
+	//feia una consulta de grups per procediment (N+1). Amb el lot, una consulta per cada 100 procediments.
+	@BatchSize(size = 100)
 	@ManyToMany(fetch = FetchType.EAGER)
 	@JoinTable(
 			name = BaseConfig.DB_PREFIX + "metaexpedient_grup",

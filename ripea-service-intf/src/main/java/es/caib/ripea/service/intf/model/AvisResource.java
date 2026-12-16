@@ -48,7 +48,7 @@ public class AvisResource extends BaseAuditableResource<Long> {
     private String missatge;
     @NotNull
     private Date dataInici = Date.from(
-        LocalDate.now().atStartOfDay(ZoneId.of("UTC")).toInstant()
+        LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant()
     );
     private Date dataFinal;
 	private Boolean actiu = true;

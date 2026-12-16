@@ -21,6 +21,10 @@ import '../i18n/i18n';
  * La sessió no es comprova periòdicament: cada consulta allargaria la sessió HTTP i una sessió
  * inactiva no arribaria mai a caducar. Només es detecta amb els 401 de les crides que ja es fan i
  * quan cau la connexió SSE.
+ *
+ * Mentre es canvia el codi de l'usuari, el servidor n'invalida la sessió i respon les crides a l'API amb un
+ * 403 i el codi USUARI_CANVI_CODI (SessioInterceptor): llavors es porta l'usuari a la pàgina pública que ho
+ * explica, des d'on pot tornar a entrar quan hagi acabat.
  */
 
 /**
@@ -30,10 +34,16 @@ import '../i18n/i18n';
 const INICI_SESSIO_KEY = 'ripea.sessioCaducada.intent';
 const INICI_SESSIO_MARGE_MS = 60000;
 
+/** Codi del 403 de l'API mentre es canvia el codi de l'usuari (SessioInterceptor). */
+const CODI_USUARI_CANVI_CODI = 'USUARI_CANVI_CODI';
+/** Pàgina pública de la interfície clàssica que ho explica (SessioHelper.URL_USUARI_CANVI_CODI). */
+const URL_USUARI_CANVI_CODI = 'public/usuariCanviCodi';
+
 let apiBaseUrl: string | undefined;
 let fetchOriginal: typeof window.fetch | undefined;
 let recarregant = false;
 let caducada = false;
+let redirigintCanviCodi = false;
 const subscriptors = new Set<() => void>();
 
 const llegirMarcaIniciSessio = (): number => {
@@ -90,6 +100,17 @@ export const gestionarSenseSessio = () => {
     }
 };
 
+const esCanviCodi = (data: any) => data?.code === CODI_USUARI_CANVI_CODI;
+
+/** Porta l'usuari a la pàgina que explica que se li està canviant el codi. */
+const gestionarCanviCodi = () => {
+    if (redirigintCanviCodi || !apiBaseUrl) {
+        return;
+    }
+    redirigintCanviCodi = true;
+    window.location.href = apiBaseUrl.replace(/\/api$/, '') + '/' + URL_USUARI_CANVI_CODI;
+};
+
 /** S'ha de cridar quan s'ha obtingut l'usuari de la sessió: la recuperació ha anat bé. */
 export const sessioRecuperada = () => escriureMarcaIniciSessio(undefined);
 
@@ -114,6 +135,10 @@ export const comprovarSessio = async (): Promise<boolean> => {
             gestionarSenseSessio();
             return false;
         }
+        if (response.status === 403 && esCanviCodi(await response.json().catch(() => null))) {
+            gestionarCanviCodi();
+            return false;
+        }
         return true;
     } catch {
         return true;
@@ -121,7 +146,7 @@ export const comprovarSessio = async (): Promise<boolean> => {
 };
 
 /**
- * Intercepta els 401 de les crides a l'API, tant les d'axios (Session.tsx i altres) com les de
+ * Intercepta els 401 (i els 403 de canvi de codi) de les crides a l'API, tant les d'axios (Session.tsx i altres) com les de
  * fetch (el client Ketting del ResourceApiProvider de reactlib, que no exposa cap callback
  * d'error). Només s'instal·la una vegada.
  */
@@ -136,12 +161,20 @@ export const instalarDeteccioSenseSessio = (apiUrl: string) => {
         const response = await original(input, init);
         if (response.status === 401 && esUrlApi(getUrlPeticio(input))) {
             gestionarSenseSessio();
+        } else if (response.status === 403 && esUrlApi(getUrlPeticio(input))) {
+            // Es llegeix una còpia: el cos de la resposta el continua llegint qui ha fet la crida
+            response.clone().json()
+                .then((data) => esCanviCodi(data) && gestionarCanviCodi())
+                .catch(() => undefined);
         }
         return response;
     };
     axios.interceptors.response.use(undefined, (error) => {
         if (error?.response?.status === 401 && error?.config && esUrlApi(axios.getUri(error.config))) {
             gestionarSenseSessio();
+        } else if (error?.response?.status === 403 && esCanviCodi(error.response.data)
+                && error?.config && esUrlApi(axios.getUri(error.config))) {
+            gestionarCanviCodi();
         }
         return Promise.reject(error);
     });

@@ -140,6 +140,17 @@ public class UsuariResourceEntity implements ResourceEntity<UsuariResource, Stri
 	@Column(name = "baixa_motiu", length = 1024, insertable = false, updatable = false)
 	private String baixaMotiu;
 
+	// Canvi de codi d'usuari: només lectura (vegeu UsuariEntity). Les escriu UsuariRepository.
+	@Column(name = "codi_nou", length = 64, insertable = false, updatable = false)
+	private String codiNou;
+
+	@Column(name = "data_canvi_codi", insertable = false, updatable = false)
+	@Temporal(TemporalType.TIMESTAMP)
+	private Date dataCanviCodi;
+
+	@Column(name = "codi_antic", length = 64, insertable = false, updatable = false)
+	private String codiAntic;
+
     @Column(name = "codi", insertable = false, updatable = false)
     private String id;
 

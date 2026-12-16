@@ -710,7 +710,9 @@ public interface ExpedientRepository extends JpaRepository<ExpedientEntity, Long
 			@Param("esNullPrioritat") boolean esNullPrioritat,
 			@Param("prioritatEnum") PrioritatEnumDto prioritatEnum);
 
-	/** Expedients que l'acció massiva de tancament permet tancar (veure findIdsExpedientsPerTancamentMassiu). La pantalla d'inici en demana els més antics amb la mateixa consulta (ConsultesInici, amb límit de temps). */
+	// El llistat REACT de tancament massiu aplica aquestes mateixes condicions de documents i metadades amb una
+	// Specification (ExpedientResourceServiceImpl.expedientsTancablesSpecification). Si se'n canvia alguna, cal
+	// canviar-la també allà perquè les dues interfícies retornin els mateixos expedients.
 	String CONSULTA_IDS_EXPEDIENTS_PER_TANCAMENT_MASSIU = "select " +
 			"    e.id " +
 			"from " +

@@ -24,6 +24,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import javax.annotation.PostConstruct;
+import javax.persistence.criteria.Root;
+import javax.persistence.criteria.Subquery;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.hibernate.Hibernate;
@@ -49,8 +51,11 @@ import es.caib.ripea.persistence.entity.MetaDocumentEntity;
 import es.caib.ripea.persistence.entity.MetaExpedientEntity;
 import es.caib.ripea.persistence.entity.OrganGestorEntity;
 import es.caib.ripea.persistence.entity.UsuariEntity;
+import es.caib.ripea.persistence.entity.resourceentity.DadaResourceEntity;
 import es.caib.ripea.persistence.entity.resourceentity.DocumentResourceEntity;
 import es.caib.ripea.persistence.entity.resourceentity.ExpedientResourceEntity;
+import es.caib.ripea.persistence.entity.resourceentity.MetaDadaResourceEntity;
+import es.caib.ripea.persistence.entity.resourceentity.MetaDocumentResourceEntity;
 import es.caib.ripea.persistence.entity.resourceentity.MetaExpedientResourceEntity;
 import es.caib.ripea.persistence.entity.resourcerepository.AlertaResourceRepository;
 import es.caib.ripea.persistence.entity.resourcerepository.DocumentResourceRepository;
@@ -108,6 +113,7 @@ import es.caib.ripea.service.intf.base.model.ResourceReference;
 import es.caib.ripea.service.intf.dto.ArxiuDetallDto;
 import es.caib.ripea.service.intf.dto.CodiValorDto;
 import es.caib.ripea.service.intf.dto.DocumentDto;
+import es.caib.ripea.service.intf.dto.DocumentEstatEnumDto;
 import es.caib.ripea.service.intf.dto.ElementTipusEnumDto;
 import es.caib.ripea.service.intf.dto.EntitatDto;
 import es.caib.ripea.service.intf.dto.ExecucioMassivaContingutDto;
@@ -319,6 +325,8 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 		processedSpecification = appendSpecificationWithAnd(processedSpecification,
 				getSpringFilterSpecification(
 						TempsTraca.mesura("additionalSpringFilter", () -> additionalSpringFilter(filter, namedFilters))));
+		processedSpecification = appendSpecificationWithAnd(processedSpecification,
+				(Specification<P>)TempsTraca.mesura("additionalSpecification", () -> additionalSpecification(namedFilters)));
 
 		if (namedFilters != null) {
 			for (String namedFilter: namedFilters) {
@@ -334,9 +342,16 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 		}
 		Specification<P> finalSpecification = processSpecification(processedSpecification);
 
+		//Les accions massives no fan join amb cap col·lecció (ni els filtres del grid ni els d'additionalSpringFilter
+		//ni els d'additionalSpecification): no hi pot haver files repetides i el DISTINCT no fa falta. A més, el
+		//DISTINCT obliga Oracle a calcular totes les files abans de tallar la pàgina: al tancament massiu (120.000
+		//expedients a RIPEA_PERF, 14/12/2026) la consulta de la pàgina passava de 33 s amb DISTINCT a 7-10 s sense.
+		//Si s'afegeix un filtre sobre una col·lecció a les accions massives, cal tornar a aplicar el DISTINCT.
+		boolean ambDistinct = !Utils.namedQueriesToMap(namedFilters).containsKey("MASSIVE_ACTION_QUERY");
+
 		Specification<P> distinctSpecification = (root, query, criteriaBuilder) -> {
 			if (finalSpecification!=null) {
-				query.distinct(true);
+				query.distinct(ambDistinct);
 				return finalSpecification.toPredicate(root, query, criteriaBuilder);
 			} else {
 				return null;
@@ -524,47 +539,23 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 	            	//El filtre del front nomes inclou estat=OBERT si filtres, no per defecte
 	            	Filter filtreNoTancats = FilterBuilder.and(FilterBuilder.equal(ExpedientResource.Fields.estat, ExpedientEstatEnumDto.OBERT));
 
-	            	//O bé recuperam els expedients directament que es poden tancar segons condicions de documents i metadades. (Ja inclou procediments permesos)
-	            	//O bé recuperam els expedients dels procediments permesos, seria redundant aplicar els dos filtres.
-	            	Filter filtreExpedientsOkTancar = null;
+	            	//Procediments permesos per a l'acció massiva. Amb MASSIVE_ACTION_TANCAR, les condicions de documents
+	            	//i metadades per poder tancar l'expedient les afegeix additionalSpecification dins la mateixa select.
 	            	Filter filtreProcedimentPermesosAccioMass = null;
-	            	if (mapaNamedQueries.containsKey("MASSIVE_ACTION_TANCAR")) {
-
-	            		List<Long> expedientsOkTancarIds = expedientRepository.findIdsExpedientsPerTancamentMassiu(
-	            				entitatEntity,
-	            				nomesAgafats,
-	            				usuariRepository.findByCodi(codiUsuariActual),
-	            				metaExpedientHelper.findPermesosAccioMassiva(entitatEntity.getId(), rolActual),
-	            				true, null, //esNullMetaExpedient
-	            				true, null, //esNullNom
-	            				true, null, //esNullDataInici
-	            				true, null);//esNullDataFi
-
-	            		List<String> okTancarClausulesIn = Utils.getIdsEnGruposMil(expedientsOkTancarIds);
-		            	if (okTancarClausulesIn!=null) {
-		        	        for (String aux: okTancarClausulesIn) {
-		        		        if (aux != null && !aux.isEmpty()) {
-		        		        	filtreExpedientsOkTancar = FilterBuilder.or(filtreExpedientsOkTancar, Filter.parse("id IN (" + aux + ")"));
-		        		        }
-		        	        }
-		            	}
-	            	} else {
-		            	String procedimentId = ExpedientResource.Fields.metaExpedient + ".id";
-		            	List<String> permesosClausulesIn = Utils.getIdsEnGruposMil(procedimentsPermesosAccioMassIds);
-		            	if (permesosClausulesIn!=null) {
-		        	        for (String aux: permesosClausulesIn) {
-		        		        if (aux != null && !aux.isEmpty()) {
-		        		        	filtreProcedimentPermesosAccioMass = FilterBuilder.or(filtreProcedimentPermesosAccioMass, Filter.parse(procedimentId + " IN (" + aux + ")"));
-		        		        }
-		        	        }
-		            	}
+	            	String procedimentId = ExpedientResource.Fields.metaExpedient + ".id";
+	            	List<String> permesosClausulesIn = Utils.getIdsEnGruposMil(procedimentsPermesosAccioMassIds);
+	            	if (permesosClausulesIn!=null) {
+	        	        for (String aux: permesosClausulesIn) {
+	        		        if (aux != null && !aux.isEmpty()) {
+	        		        	filtreProcedimentPermesosAccioMass = FilterBuilder.or(filtreProcedimentPermesosAccioMass, Filter.parse(procedimentId + " IN (" + aux + ")"));
+	        		        }
+	        	        }
 	            	}
 
 	            	Filter filtreAccioMassiva = FilterBuilder.and(
 	            			filtreProcedimentPermesosAccioMass,
 	            			filtreAgafatsUsuariActual,
 	            			filtreFrontAndEntitat,
-	            			filtreExpedientsOkTancar,
 	            			filtreArxiuPendents,
 	            			filtreNoTancats,
 	            			filtreNoEliminats);
@@ -602,6 +593,80 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
     		applicationHelper.stopTimer(sample, "METRICS@Subsystem_Expedient.list", "resultado", "error");
     		throw e;
     	}
+    }
+
+    @Override
+    protected Specification<ExpedientResourceEntity> additionalSpecification(String[] namedQueries) {
+    	Map<String, String> mapaNamedQueries = Utils.namedQueriesToMap(namedQueries);
+    	if (mapaNamedQueries.containsKey("MASSIVE_ACTION_QUERY") && mapaNamedQueries.containsKey("MASSIVE_ACTION_TANCAR")) {
+    		return expedientsTancablesSpecification();
+    	}
+    	return null;
+    }
+
+    /**
+     * Expedients que es poden tancar (acció massiva de tancament). Són les condicions de documents i metadades de
+     * ExpedientRepository.findIdsExpedientsPerTancamentMassiu (JSP), aplicades dins la mateixa select del llistat.
+     * Abans s'obtenien els ids amb aquella consulta i s'afegien al filtre com a "id IN (...)": amb volum (~99.000
+     * expedients a PRO, 11/12/2026) la SQL superava els límits d'Oracle (ORA-00913) i el llistat retornava un 500.
+     * Els "(select count(...)) = 0" i "> 0" de la consulta del JSP aquí són NOT EXISTS i EXISTS (equivalents, però
+     * la base de dades s'atura a la primera fila trobada). Els "not in" interiors es mantenen tal qual per no canviar
+     * el resultat. L'entitat, l'estat obert, no esborrat, els procediments permesos i "només agafats" ja els aplica
+     * additionalSpringFilter. Si es canvia alguna condició, cal canviar-la també a la consulta del JSP.
+     */
+    private Specification<ExpedientResourceEntity> expedientsTancablesSpecification() {
+    	return (root, query, cb) -> {
+    		//Cap document en procés de firma
+    		Subquery<Long> documentsEnFirma = query.subquery(Long.class);
+    		Root<DocumentResourceEntity> documentEnFirma = documentsEnFirma.from(DocumentResourceEntity.class);
+    		documentsEnFirma.select(documentEnFirma.<Long>get("id")).where(
+    				cb.equal(documentEnFirma.get("expedient").get("id"), root.get("id")),
+    				documentEnFirma.get("estat").in(
+    						DocumentEstatEnumDto.FIRMA_PENDENT,
+    						DocumentEstatEnumDto.FIRMA_PENDENT_VIAFIRMA,
+    						DocumentEstatEnumDto.FIRMA_PARCIAL));
+    		//Almenys un document no esborrat
+    		Subquery<Long> documentsNoEsborrats = query.subquery(Long.class);
+    		Root<DocumentResourceEntity> documentNoEsborrat = documentsNoEsborrats.from(DocumentResourceEntity.class);
+    		documentsNoEsborrats.select(documentNoEsborrat.<Long>get("id")).where(
+    				cb.equal(documentNoEsborrat.get("expedient").get("id"), root.get("id")),
+    				cb.equal(documentNoEsborrat.get("esborrat"), 0));
+    		//Cap document sense tipus de document
+    		Subquery<Long> documentsSenseTipus = query.subquery(Long.class);
+    		Root<DocumentResourceEntity> documentSenseTipus = documentsSenseTipus.from(DocumentResourceEntity.class);
+    		documentsSenseTipus.select(documentSenseTipus.<Long>get("id")).where(
+    				cb.equal(documentSenseTipus.get("expedient").get("id"), root.get("id")),
+    				cb.isNull(documentSenseTipus.get("metaDocument")));
+    		//Cap metadada obligatòria i activa del procediment sense valor a l'expedient
+    		Subquery<Long> metaDadesSenseValor = query.subquery(Long.class);
+    		Root<MetaDadaResourceEntity> metaDada = metaDadesSenseValor.from(MetaDadaResourceEntity.class);
+    		Subquery<Long> metaDadesAmbValor = metaDadesSenseValor.subquery(Long.class);
+    		Root<DadaResourceEntity> dada = metaDadesAmbValor.from(DadaResourceEntity.class);
+    		metaDadesAmbValor.select(dada.get("metaDada").<Long>get("id")).where(
+    				cb.equal(dada.get("node").get("id"), root.get("id")));
+    		metaDadesSenseValor.select(metaDada.<Long>get("id")).where(
+    				cb.isTrue(metaDada.<Boolean>get("activa")),
+    				cb.equal(metaDada.get("metaNode").get("id"), root.get("metaNode").get("id")),
+    				metaDada.get("multiplicitat").in(MultiplicitatEnumDto.M_1, MultiplicitatEnumDto.M_1_N),
+    				cb.not(metaDada.get("id").in(metaDadesAmbValor)));
+    		//Cap tipus de document obligatori del procediment sense cap document a l'expedient
+    		Subquery<Long> metaDocumentsSenseDocument = query.subquery(Long.class);
+    		Root<MetaDocumentResourceEntity> metaDocument = metaDocumentsSenseDocument.from(MetaDocumentResourceEntity.class);
+    		Subquery<Long> metaDocumentsAmbDocument = metaDocumentsSenseDocument.subquery(Long.class);
+    		Root<DocumentResourceEntity> documentAmbTipus = metaDocumentsAmbDocument.from(DocumentResourceEntity.class);
+    		metaDocumentsAmbDocument.select(documentAmbTipus.get("metaNode").<Long>get("id")).where(
+    				cb.equal(documentAmbTipus.get("expedient").get("id"), root.get("id")));
+    		metaDocumentsSenseDocument.select(metaDocument.<Long>get("id")).where(
+    				cb.equal(metaDocument.get("metaExpedient").get("id"), root.get("metaExpedient").get("id")),
+    				metaDocument.get("multiplicitat").in(MultiplicitatEnumDto.M_1, MultiplicitatEnumDto.M_1_N),
+    				cb.not(metaDocument.get("id").in(metaDocumentsAmbDocument)));
+    		return cb.and(
+    				cb.not(cb.exists(documentsEnFirma)),
+    				cb.exists(documentsNoEsborrats),
+    				cb.not(cb.exists(documentsSenseTipus)),
+    				cb.not(cb.exists(metaDadesSenseValor)),
+    				cb.not(cb.exists(metaDocumentsSenseDocument)));
+    	};
     }
 
     @Override

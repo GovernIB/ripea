@@ -22,12 +22,15 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import javax.annotation.PostConstruct;
+import javax.persistence.criteria.Root;
+import javax.persistence.criteria.Subquery;
 
 import org.apache.commons.collections4.ListUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.DateUtils;
 import org.fundaciobit.apisib.apifirmasimple.v1.beans.FirmaSimpleStartTransactionRequest;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -120,6 +123,7 @@ import es.caib.ripea.service.intf.dto.ElementTipusEnumDto;
 import es.caib.ripea.service.intf.dto.ExecucioMassivaContingutDto;
 import es.caib.ripea.service.intf.dto.ExecucioMassivaDto;
 import es.caib.ripea.service.intf.dto.ExecucioMassivaTipusDto;
+import es.caib.ripea.service.intf.dto.ExpedientEstatEnumDto;
 import es.caib.ripea.service.intf.dto.FitxerDto;
 import es.caib.ripea.service.intf.dto.InteressatDocumentTipusEnumDto;
 import es.caib.ripea.service.intf.dto.InteressatTipusEnum;
@@ -273,7 +277,7 @@ public class DocumentResourceServiceImpl extends BaseMutableResourceService<Docu
 
         //Filtres opcionals, dependran de la namedQuery
         Filter filtreMetaExpedientsPermesos = null;
-        Filter filtreDocumentsNotArxiuIds = null;
+        Filter filtreAgafats = null;
         Filter filtreEstatDocument = null;
         Filter filtrePfActiu = null;
         Filter filtreExpedientObert = null;
@@ -299,43 +303,34 @@ public class DocumentResourceServiceImpl extends BaseMutableResourceService<Docu
     			mapaNamedQueries.containsKey("MASSIU_PENDENT_ARXIU") ||
     			mapaNamedQueries.containsKey("MASSIU_ENLLAC_CSV")) {
 
+				List<Long> metaExpedientsPermesosIds = new ArrayList<Long>();
+				for (MetaExpedientEntity mex: metaExpedientsPermesos) {
+					metaExpedientsPermesosIds.add(mex.getId());
+				}
+    			String procedimentId = DocumentResource.Fields.expedient + "." + ExpedientResource.Fields.metaExpedient + ".id";
+		    	List<String> permesosClausulesIn = Utils.getIdsEnGruposMil(metaExpedientsPermesosIds);
+		        for (String aux: permesosClausulesIn) {
+			        if (aux != null && !aux.isEmpty()) {
+			        	filtreMetaExpedientsPermesos = FilterBuilder.or(filtreMetaExpedientsPermesos, Filter.parse(procedimentId + " IN (" + aux + ")"));
+			        }
+		        }
+
     			if (mapaNamedQueries.containsKey("MASSIU_PENDENT_ARXIU")) {
-        			
-        			List<Long> idsArxiusPendents = TempsTraca.mesura("documentRepository.findIdsArxiuPendents", () -> documentRepository.findIdsArxiuPendents(
-        					entitat,
-        					metaExpedientsPermesos,
-        					nomesAgafats,
-        					codiUsuariActual,
-        					true, null,
-        					true, null,
-        					true, null,
-        					true, null,
-        					true, null));
-        			
-    		    	List<String> permesosClausulesIn = Utils.getIdsEnGruposMil(idsArxiusPendents);
-    		    	if (permesosClausulesIn!=null) {
-	    		        for (String aux: permesosClausulesIn) {
-	    			        if (aux != null && !aux.isEmpty()) {
-	    			        	filtreDocumentsNotArxiuIds = FilterBuilder.or(filtreDocumentsNotArxiuIds, Filter.parse("id IN (" + aux + ")"));
-	    			        }
-	    		        }
-    		    	}
+
+    				//Mateixes condicions que DocumentRepository.findIdsArxiuPendents (JSP). La condició de document
+    				//pendent de guardar a l'Arxiu (amb la subconsulta d'annexos) l'afegeix additionalSpecification.
+    				String expedientField = DocumentResource.Fields.expedient + ".";
+    				filtreNoEsborrat = FilterBuilder.equal(ContingutResource.Fields.esborrat, 0);
+    				filtreExpedientObert = FilterBuilder.and(
+    						FilterBuilder.equal(expedientField + ContingutResource.Fields.esborrat, 0),
+    						FilterBuilder.equal(expedientField + ExpedientResource.Fields.estat, ExpedientEstatEnumDto.OBERT));
+    				if (nomesAgafats) {
+    					filtreAgafats = FilterBuilder.equal(
+    							expedientField + ExpedientResource.Fields.agafatPer + "." + UsuariResource.Fields.codi,
+    							codiUsuariActual);
+    				}
 
         		} else {
-
-					List<Long> metaExpedientsPermesosIds = new ArrayList<Long>();
-
-					for (MetaExpedientEntity mex: metaExpedientsPermesos) {
-						metaExpedientsPermesosIds.add(mex.getId());
-					}
-
-	    			String procedimentId = DocumentResource.Fields.expedient + "." + ExpedientResource.Fields.metaExpedient + ".id";
-			    	List<String> permesosClausulesIn = Utils.getIdsEnGruposMil(metaExpedientsPermesosIds);
-			        for (String aux: permesosClausulesIn) {
-				        if (aux != null && !aux.isEmpty()) {
-				        	filtreMetaExpedientsPermesos = FilterBuilder.or(filtreMetaExpedientsPermesos, Filter.parse(procedimentId + " IN (" + aux + ")"));
-				        }
-			        }
 
 			        String documentEsborratField = ContingutResource.Fields.esborrat;
 			        filtreNoEsborrat = FilterBuilder.equal(documentEsborratField, 0); //NO BORRAT
@@ -376,7 +371,7 @@ public class DocumentResourceServiceImpl extends BaseMutableResourceService<Docu
 		        Filter resultat = FilterBuilder.and(
 		        		filtreBase, //Entitat (el filtre de l'usuari ja l'aplica la consulta base)
 		        		filtreMetaExpedientsPermesos,
-		        		filtreDocumentsNotArxiuIds,
+		        		filtreAgafats,
 		        		filtreEstatDocument,
 		        		filtreNoEsborrat,
 		        		filtreNoAdjunt,
@@ -391,6 +386,39 @@ public class DocumentResourceServiceImpl extends BaseMutableResourceService<Docu
     	}
         
         return TempsTraca.mesura("Filter.generate", () -> filtreBase.generate());
+    }
+
+    @Override
+    protected Specification<DocumentResourceEntity> additionalSpecification(String[] namedQueries) {
+    	if (Utils.namedQueriesToMap(namedQueries).containsKey("MASSIU_PENDENT_ARXIU")) {
+    		return documentsPendentsArxiuSpecification();
+    	}
+    	return null;
+    }
+
+    /**
+     * Documents pendents de guardar a l'Arxiu: la mateixa condició que DocumentRepository.findIdsArxiuPendents (JSP),
+     * aplicada dins la mateixa select del llistat. Abans s'obtenien els ids amb aquella consulta i s'afegien al filtre
+     * com a "id IN (...)": a PRO (11/12/2026), amb 9.404 documents, cada pàgina tardava entre 49 i 85 s. El "left join"
+     * amb els annexos de la consulta del JSP aquí és un EXISTS (mateix resultat, sense files repetides). Entitat,
+     * document i expedient no esborrats, expedient obert, procediments permesos i "només agafats" ja els aplica
+     * additionalSpringFilter. Si es canvia alguna condició, cal canviar-la també a la consulta del JSP.
+     */
+    private Specification<DocumentResourceEntity> documentsPendentsArxiuSpecification() {
+    	return (root, query, cb) -> {
+    		//Annex d'una anotació que no s'ha pogut moure a l'expedient de l'Arxiu
+    		Subquery<Long> annexosAmbError = query.subquery(Long.class);
+    		Root<RegistreAnnexResourceEntity> annex = annexosAmbError.from(RegistreAnnexResourceEntity.class);
+    		annexosAmbError.select(annex.<Long>get("id")).where(
+    				cb.equal(annex.get("document").get("id"), root.get("id")),
+    				cb.isNotNull(annex.get("error")));
+    		return cb.or(
+    				//Document pujat a RIPEA que no s'ha guardat a l'Arxiu
+    				cb.isNull(root.get("arxiuUuid")),
+    				cb.exists(annexosAmbError),
+    				//Document firmat al Portafirmes, rebut pel callback, que no s'ha guardat a l'Arxiu
+    				cb.isNotNull(root.get("gesDocFirmatId")));
+    	};
     }
 
     public class InitialOnChangeDocumentResourceLogicProcessor implements OnChangeLogicProcessor<DocumentResource> {

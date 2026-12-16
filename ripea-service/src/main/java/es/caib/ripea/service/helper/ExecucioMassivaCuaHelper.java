@@ -65,12 +65,15 @@ public class ExecucioMassivaCuaHelper {
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public Long reclamarExecucioMassivaPerProcessar(Date ara) {
 		Date limitHeartbeat = new Date(ara.getTime() - HEARTBEAT_CADUCITAT_MS);
+		// Les dels usuaris amb un canvi de codi en curs s'ajornen fins que acaba
+		Date limitCanviCodi = UsuariCanviCodiHelper.getLimitCaducitat(ara);
 		List<Long> candidates = execucioMassivaRepository.findIdsProcessables(
 				ara,
 				ExecucioMassivaProcesEstatDto.PENDENT,
 				ExecucioMassivaProcesEstatDto.EN_CURS,
 				NODE,
 				limitHeartbeat,
+				limitCanviCodi,
 				PageRequest.of(0, MAX_CANDIDATES));
 		for (Long id : candidates) {
 			int reclamades = execucioMassivaRepository.reclamar(
@@ -79,7 +82,8 @@ public class ExecucioMassivaCuaHelper {
 					ExecucioMassivaProcesEstatDto.PENDENT,
 					ExecucioMassivaProcesEstatDto.EN_CURS,
 					NODE,
-					limitHeartbeat);
+					limitHeartbeat,
+					limitCanviCodi);
 			if (reclamades == 1) {
 				return id;
 			}

@@ -708,6 +708,9 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, Long> 
 			@Param("creacioFi") LocalDateTime creacioFi,
 			Pageable pageable);
 
+	// El llistat REACT de documents pendents de guardar a l'Arxiu aplica aquestes mateixes condicions amb una
+	// Specification (DocumentResourceServiceImpl.documentsPendentsArxiuSpecification) i el filtre de la named query
+	// MASSIU_PENDENT_ARXIU. Si se'n canvia alguna, cal canviar-la també allà.
 	@Query(	"select " +
 			"    d.id " +
 			"from " +

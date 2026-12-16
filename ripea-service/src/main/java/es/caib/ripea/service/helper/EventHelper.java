@@ -1,7 +1,6 @@
 package es.caib.ripea.service.helper;
 
 import java.time.LocalDateTime;
-import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -15,7 +14,6 @@ import es.caib.ripea.persistence.repository.*;
 import es.caib.ripea.service.intf.config.BaseConfig;
 import es.caib.ripea.service.intf.config.PropertyConfig;
 import es.caib.ripea.service.intf.dto.*;
-import org.apache.commons.lang3.time.DateUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.jms.core.JmsTemplate;
@@ -281,13 +279,13 @@ public class EventHelper {
 
     public AvisosActiusEvent getAvisosActiusEvent() {
         var avisosUsuari = conversioTipusHelper.convertirList(
-                avisRepository.findActive(DateUtils.truncate(new Date(), Calendar.DATE)),
+                avisRepository.findActive(),
                 AvisDto.class);
 
         Map<String, List<AvisDto>> avisosAdmin = new HashMap<>();
         entitatRepository.findByActiva(true).forEach(entitat -> {
             var avisos = conversioTipusHelper.convertirList(
-                    avisRepository.findActiveAdmin(DateUtils.truncate(new Date(), Calendar.DATE), entitat.getId()),
+                    avisRepository.findActiveAdmin(entitat.getId()),
                     AvisDto.class);
             if (avisos != null && !avisos.isEmpty())
                 avisosAdmin.put(entitat.getCodi(), avisos);
@@ -304,7 +302,7 @@ public class EventHelper {
 		Map<String, List<AvisDto>> avisosAdmin = new HashMap<>();
 		entitatRepository.findByActiva(true).forEach(entitat -> {
 			var avisos = conversioTipusHelper.convertirList(
-					avisRepository.findActiveAdmin(DateUtils.truncate(new Date(), Calendar.DATE), entitat.getId()),
+					avisRepository.findActiveAdmin(entitat.getId()),
 					AvisDto.class);
 			if (avisos != null && !avisos.isEmpty())
 				avisosAdmin.put(entitat.getCodi(), avisos);
@@ -317,8 +315,8 @@ public class EventHelper {
      * de fa més de X dies (propietat es.caib.ripea.dies.avis.expedient.antic) amb tots els documents
      * obligatoris del procediment (multiplicitat M_1 / M_1_N) ja afegits.
      */
-    private AvisDto getAvisExpedientsAntics(String usuariCodi) {
-        if (usuariCodi == null) {
+    private AvisDto getAvisExpedientsAntics(String usuariCodi, Long entitatId, String entitatCodi) {
+        if (usuariCodi == null || entitatId == null) {
             return null;
         }
         try {
@@ -327,12 +325,7 @@ public class EventHelper {
                 return null;
             }
 
-            if (ConfigHelper.getEntitat() == null || ConfigHelper.getEntitat().get() == null) {
-                return null;
-            }
-            Long entitatId = ConfigHelper.getEntitat().get().getId();
-
-            int dies = configHelper.getAsInt(PropertyConfig.CONFIG_DIES_AVIS_EXPEDIENT_ANTIC, CONFIG_DIES_AVIS_EXPEDIENT_ANTIC_DEFAULT);
+            int dies = getConfigAsIntPerEntitat(PropertyConfig.CONFIG_DIES_AVIS_EXPEDIENT_ANTIC, entitatCodi, CONFIG_DIES_AVIS_EXPEDIENT_ANTIC_DEFAULT);
             LocalDateTime dataLimit = LocalDateTime.now().minusDays(dies);
 
             // El títol només necessita el nombre d'expedients: es compta a BD sense carregar-los. Al detall només
@@ -374,26 +367,36 @@ public class EventHelper {
     @Transactional(readOnly = true)
 	public AvisosActiusEvent getAvisosActiusPerUsuari(String rol, Long entitatId, String usuariCodi) {
 		List<AvisDto> avisos;
-		Date dataActual = DateUtils.truncate(new Date(), Calendar.DATE);
 
 		if (RolHelper.isSuper(rol)) {
 			// Només avisos globals
 			avisos = conversioTipusHelper.convertirList(
-					avisRepository.findActiveGlobal(dataActual),AvisDto.class);
+					avisRepository.findActiveGlobal(),AvisDto.class);
 		} else {
 			// Avisos globals + de l'entitat
 			avisos = conversioTipusHelper.convertirList(
-					avisRepository.findActivePerEntitat(dataActual, entitatId), AvisDto.class);
+					avisRepository.findActivePerEntitat(entitatId), AvisDto.class);
 		}
 
-        AvisDto avisExpedientsAntics = getAvisExpedientsAntics(usuariCodi);
-        if (avisExpedientsAntics != null) {
-            avisos.add(avisExpedientsAntics);
-        }
-
-        AvisDto avisTasquesDataLimit = getAvisTasquesDataLimitPropera(usuariCodi);
-        if (avisTasquesDataLimit != null) {
-            avisos.add(avisTasquesDataLimit);
+        // Avisos calculats (expedients pendents de tancar i tasques amb data límit propera).
+        // - El superusuari no tramita expedients ni tasques: no li són aplicables. Al canviar de rol,
+        //   UsuariResourceController.postActualInfo torna a cridar aquest mètode amb el rol nou.
+        // - Es calculen amb l'entitat rebuda per paràmetre (la de l'usuari destinatari) i no amb la del fil
+        //   (ConfigHelper.getEntitat()): quan es crida des del push d'avisos (fil de @JmsListener, via
+        //   getAvisosActiusPerUsuariCodi) no hi ha petició web i el fil no té entitat, de manera que aquests
+        //   avisos desapareixien del bàner de tots els usuaris cada vegada que es creava o modificava un avís.
+        if (!BaseConfig.ROLE_SUPER.equals(rol) && entitatId != null) {
+            String entitatCodi = entitatRepository.findById(entitatId).map(EntitatEntity::getCodi).orElse(null);
+            if (entitatCodi != null) {
+                AvisDto avisExpedientsAntics = getAvisExpedientsAntics(usuariCodi, entitatId, entitatCodi);
+                if (avisExpedientsAntics != null) {
+                    avisos.add(avisExpedientsAntics);
+                }
+                AvisDto avisTasquesDataLimit = getAvisTasquesDataLimitPropera(usuariCodi, entitatId, entitatCodi);
+                if (avisTasquesDataLimit != null) {
+                    avisos.add(avisTasquesDataLimit);
+                }
+            }
         }
 
 		return AvisosActiusEvent.builder()
@@ -426,8 +429,8 @@ public class EventHelper {
      * (com a responsable, observador o delegat) on la data límit de les quals s'acosta, segons el
      * mateix criteri que TascaHelper.shouldNotifyAboutDeadline (propietat TASCA_PREAVIS_DATA_LIMIT).
      */
-    private AvisDto getAvisTasquesDataLimitPropera(String usuariCodi) {
-        if (usuariCodi == null) {
+    private AvisDto getAvisTasquesDataLimitPropera(String usuariCodi, Long entitatId, String entitatCodi) {
+        if (usuariCodi == null || entitatId == null) {
             return null;
         }
         try {
@@ -436,11 +439,6 @@ public class EventHelper {
                 return null;
             }
 
-            if (ConfigHelper.getEntitat() == null || ConfigHelper.getEntitat().get() == null) {
-                return null;
-            }
-            Long entitatId = ConfigHelper.getEntitat().get().getId();
-
             List<ExpedientTascaEntity> tasquesAmbDataLimit = expedientTascaRepository.findTasquesAmbDataLimitProperaPerUsuari(
                 usuari, ESTATS_TASCA_PENDENT, entitatId, new Date());
 
@@ -448,8 +446,9 @@ public class EventHelper {
                 return null;
             }
 
+            int preavisDataLimitEnDies = getConfigAsIntPerEntitat(PropertyConfig.TASCA_PREAVIS_DATA_LIMIT, entitatCodi, 3);
             List<ExpedientTascaEntity> tasquesProperes = tasquesAmbDataLimit.stream()
-                .filter(tasca -> shouldNotifyAboutDeadline(tasca.getDataLimit()))
+                .filter(tasca -> shouldNotifyAboutDeadline(tasca.getDataLimit(), preavisDataLimitEnDies))
                 .collect(Collectors.toList());
 
             if (tasquesProperes.isEmpty()) {
@@ -480,16 +479,29 @@ public class EventHelper {
         }
     }
 
-    private boolean shouldNotifyAboutDeadline(Date expedientTascaDataLimit) {
+    private boolean shouldNotifyAboutDeadline(Date expedientTascaDataLimit, int preavisDataLimitEnDies) {
         try {
             if (expedientTascaDataLimit == null) {
                 return false;
             }
-            int preavisDataLimitEnDies = configHelper.getAsInt(PropertyConfig.TASCA_PREAVIS_DATA_LIMIT, 3);
             return new Date().after(new DateTime(expedientTascaDataLimit).minusDays(preavisDataLimitEnDies).toDate());
         } catch (Exception ex) {
             log.error("Error comprovant si cal notificar la data limit de la tasca", ex);
             return false;
+        }
+    }
+
+    /**
+     * Llegeix una propietat entera per a l'entitat indicada (òrgan → entitat → general), sense dependre de
+     * l'entitat del fil (ConfigHelper.getEntitat()), que és buida quan es crida des del push d'avisos.
+     * L'òrgan sí que es pren del fil: en una petició web és el de l'usuari actual i al fil del push és null,
+     * de manera que s'aplica el valor de l'entitat o el general.
+     */
+    private int getConfigAsIntPerEntitat(String key, String entitatCodi, int defecte) {
+        try {
+            return Integer.parseInt(configHelper.getConfig(key, entitatCodi, configHelper.getOrganActualCodi()));
+        } catch (Exception ex) {
+            return defecte;
         }
     }
 }

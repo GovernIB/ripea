@@ -27,18 +27,29 @@ public class SessioInterceptor implements AsyncHandlerInterceptor {
 
 		if (redireccio==null) {
 			return true;
-		} else if (SessioHelper.isRedireccioUsuariInactiu(request, redireccio) && request.getServletPath().startsWith("/api/")) {
+		} else if (request.getServletPath().startsWith("/api/") && getCodiError(request, redireccio) != null) {
 			// Les crides de la interfície REACT no poden seguir una redirecció a una pàgina HTML: es retorna
-			// un 403 amb un codi que el client reconeix per dur l'usuari a la pàgina d'usuari inactiu.
+			// un 403 amb un codi que el client reconeix per dur l'usuari a la pàgina corresponent (usuari inactiu
+			// o canvi de codi en curs).
 			response.setStatus(HttpServletResponse.SC_FORBIDDEN);
 			response.setContentType("application/json");
 			response.setCharacterEncoding("UTF-8");
-			response.getWriter().write("{\"code\":\"USUARI_INACTIU\"}");
+			response.getWriter().write("{\"code\":\"" + getCodiError(request, redireccio) + "\"}");
 			return false;
 		} else {
 			response.sendRedirect(redireccio);
 			return false;
 		}
+	}
+
+	/** Codi del 403 de l'API per a les redireccions a una pàgina pública d'usuari bloquejat, o null si no n'és cap. */
+	private static String getCodiError(HttpServletRequest request, String redireccio) {
+		if (SessioHelper.isRedireccioUsuariInactiu(request, redireccio)) {
+			return "USUARI_INACTIU";
+		} else if (SessioHelper.isRedireccioUsuariCanviCodi(request, redireccio)) {
+			return "USUARI_CANVI_CODI";
+		}
+		return null;
 	}
 
 	@Override
