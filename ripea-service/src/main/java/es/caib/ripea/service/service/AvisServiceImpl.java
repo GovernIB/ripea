@@ -9,15 +9,12 @@ import es.caib.ripea.service.intf.dto.PaginaDto;
 import es.caib.ripea.service.intf.dto.PaginacioParamsDto;
 import es.caib.ripea.service.intf.service.AvisService;
 import es.caib.ripea.service.intf.service.EventService;
-import org.apache.commons.lang3.time.DateUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
 
 @Service
@@ -143,28 +140,28 @@ public class AvisServiceImpl implements AvisService {
 	@Override
 	public List<AvisDto> findActive() {
 		return conversioTipusHelper.convertirList(
-				avisRepository.findActive(DateUtils.truncate(new Date(), Calendar.DATE)), 
+				avisRepository.findActive(), 
 				AvisDto.class);
 	}
 
 	@Override
 	public List<AvisDto> findActiveAdmin(Long entitatId) {
 		return conversioTipusHelper.convertirList(
-				avisRepository.findActiveAdmin(DateUtils.truncate(new Date(), Calendar.DATE), entitatId),
+				avisRepository.findActiveAdmin(entitatId),
 				AvisDto.class);
 	}
 
 	@Override
 	public List<AvisDto> findActiveGlobal() {
 		return conversioTipusHelper.convertirList(
-				avisRepository.findActiveGlobal(DateUtils.truncate(new Date(), Calendar.DATE)),
+				avisRepository.findActiveGlobal(),
 				AvisDto.class);
 	}
 
 	@Override
 	public List<AvisDto> findActivePerEntitat(Long entitatId) {
 		return conversioTipusHelper.convertirList(
-				avisRepository.findActivePerEntitat(DateUtils.truncate(new Date(), Calendar.DATE), entitatId),
+				avisRepository.findActivePerEntitat(entitatId),
 				AvisDto.class);
 	}
 
