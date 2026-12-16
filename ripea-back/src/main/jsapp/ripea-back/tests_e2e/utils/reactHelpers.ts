@@ -39,9 +39,11 @@ export const obrirMenuAccions = (fila: Locator) =>
 
 // Clica un botó que obre un diàleg i espera que aparegui. Alguns diàlegs (FormActionDialog)
 // no s'obren si el clic arriba abans que el component estigui llest: es torna a clicar.
-// Retorna el diàleg.
+// Retorna el diàleg. Admet diàlegs apilats (p. ex. el formulari d'un permís dins la modal de
+// permisos): el nou diàleg és el que s'afegeix després dels que ja hi havia oberts, i el
+// localitzador hi queda fixat (en tancar-se, no passa a apuntar al diàleg de sota).
 export const obrirDialegAmbReintent = async (page: Page, boto: Locator, intents: number = 3): Promise<Locator> => {
-    const dialog = page.locator('[role="dialog"]');
+    const dialog = page.locator('[role="dialog"]').nth(await page.locator('[role="dialog"]').count());
     for (let i = 1; i < intents; i++) {
         await boto.click();
         if (await dialog.waitFor({ state: 'visible', timeout: 3_000 }).then(() => true).catch(() => false)) {
@@ -54,9 +56,10 @@ export const obrirDialegAmbReintent = async (page: Page, boto: Locator, intents:
     return dialog;
 };
 
-// Accepta el diàleg MUI de confirmació obert (esborrats, etc.).
+// Accepta el diàleg MUI de confirmació obert (esborrats, etc.). És el darrer diàleg obert: pot
+// estar damunt d'un altre (p. ex. esborrar un permís des de la modal de permisos).
 export const confirmarDialeg = async (page: Page) => {
-    const dialog = page.locator('[role="dialog"]');
+    const dialog = page.locator('[role="dialog"]').last();
     await expect(dialog).toBeVisible({ timeout: 5_000 });
     await dialog.getByRole('button').filter({ hasText: /accepta|acepta|confirma|ok/i }).click();
 };

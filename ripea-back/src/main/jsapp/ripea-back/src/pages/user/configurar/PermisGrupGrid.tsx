@@ -1,14 +1,11 @@
 import {useTranslation} from "react-i18next";
 import {
-    MuiDialog,
     useMuiDataGridApiRef,
 } from "reactlib";
 import StyledMuiGrid, {ToolbarButton} from "../../../components/StyledMuiGrid.tsx";
-import {useEffect, useState} from "react";
-import {setTitlePage} from "../../../TitleHeaderConfigurator.tsx";
 import {usePermisGrupCreate, usePermisActions} from "../actions/ModifyPermis.tsx";
 import {PermisSidCell} from '@src/components/PersonaCell.tsx';
-import Load from "@src/components/Load.tsx";
+import usePermisDialog from "./usePermisDialog.tsx";
 
 const sortModel: any = [{field: 'sid', sort: 'asc'}]
 const columns = [
@@ -45,10 +42,6 @@ const PermisGrupGrid = ({id}:any) => {
         },
     ]
 
-    useEffect(() => {
-        setTitlePage('page.user.menu.grupPermis')
-    }, []);
-
     return <>
         <StyledMuiGrid
             apiRef={gridApiRef}
@@ -77,35 +70,10 @@ const PermisGrupGrid = ({id}:any) => {
 }
 const usePermisGrupGrid = (refresh?: () => void) => {
     const {t} = useTranslation();
-    const [entity, setEntity] = useState<any>();
-    const [open, setOpen] = useState<any>();
-
-    const handleShow = (row:any) => {
-        setEntity(row);
-        setOpen(true);
-    }
-    const handleClose = () => {
-        setEntity(undefined);
-        setOpen(false);
-        refresh?.();
-    }
-
-    const dialog =
-        <MuiDialog
-            open={open}
-            closeCallback={handleClose}
-            title={`${t('page.user.menu.grupPermis')}: ${entity?.descripcio}`}
-            componentProps={{ fullWidth: true, maxWidth: 'xl' }}
-        >
-            <Load value={entity}>
-                <PermisGrupGrid id={entity?.id}/>
-            </Load>
-        </MuiDialog>
-
-    return {
-        handleShow,
-        handleClose,
-        dialog,
-    }
+    return usePermisDialog({
+        refresh,
+        title: (grup: any) => `${t('page.user.menu.grupPermis')}: ${grup?.descripcio}`,
+        content: (grup: any) => <PermisGrupGrid id={grup?.id}/>,
+    });
 }
 export default usePermisGrupGrid;

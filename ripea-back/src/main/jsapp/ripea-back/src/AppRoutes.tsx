@@ -150,7 +150,6 @@ const AppRoutes: React.FC = () => {
 
         <Route element={<ProtectedRoute allowedRoles={[rols.SUPER]} />}>
             <Route path={"entitat"} element={<EntitatGrid />} />
-            {/*<Route path={"entitat/:id/permis"} element={<PermisEntitatGrid/>} />*/}
             <Route path={"entitat/:id/configurar"} element={<PropietatsByEntitat/>} />
             <Route path={"avis"} element={<AvisGrid/>} />
             <Route path={"pinbalServei"} element={<ServeiPinbalGrid/>} />
@@ -201,7 +200,6 @@ const AppRoutes: React.FC = () => {
         {/* Configurar */}
         <Route element={<ProtectedRoute allowedRoles={[rols.ADMIN, rols.ADMIN_LECTURA, rols.ORGAN_ADMIN, rols.DISSENY, rols.REVISIO]} />}>
             <Route path="metaExpedient" element={<MetaExpedientGrid/>} />
-            {/*<Route path="metaExpedient/:id/permis" element={<PermisMetaExpedientGrid/>} />*/}
             <Route path="metaExpedient/:id/:element" element={<MetaExpedientElements/>} />
             <Route path="expedientEstat/:id" element={<MetaExpedientElements/>} />
             <Route path="metaExpedient/:id/tasca/:tascaId/validacio" element={<MetaExpedientTascaValidacioGrid/>} />
@@ -209,12 +207,10 @@ const AppRoutes: React.FC = () => {
         </Route>
         <Route element={<ProtectedRoute allowedRoles={[rols.ADMIN, rols.ORGAN_ADMIN, rols.DISSENY]} />}>
             <Route path="grup" element={<GrupGrid/>} />
-            {/*<Route path="grupPermis/:id/permis" element={<PermisGrupGrid/>} />*/}
         </Route>
         <Route element={<ProtectedRoute allowedRoles={[rols.ADMIN]} />}>
             <Route path="tipusDocumental" element={<TipusDocumentalGrid/>} />
             <Route path="organgestor" element={<OrganGestorGrid/>} />
-            {/*<Route path="organgestor/:id/permis" element={<PermisOrganGestorGrid/>} />*/}
             <Route path="permis" element={<PermisEntitatPage/>} />
             <Route path="domini" element={<DominiGrid/>} />
             <Route element={<ProtectedRoute params={['isUrlInstruccioEnabled']}/>}>

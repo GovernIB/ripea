@@ -19,7 +19,6 @@ import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 import javax.persistence.QueryTimeoutException;
 import javax.persistence.Tuple;
-import javax.persistence.TypedQuery;
 import javax.persistence.criteria.AbstractQuery;
 import javax.persistence.criteria.CriteriaBuilder;
 import javax.persistence.criteria.CriteriaQuery;
@@ -34,14 +33,10 @@ import javax.persistence.criteria.Root;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Component;
 
-import es.caib.ripea.persistence.entity.EntitatEntity;
-import es.caib.ripea.persistence.entity.MetaNodeEntity;
-import es.caib.ripea.persistence.entity.UsuariEntity;
 import es.caib.ripea.persistence.entity.resourceentity.ExpedientTascaComentariResourceEntity;
 import es.caib.ripea.persistence.entity.resourceentity.ExpedientTascaResourceEntity;
 import es.caib.ripea.persistence.entity.resourceentity.MetaExpedientComentariResourceEntity;
 import es.caib.ripea.persistence.entity.resourceentity.MetaExpedientResourceEntity;
-import es.caib.ripea.persistence.repository.ExpedientRepository;
 import es.caib.ripea.service.helper.ConfigHelper;
 import es.caib.ripea.service.intf.config.PropertyConfig;
 import lombok.RequiredArgsConstructor;
@@ -124,37 +119,6 @@ public class ConsultesInici {
 		where(query, visibles != null ? visibles.toPredicate(root, query, cb) : null);
 		query.select(root).orderBy(ordre.ordres(root, cb));
 		return ambLimit(entityManager.createQuery(query)).setMaxResults(maxim).getResultList();
-	}
-
-	/**
-	 * Identificadors dels expedients més antics (per data de creació) que l'acció massiva de tancament permet tancar:
-	 * la mateixa consulta que el seu llistat ({@link ExpedientRepository#CONSULTA_IDS_EXPEDIENTS_PER_TANCAMENT_MASSIU}),
-	 * sense cap filtre de la pantalla, ordenada i limitada a la base de dades.
-	 *
-	 * @param procedimentsPermesos procediments en què l'usuari pot fer l'acció massiva (no buit).
-	 */
-	public List<Long> idsExpedientsPerTancarMesAntics(
-			EntitatEntity entitat,
-			boolean nomesAgafats,
-			UsuariEntity usuariActual,
-			List<? extends MetaNodeEntity> procedimentsPermesos,
-			int maxim) {
-		TypedQuery<Long> query = entityManager.createQuery(
-				ExpedientRepository.CONSULTA_IDS_EXPEDIENTS_PER_TANCAMENT_MASSIU + " order by e.createdDate asc, e.id asc",
-				Long.class);
-		query.setParameter("entitat", entitat);
-		query.setParameter("nomesAgafats", nomesAgafats);
-		query.setParameter("usuariActual", usuariActual);
-		query.setParameter("metaExpedientsPermesos", procedimentsPermesos);
-		query.setParameter("esNullMetaExpedient", true);
-		query.setParameter("metaExpedient", null);
-		query.setParameter("esNullNom", true);
-		query.setParameter("nom", null);
-		query.setParameter("esNullDataInici", true);
-		query.setParameter("dataInici", null);
-		query.setParameter("esNullDataFi", true);
-		query.setParameter("dataFi", null);
-		return ambLimit(query).setMaxResults(maxim).getResultList();
 	}
 
 	/**

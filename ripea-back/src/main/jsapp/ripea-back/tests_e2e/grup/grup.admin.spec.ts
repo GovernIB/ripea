@@ -72,7 +72,11 @@ const getDialog = (page: Page) => page.locator('[role="dialog"]');
 const getFilaGrup = (page: Page, codi: string) =>
     getRows(page).filter({ has: page.locator('[data-field="codi"]', { hasText: codi }) });
 const getBadgePermisos = (fila: Locator) => fila.locator('[data-field="permis"] .MuiBadge-badge');
-const getFilaPermis = (page: Page, sid: string) => getRows(page).filter({ hasText: sid });
+// Els permisos s'obren en una modal damunt el llistat de grups: les seves files són les de dins
+// la modal (getRows també inclouria les del llistat de fons).
+const getModalPermisos = (page: Page) => page.locator('[role="dialog"]').first();
+const getFilesPermis = (page: Page) => getModalPermisos(page).locator('.MuiDataGrid-row');
+const getFilaPermis = (page: Page, sid: string) => getFilesPermis(page).filter({ hasText: sid });
 
 // El text de l'òrgan és "CODI - Nom"; el quickFilter del desplegable cerca pel codi.
 const codiOrgan = (organ: string) => organ.split(' - ')[0];
@@ -190,15 +194,23 @@ const esborrarGrupFila = async (page: Page, fila: Locator) => {
     await expectSuccessAlert(page);
 };
 
-// Obre la pantalla de permisos del grup des de la icona de la fila.
+// Obre la modal de permisos del grup des de la icona de la fila (no canvia de pàgina).
 const anarAPermisosGrup = async (page: Page, codi: string) => {
     await aplicarFiltreGrups(page, { codi });
     const fila = getFilaGrup(page, codi);
     await expect(fila).toHaveCount(1);
     const resp = waitApiGet(page, esGetPermisos);
-    await fila.locator('a[to*="/grupPermis/"]').click();
-    await expect(page).toHaveURL(/\/grupPermis\/\d+\/permis/);
+    await fila.locator('[data-field="permis"] button').click();
+    await expect(getModalPermisos(page)).toBeVisible();
+    await expect(page).not.toHaveURL(/\/permis/);
     await resp;
+};
+
+// Tanca la modal de permisos i torna al llistat de grups, que no s'ha recarregat.
+const tancarPermisosGrup = async (page: Page) => {
+    const modal = getModalPermisos(page);
+    await modal.getByRole('button', { name: 'close' }).click();
+    await expect(modal).toBeHidden();
 };
 
 const crearPermis = async (page: Page, principal: RegExp, sid: string) => {
@@ -235,10 +247,10 @@ const esborrarGrupsDeProva = async (page: Page) => {
         if (numPermisos > 0) {
             logInfo(`  -> esborrant ${numPermisos} permisos del grup ${codi}`);
             await anarAPermisosGrup(page, codi);
-            while (await getRows(page).count() > 0) {
-                const n = await getRows(page).count();
-                await esborrarPermisFila(page, getRows(page).first());
-                await expect(getRows(page)).toHaveCount(n - 1);
+            while (await getFilesPermis(page).count() > 0) {
+                const n = await getFilesPermis(page).count();
+                await esborrarPermisFila(page, getFilesPermis(page).first());
+                await expect(getFilesPermis(page)).toHaveCount(n - 1);
             }
             continue; // torna al llistat i comprova de nou el grup
         }
@@ -458,7 +470,7 @@ test.describe('Gestió de Grups — IPA_ADMIN', () => {
         await test.step('obrir els permisos del grup', async () => {
             logInfo('  -> obrir els permisos del grup');
             await anarAPermisosGrup(page, CODI_M);
-            await expect(getRows(page)).toHaveCount(0);
+            await expect(getFilesPermis(page)).toHaveCount(0);
         });
 
         await test.step('crear un permís de rol', async () => {
@@ -471,13 +483,12 @@ test.describe('Gestió de Grups — IPA_ADMIN', () => {
             logInfo('  -> crear un permís d\'usuari');
             await crearPermis(page, PRINCIPAL_USUARI, SID_USUARI);
             await expect(getFilaPermis(page, SID_USUARI)).toHaveCount(1);
-            await expect(getRows(page)).toHaveCount(2);
+            await expect(getFilesPermis(page)).toHaveCount(2);
         });
 
-        await test.step('el llistat de grups mostra 2 permisos', async () => {
-            logInfo('  -> el llistat de grups mostra 2 permisos');
-            await anarALlistat(page);
-            await aplicarFiltreGrups(page, { codi: CODI_M });
+        await test.step('en tancar la modal, el llistat de grups mostra 2 permisos', async () => {
+            logInfo('  -> en tancar la modal, el llistat de grups mostra 2 permisos');
+            await tancarPermisosGrup(page);
             await expect(getBadgePermisos(getFilaGrup(page, CODI_M))).toHaveText('2');
         });
 
@@ -488,26 +499,25 @@ test.describe('Gestió de Grups — IPA_ADMIN', () => {
         await test.step('obrir els permisos del grup', async () => {
             logInfo('  -> obrir els permisos del grup');
             await anarAPermisosGrup(page, CODI_M);
-            await expect(getRows(page)).toHaveCount(2);
+            await expect(getFilesPermis(page)).toHaveCount(2);
         });
 
         await test.step('esborrar el permís de rol', async () => {
             logInfo('  -> esborrar el permís de rol');
             await esborrarPermisFila(page, getFilaPermis(page, SID_ROL));
             await expect(getFilaPermis(page, SID_ROL)).toHaveCount(0);
-            await expect(getRows(page)).toHaveCount(1);
+            await expect(getFilesPermis(page)).toHaveCount(1);
         });
 
         await test.step('esborrar el permís d\'usuari', async () => {
             logInfo('  -> esborrar el permís d\'usuari');
             await esborrarPermisFila(page, getFilaPermis(page, SID_USUARI));
-            await expect(getRows(page)).toHaveCount(0);
+            await expect(getFilesPermis(page)).toHaveCount(0);
         });
 
-        await test.step('el llistat de grups mostra 0 permisos', async () => {
-            logInfo('  -> el llistat de grups mostra 0 permisos');
-            await anarALlistat(page);
-            await aplicarFiltreGrups(page, { codi: CODI_M });
+        await test.step('en tancar la modal, el llistat de grups mostra 0 permisos', async () => {
+            logInfo('  -> en tancar la modal, el llistat de grups mostra 0 permisos');
+            await tancarPermisosGrup(page);
             await expect(getBadgePermisos(getFilaGrup(page, CODI_M))).toHaveText('0');
         });
 

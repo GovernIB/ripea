@@ -71,7 +71,7 @@ export const EntitatGrid = () => {
     };
 
     const { actions, components } = useEntitatActions(refresh);
-    const { handleShow, dialog } = usePermisEntitatGrid();
+    const { handleShow, dialog } = usePermisEntitatGrid(refresh);
 
     const additionalColumns = useMemo(() => [
         ...columns,
@@ -85,7 +85,7 @@ export const EntitatGrid = () => {
                 <PermisosButton numPermisos={params?.row?.numPermisos}
                                 onClick={() => handleShow(params?.row)}/>,
         },
-    ], [columns, handleShow])
+    ], [handleShow])
 
     return (
         <GridPage>

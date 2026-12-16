@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -350,7 +351,7 @@ public class EventHelper {
                 }).collect(Collectors.toList());
 
             AvisDto avis = new AvisDto();
-            avis.setAssumpte(messageHelper.getMessage("avis.expedients.antics.assumpte", new Object[]{totalAntics, dies}));
+            avis.setAssumpte(messageHelper.getMessage("avis.expedients.antics.assumpte", new Object[]{totalAntics, dies}, idiomaUsuari(usuari)));
             avis.setExpedients(expedientsDto);
             avis.setExpedientsRestants(Math.max(0L, totalAntics - expedientsDto.size()));
             avis.setAvisNivell(AvisNivellEnumDto.WARNING);
@@ -385,7 +386,7 @@ public class EventHelper {
         //   (ConfigHelper.getEntitat()): quan es crida des del push d'avisos (fil de @JmsListener, via
         //   getAvisosActiusPerUsuariCodi) no hi ha petició web i el fil no té entitat, de manera que aquests
         //   avisos desapareixien del bàner de tots els usuaris cada vegada que es creava o modificava un avís.
-        if (!BaseConfig.ROLE_SUPER.equals(rol) && entitatId != null) {
+        if (!RolHelper.isSuper(rol) && entitatId != null) {
             String entitatCodi = entitatRepository.findById(entitatId).map(EntitatEntity::getCodi).orElse(null);
             if (entitatCodi != null) {
                 AvisDto avisExpedientsAntics = getAvisExpedientsAntics(usuariCodi, entitatId, entitatCodi);
@@ -418,6 +419,16 @@ public class EventHelper {
 		}
 		Long entitatId = usuari.getEntitatActual() != null ? usuari.getEntitatActual().getId() : null;
 		return getAvisosActiusPerUsuari(usuari.getRolActual(), entitatId, usuariCodi);
+	}
+
+	/**
+	 * Idioma dels títols dels avisos calculats: el de l'usuari destinatari (el mateix amb què el front mostra la
+	 * interfície). Des del push d'avisos (fil de @JmsListener) no hi ha petició web i el locale del fil és el de la
+	 * JVM: els títols sortien en castellà a usuaris amb la interfície en català (RIPEA_PERF, 16/12/2026).
+	 * Sense idioma, null: MessageHelper fa servir el locale del context.
+	 */
+	private static Locale idiomaUsuari(UsuariEntity usuari) {
+		return usuari.getIdioma() != null && !usuari.getIdioma().trim().isEmpty() ? new Locale(usuari.getIdioma()) : null;
 	}
 
     private static final TascaEstatEnumDto[] ESTATS_TASCA_PENDENT = {
@@ -466,7 +477,7 @@ public class EventHelper {
                 }).collect(Collectors.toList());
 
             AvisDto avis = new AvisDto();
-            avis.setAssumpte(messageHelper.getMessage("avis.tasques.datalimit.propera.assumpte",new Object[]{tasquesProperes.size()}));
+            avis.setAssumpte(messageHelper.getMessage("avis.tasques.datalimit.propera.assumpte", new Object[]{tasquesProperes.size()}, idiomaUsuari(usuari)));
             avis.setExpedients(expedientsDto);
             avis.setAvisNivell(AvisNivellEnumDto.WARNING);
             avis.setActiu(true);

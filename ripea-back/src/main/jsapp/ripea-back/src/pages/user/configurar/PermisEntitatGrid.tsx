@@ -1,18 +1,17 @@
 import {useTranslation} from "react-i18next";
 import {
     GridPage,
-    MuiDialog,
     useMuiDataGridApiRef,
 } from "reactlib";
 import StyledMuiGrid, {ToolbarButton} from "../../../components/StyledMuiGrid.tsx";
 import {Icon} from "@mui/material";
 import {usePermisEntitatCreate, usePermisEntitatModify, usePermisActions} from "../actions/ModifyPermis.tsx";
 import {useEntitatSession} from "../../../components/Session.tsx";
-import {useMemo, useState} from "react";
+import {useMemo} from "react";
 import {PermisSidCell} from '@src/components/PersonaCell.tsx';
-import Load from "@src/components/Load.tsx";
 import {icons} from "@src/util/icons.ts";
 import ScreenFrame from "@src/components/ScreenFrame.tsx";
+import usePermisDialog from "./usePermisDialog.tsx";
 
 const sortModel: any = [{field: 'sic', sort: 'asc'}]
 const columns = [
@@ -118,35 +117,10 @@ export const PermisEntitatPage = () => {
 }
 const usePermisEntitatGrid = (refresh?: () => void) => {
     const {t} = useTranslation();
-    const [entity, setEntity] = useState<any>();
-    const [open, setOpen] = useState<any>();
-
-    const handleShow = (row:any) => {
-        setEntity(row);
-        setOpen(true);
-    }
-    const handleClose = () => {
-        setEntity(undefined);
-        setOpen(false);
-        refresh?.();
-    }
-
-    const dialog =
-        <MuiDialog
-            open={open}
-            closeCallback={handleClose}
-            title={`${t('page.user.menu.permisos')}: ${entity?.nom}`}
-            componentProps={{ fullWidth: true, maxWidth: 'xl' }}
-        >
-            <Load value={entity}>
-                <PermisEntitatGrid id={entity?.id}/>
-            </Load>
-        </MuiDialog>
-
-    return {
-        handleShow,
-        handleClose,
-        dialog,
-    }
+    return usePermisDialog({
+        refresh,
+        title: (entitat: any) => `${t('page.user.menu.permisos')}: ${entitat?.nom}`,
+        content: (entitat: any) => <PermisEntitatGrid id={entitat?.id}/>,
+    });
 }
 export default usePermisEntitatGrid;

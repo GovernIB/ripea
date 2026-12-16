@@ -328,13 +328,26 @@ const crearValidacioReact = async (page: Page, tipus: 'DADA' | 'DOCUMENT') => {
 
 // ── Helpers per a Permisos ────────────────────────────────────────────────────
 
-const anarAPermisos = async (page: Page): Promise<void> => {
+// Obre la modal de permisos del procediment de test des de la icona de la fila (no canvia de
+// pàgina) i la retorna. Els formularis i confirmacions de permisos s'obren damunt d'aquesta
+// modal: són el darrer diàleg obert.
+const anarAPermisos = async (page: Page): Promise<Locator> => {
     await aplicarFiltreProcediments(page, CODI_TEST, false);
     await expect(getRows(page)).toHaveCount(1);
-    const id = await getRows(page).first().getAttribute('data-id');
-    await page.goto(`${URL_PROCEDIMENTS}/${id}/permis`);
-    await esperarGridCarregat(page);
+    await getRows(page).first().locator('[data-field="numPermisos"] button').click();
+    const modal = page.locator('[role="dialog"]').first();
+    await expect(modal).toBeVisible();
+    await expect(page).not.toHaveURL(/\/permis/);
+    await esperarGridPermisosCarregat(modal);
     await page.waitForTimeout(SYSTEM_DELAY);
+    return modal;
+};
+
+// Equivalent a esperarGridCarregat per a la graella de dins la modal de permisos
+// (esperarGridCarregat mira la primera graella de la pàgina, que és la del llistat de fons).
+const esperarGridPermisosCarregat = async (modal: Locator): Promise<void> => {
+    await expect(modal.locator('.MuiDataGrid-root').first()).toBeVisible({ timeout: 15_000 });
+    await expect(modal.locator('.MuiDataGrid-overlay')).toHaveCount(0, { timeout: 15_000 });
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1335,12 +1348,12 @@ test.describe('Gestió de Procediments — IPA_ADMIN', () => {
 
     test('PROCEDIMENT PERMIS ASSIGNAR', async ({ page }) => {
 
-        await anarAPermisos(page);
+        const modal = await anarAPermisos(page);
 
         await test.step('crear un nou permís de rol', async () => {
             logInfo('  -> crear un nou permís de rol');
-            await page.getByRole('button').filter({ hasText: /nou perm|nuevo perm/i }).click();
-            const dialog = page.locator('[role="dialog"]');
+            await modal.getByRole('button').filter({ hasText: /nou perm|nuevo perm/i }).click();
+            const dialog = page.locator('[role="dialog"]').last();
             await expect(dialog).toBeVisible({ timeout: 5_000 });
             await triaMuiSelect(page, dialog, 'principal', /rol/i);
             await dialog.locator('input[name="sid"]').fill(PRINCIPAL_NOM_TEST);
@@ -1352,23 +1365,23 @@ test.describe('Gestió de Procediments — IPA_ADMIN', () => {
 
         await test.step('verificar que el permís apareix a la taula', async () => {
             logInfo('  -> verificar que el permís apareix a la taula');
-            await esperarGridCarregat(page);
-            await expect(getRows(page).filter({ hasText: PRINCIPAL_NOM_TEST })).toHaveCount(1);
+            await esperarGridPermisosCarregat(modal);
+            await expect(modal.locator('.MuiDataGrid-row').filter({ hasText: PRINCIPAL_NOM_TEST })).toHaveCount(1);
         });
 
     });
 
     test('PROCEDIMENT PERMIS MODIFICAR', async ({ page }) => {
 
-        await anarAPermisos(page);
+        const modal = await anarAPermisos(page);
 
         await test.step('marcar tots els permisos', async () => {
             logInfo('  -> marcar tots els permisos');
-            const fila = getRows(page).filter({ hasText: PRINCIPAL_NOM_TEST });
+            const fila = modal.locator('.MuiDataGrid-row').filter({ hasText: PRINCIPAL_NOM_TEST });
             await expect(fila).toHaveCount(1);
             await obrirMenuAccions(fila);
             await page.getByRole('menuitem').filter({ hasText: /modifica(r)?/i }).click();
-            const dialog = page.locator('[role="dialog"]');
+            const dialog = page.locator('[role="dialog"]').last();
             await expect(dialog).toBeVisible({ timeout: 5_000 });
             await checkBoxOcultClick(dialog, 'input[name="all"]');
             await guardaAmbDelay(page, dialog.getByRole('button').filter({ hasText: /guarda|modifica/i }));
@@ -1379,21 +1392,21 @@ test.describe('Gestió de Procediments — IPA_ADMIN', () => {
 
     test('PROCEDIMENT PERMIS ELIMINAR', async ({ page }) => {
 
-        await anarAPermisos(page);
+        const modal = await anarAPermisos(page);
 
         await test.step('eliminar el permís de rol de test', async () => {
             logInfo('  -> eliminar el permís de rol de test');
-            const fila = getRows(page).filter({ hasText: PRINCIPAL_NOM_TEST });
+            const fila = modal.locator('.MuiDataGrid-row').filter({ hasText: PRINCIPAL_NOM_TEST });
             await obrirMenuAccions(fila);
             await page.getByRole('menuitem').filter({ hasText: /esborra|elimina|borra/i }).click();
-            await page.locator('[role="dialog"]').getByRole('button').filter({ hasText: /accepta|acepta|confirma|ok/i }).click();
+            await page.locator('[role="dialog"]').last().getByRole('button').filter({ hasText: /accepta|acepta|confirma|ok/i }).click();
             await expectSuccessAlert(page);
         });
 
         await test.step('verificar que el permís ha estat eliminat', async () => {
             logInfo('  -> verificar que el permís ha estat eliminat');
-            await esperarGridCarregat(page);
-            await expect(getRows(page).filter({ hasText: PRINCIPAL_NOM_TEST })).toHaveCount(0);
+            await esperarGridPermisosCarregat(modal);
+            await expect(modal.locator('.MuiDataGrid-row').filter({ hasText: PRINCIPAL_NOM_TEST })).toHaveCount(0);
         });
 
     });

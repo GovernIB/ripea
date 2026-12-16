@@ -42,6 +42,7 @@ import es.caib.ripea.service.helper.ExpedientPeticioHelper;
 import es.caib.ripea.service.helper.MessageHelper;
 import es.caib.ripea.service.helper.PermisosPerAnotacions;
 import es.caib.ripea.service.helper.PluginHelper;
+import es.caib.ripea.service.helper.RolHelper;
 import es.caib.ripea.service.intf.base.exception.ActionExecutionException;
 import es.caib.ripea.service.intf.base.exception.AnswerRequiredException.AnswerValue;
 import es.caib.ripea.service.intf.base.exception.PerspectiveApplicationException;
@@ -157,7 +158,7 @@ public class RegistreAnnexResourceServiceImpl extends BaseMutableResourceService
     		List<Predicate> condicions = new ArrayList<>();
     		condicions.add(cb.equal(peticio.get("registre").get("id"), root.get("registre").get("id")));
     		condicions.add(cb.equal(expedient.get("esborrat"), 0));
-    		if ("IPA_ORGAN_ADMIN".equals(rolActual)) {
+    		if (RolHelper.isAdminOrgan(rolActual)) {
     			Predicate procedimentOrgan = cb.and(
     					cb.isNotNull(procediment.get("organGestor")),
     					inEnGrupsDeMil(cb, peticio.get("metaExpedient").get("id"), procedimentsPermesosIds));
@@ -167,9 +168,9 @@ public class RegistreAnnexResourceServiceImpl extends BaseMutableResourceService
     							inEnGrupsDeMil(cb, peticio.join("registre").get("destiCodi"), organsPermesosCodis))
     					: cb.disjunction();
     			condicions.add(cb.or(procedimentOrgan, procedimentComu));
-    		} else if ("tothom".equals(rolActual)) {
+    		} else if (RolHelper.isUsuari(rolActual)) {
     			condicions.add(inEnGrupsDeMil(cb, peticio.get("metaExpedient").get("id"), procedimentsPermesosIds));
-    		} else if (!"IPA_ADMIN".equals(rolActual)) {
+    		} else if (!RolHelper.isAdminEntitat(rolActual)) {
     			//Cap altre rol veu annexos pendents (com a la consulta del JSP)
     			condicions.add(cb.disjunction());
     		}

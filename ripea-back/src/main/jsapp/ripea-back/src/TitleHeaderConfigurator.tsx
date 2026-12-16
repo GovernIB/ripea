@@ -45,12 +45,9 @@ const TITLES: any = {
 
     // Configurar
     '/metaExpedient': "page.user.menu.procedimentsTitle",
-    // '/metaExpedient/:id/permis': "page.user.menu.procedimentPermis",
     '/tipusDocumental': "page.user.menu.nti",
     '/grup': "page.user.menu.grups",
-    // '/grupPermis/:id/permis': "page.user.menu.grupPermis",
     '/organgestor': "page.user.menu.organs",
-    // '/organgestor/:id/permis': "page.user.menu.organPermis",
     '/permis': "page.user.menu.permisos",
     '/domini': "page.user.menu.dominis",
     '/urlInstruccio': "page.user.menu.url",

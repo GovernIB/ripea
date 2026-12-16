@@ -345,32 +345,42 @@ test.describe('Gestió d\'Entitats — IPA_SUPER', () => {
 
     test('ENTITAT PERMIS', async ({ page }) => {
 
+        // Els permisos s'obren en una modal damunt el llistat (sense canviar de pàgina): les
+        // files de la graella de permisos són les de dins la modal.
+        const modal = page.locator('[role="dialog"]').first();
+        const getFilesPermis = () => modal.locator('.MuiDataGrid-row');
+        const badge = () => getFilaEntitat(page, CODI).locator('[data-field="numPermisos"] .MuiBadge-badge');
+
         await test.step('donar permís d\'usuari a un rol de prova', async () => {
             logInfo('  -> donar permís d\'usuari a un rol de prova');
             await aplicarFiltreRapid(page, CODI, esGetLlistat);
             const fila = getFilaEntitat(page, CODI);
             await expect(fila).toHaveCount(1);
+            await expect(badge()).toHaveText('0');
             const resp = waitApiGet(page, esGetPermisos);
-            await fila.locator('a[to*="/permis"]').click();
-            await expect(page).toHaveURL(/\/entitat\/\d+\/permis/);
+            await fila.locator('[data-field="numPermisos"] button').click();
+            await expect(modal).toBeVisible();
+            await expect(page).not.toHaveURL(/\/permis/);
             await resp;
-            await expect(getRows(page)).toHaveCount(0);
+            await expect(getFilesPermis()).toHaveCount(0);
 
             const dialog = await obrirDialegAmbReintent(page,
-                page.getByRole('button').filter({ hasText: /nou perm|nuevo perm/i }));
+                modal.getByRole('button').filter({ hasText: /nou perm|nuevo perm/i }));
             await triaMuiSelect(page, dialog, 'principal', /^Rol$/i);
             await dialog.locator('input[name="sid"]').fill(SID_ROL_REACT);
             await checkBoxOcultClick(dialog, 'input[name="user"]');
             await guardaAmbDelay(page, dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }));
             await expectSuccessAlert(page);
-            await expect(getRows(page).filter({ hasText: SID_ROL_REACT })).toHaveCount(1);
+            await expect(dialog).toBeHidden();
+            await expect(getFilesPermis().filter({ hasText: SID_ROL_REACT })).toHaveCount(1);
         });
 
-        await test.step('el llistat d\'entitats mostra 1 permís', async () => {
-            logInfo('  -> el llistat d\'entitats mostra 1 permís');
-            await anarALlistat(page);
-            await aplicarFiltreRapid(page, CODI, esGetLlistat);
-            await expect(getFilaEntitat(page, CODI).locator('[data-field="numPermisos"] .MuiBadge-badge')).toHaveText('1');
+        await test.step('en tancar la modal, el llistat d\'entitats mostra 1 permís', async () => {
+            logInfo('  -> en tancar la modal, el llistat d\'entitats mostra 1 permís');
+            await modal.getByRole('button', { name: 'close' }).click();
+            await expect(modal).toBeHidden();
+            // Sense recarregar la pàgina: el llistat es refresca en tancar la modal
+            await expect(badge()).toHaveText('1');
         });
 
     });

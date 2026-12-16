@@ -129,7 +129,8 @@ const GrupGrid = () => {
             onClick: esborrarMassiu,
         },
     ]
-    const { handleShow, dialog } = usePermisGrupGrid();
+    const refresh = () => gridApiRef?.current?.refresh?.();
+    const { handleShow, dialog } = usePermisGrupGrid(refresh);
 
     const additionalColumns = useMemo(() => [
         ...columns,
@@ -142,7 +143,7 @@ const GrupGrid = () => {
                 <PermisosButton numPermisos={params?.row?.numPermisos}
                                 onClick={() => handleShow(params?.row)}/>,
         },
-    ], [columns, handleShow])
+    ], [handleShow])
 
     return <GridPage>
         <ScreenFrame icon={icons.grup} title={t('page.user.menu.grups')}>

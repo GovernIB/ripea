@@ -1,6 +1,5 @@
 import {useTranslation} from "react-i18next";
 import {
-    MuiDialog,
     useMuiDataGridApiRef, useResourceApiService,
 } from "reactlib";
 import StyledMuiGrid, {ToolbarButton} from "../../../components/StyledMuiGrid.tsx";
@@ -14,6 +13,7 @@ import {
 } from "../actions/ModifyPermis.tsx";
 import Load from "../../../components/Load.tsx";
 import {PermisSidCell} from '@src/components/PersonaCell.tsx';
+import usePermisDialog from "./usePermisDialog.tsx";
 
 // MetaExpedientOrgan
 const PermisMetaExpedientOrganGrid = (props:any) => {
@@ -302,53 +302,22 @@ const PermisMetaExpedientGrid = ({id}:any)=> {
     }, [apiIsReady, id]);
 
     return <Load value={entity}>
-        {/*<ScreenFrame icon={icons.permis} title={t('page.user.menu.procedimentPermis', {nom: entity?.nom})}*/}
-        {/*          actions={<Button variant="outlined" onClick={()=>navigate('/metaExpedient')}>*/}
-        {/*              <Icon>arrow_back</Icon>*/}
-        {/*              {t('common.back')}*/}
-        {/*          </Button>}>*/}
-            {(entity?.procedimentComu || entity?.errorPermisos) &&
-                <PermisMetaExpedientOrganGrid id={id} esErronea={!entity?.procedimentComu && entity?.errorPermisos}/>
-            }
-            {(!entity?.procedimentComu || entity?.errorPermisos) &&
-                <Box sx={{mt: entity?.errorPermisos ? 3 : 0}}>
-                    <PermisMetaExpedientNodeGrid id={id} esErronea={entity?.procedimentComu && entity?.errorPermisos}/>
-                </Box>
-            }
-        {/*</ScreenFrame>*/}
+        {(entity?.procedimentComu || entity?.errorPermisos) &&
+            <PermisMetaExpedientOrganGrid id={id} esErronea={!entity?.procedimentComu && entity?.errorPermisos}/>
+        }
+        {(!entity?.procedimentComu || entity?.errorPermisos) &&
+            <Box sx={{mt: entity?.errorPermisos ? 3 : 0}}>
+                <PermisMetaExpedientNodeGrid id={id} esErronea={entity?.procedimentComu && entity?.errorPermisos}/>
+            </Box>
+        }
     </Load>
 }
 const usePermisMetaExpedientGrid = (refresh?: () => void) => {
     const {t} = useTranslation();
-    const [entity, setEntity] = useState<any>();
-    const [open, setOpen] = useState<any>();
-
-    const handleShow = (row:any) => {
-        setEntity(row);
-        setOpen(true);
-    }
-    const handleClose = () => {
-        setEntity(undefined);
-        setOpen(false);
-        refresh?.();
-    }
-
-    const dialog =
-        <MuiDialog
-            open={open}
-            closeCallback={handleClose}
-            title={t('page.user.menu.procedimentPermis', {nom: entity?.nom})}
-            componentProps={{ fullWidth: true, maxWidth: 'xl' }}
-        >
-            <Load value={entity}>
-                <PermisMetaExpedientGrid id={entity?.id}/>
-            </Load>
-        </MuiDialog>
-
-    return {
-        handleShow,
-        handleClose,
-        dialog,
-    }
+    return usePermisDialog({
+        refresh,
+        title: (procediment: any) => t('page.user.menu.procedimentPermis', {nom: procediment?.nom}),
+        content: (procediment: any) => <PermisMetaExpedientGrid id={procediment?.id}/>,
+    });
 }
 export default usePermisMetaExpedientGrid;

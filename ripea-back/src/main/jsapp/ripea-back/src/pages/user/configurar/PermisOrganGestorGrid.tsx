@@ -1,11 +1,9 @@
 import {useTranslation} from "react-i18next";
 import {
-    MuiDialog,
     useMuiDataGridApiRef,
 } from "reactlib";
 import StyledMuiGrid, {ToolbarButton} from "../../../components/StyledMuiGrid.tsx";
 import {Icon} from "@mui/material";
-import {useState} from "react";
 import {
     usePermisActions,
     usePermisOrganGestorCreate,
@@ -13,6 +11,7 @@ import {
 } from "../actions/ModifyPermis.tsx";
 import Load from "../../../components/Load.tsx";
 import {PermisSidCell} from '@src/components/PersonaCell.tsx';
+import usePermisDialog from "./usePermisDialog.tsx";
 
 const sortModel: any = [{field: 'sid', sort: 'asc'}]
 const columns = [
@@ -75,8 +74,7 @@ const columns = [
     },
 ]
 
-// Contingut de la graella de permisos d'un òrgan gestor, reutilitzable tant en una pàgina
-// pròpia (ruta /organgestor/:id/permis) com dins d'una finestra modal.
+// Contingut de la graella de permisos d'un òrgan gestor, que es mostra dins una finestra modal.
 export const PermisOrganGestorContent = ({id}: {id: string}) => {
     const {t} = useTranslation();
     const gridApiRef = useMuiDataGridApiRef();
@@ -136,32 +134,9 @@ export const PermisOrganGestorContent = ({id}: {id: string}) => {
 // de llistat (evita perdre la pàgina/vista/scroll en tornar).
 export const useOrganGestorPermisDialog = (refresh?: () => void) => {
     const {t} = useTranslation();
-    const [open, setOpen] = useState<any>();
-    const [entity, setEntity] = useState<any>();
-
-    const handleShow = (entity:any) => {
-        setEntity(entity);
-        setOpen(true);
-    }
-    const handleClose = () => {
-        setEntity(undefined);
-        setOpen(false);
-        refresh?.();
-    }
-
-    const dialog =
-        <MuiDialog
-            open={open}
-            closeCallback={handleClose}
-            title={t('page.user.menu.organPermis', {nom: entity?.nom})}
-            componentProps={{ fullWidth: true, maxWidth: 'xl' }}
-        >
-            <PermisOrganGestorContent id={entity?.id}/>
-        </MuiDialog>
-
-    return {
-        handleShow,
-        handleClose,
-        dialog,
-    }
+    return usePermisDialog({
+        refresh,
+        title: (organ: any) => t('page.user.menu.organPermis', {nom: organ?.nom}),
+        content: (organ: any) => <PermisOrganGestorContent id={organ?.id}/>,
+    });
 }

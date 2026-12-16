@@ -373,31 +373,28 @@ public class ExpedientResourceServiceImpl extends BaseMutableResourceService<Exp
 
     /**
      * Expedients més antics que l'acció massiva de tancament permet tancar: els mateixos que el seu llistat (named
-     * queries MASSIVE_ACTION_QUERY + MASSIVE_ACTION_TANCAR), però la consulta en retorna directament els primers en
-     * lloc de tots els identificadors.
+     * queries MASSIVE_ACTION_QUERY + MASSIVE_ACTION_TANCAR) i amb la mateixa especificació, però ordenats per data de
+     * creació i limitats a la base de dades.
+     *
+     * Abans es feia amb la JPQL del JSP (ExpedientRepository.CONSULTA_IDS_EXPEDIENTS_PER_TANCAMENT_MASSIU): els seus
+     * filtres opcionals «(:esNull... = true or ...)» van com a variables d'enllaç i Oracle no els pot descartar en
+     * preparar el pla. Amb el volum de RIPEA_PERF (16/12/2026) la consulta passava de 28 s i la llista sempre sortia
+     * amb temps esgotat; la mateixa SQL sense aquests filtres en tarda ~6.
      */
     @Override
     @Transactional(readOnly = true)
     public <F> List<F> mesAnticsPerTancar(int maxim, Function<ExpedientResourceEntity, F> fila) {
-        String rolActual = configHelper.getRolActual();
-        EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(configHelper.getEntitatActualCodi(), false, false, false, true, false);
-        List<MetaExpedientEntity> procedimentsPermesos = metaExpedientHelper.findPermesosAccioMassiva(entitat.getId(), rolActual);
-        if (procedimentsPermesos == null || procedimentsPermesos.isEmpty()) {
-            return new ArrayList<>();
-        }
-        String codiUsuariActual = SecurityContextHolder.getContext().getAuthentication().getName();
+        Specification<ExpedientResourceEntity> tancables = this.<ExpedientResourceEntity>toFindProcessedSpecification(
+                null,
+                null,
+                new String[] { "MASSIVE_ACTION_QUERY", "MASSIVE_ACTION_TANCAR" });
         // Amb el límit de temps de la pantalla d'inici (el llistat de l'acció massiva no en té)
-        List<Long> ids = consultesInici.idsExpedientsPerTancarMesAntics(
-                entitat,
-                isNomesAgafatsAccioMassiva(rolActual),
-                usuariRepository.findByCodi(codiUsuariActual),
-                procedimentsPermesos,
-                maxim);
-        Map<Long, ExpedientResourceEntity> expedients = new HashMap<>();
-        entityRepository.findAllById(ids).forEach(expedient -> expedients.put(expedient.getId(), expedient));
-        return ids.stream()
-                .map(expedients::get)
-                .filter(Objects::nonNull)
+        return consultesInici.primeres(
+                ExpedientResourceEntity.class,
+                tancables,
+                (root, cb) -> Arrays.asList(cb.asc(root.get("createdDate")), cb.asc(root.get("id"))),
+                maxim,
+                ExpedientResource.Fields.metaExpedient).stream()
                 .map(fila)
                 .collect(Collectors.toList());
     }

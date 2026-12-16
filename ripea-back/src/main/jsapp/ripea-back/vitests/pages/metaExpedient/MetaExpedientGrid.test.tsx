@@ -17,6 +17,7 @@ vi.mock('reactlib', () => ({
     useFilterApiRef: () => ({ current: null }),
     useFormApiRef: () => ({ current: null }),
     useMuiDataGridApiRef: () => ({ current: { refresh: vi.fn() } }),
+    MuiDialog: ({ open, children }: any) => (open ? <div data-testid="mui-dialog">{children}</div> : null),
 }));
 
 vi.mock('react-router-dom', () => ({
@@ -41,7 +42,8 @@ vi.mock('@src/components/GridFormField', () => ({
     ),
 }));
 
-vi.mock('@src/util/dateUtils', () => ({
+vi.mock('@src/util/dateUtils', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@src/util/dateUtils')>()),
     formatDate: () => '01/01/2024',
 }));
 
