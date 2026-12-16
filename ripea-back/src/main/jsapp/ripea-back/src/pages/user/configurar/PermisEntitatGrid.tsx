@@ -1,5 +1,6 @@
 import {useTranslation} from "react-i18next";
 import {
+    GridPage,
     MuiDialog,
     useMuiDataGridApiRef,
 } from "reactlib";
@@ -10,6 +11,8 @@ import {useEntitatSession} from "../../../components/Session.tsx";
 import {useMemo, useState} from "react";
 import {PermisSidCell} from '@src/components/PersonaCell.tsx';
 import Load from "@src/components/Load.tsx";
+import {icons} from "@src/util/icons.ts";
+import ScreenFrame from "@src/components/ScreenFrame.tsx";
 
 const sortModel: any = [{field: 'sic', sort: 'asc'}]
 const columns = [
@@ -104,6 +107,15 @@ const PermisEntitatGrid = ({ id }:any) => {
     </>
 }
 
+export const PermisEntitatPage = () => {
+    const {t} = useTranslation();
+
+    return <GridPage>
+        <ScreenFrame icon={icons.permis} title={t('page.user.menu.permisos')}>
+            <PermisEntitatGrid />
+        </ScreenFrame>
+    </GridPage>
+}
 const usePermisEntitatGrid = (refresh?: () => void) => {
     const {t} = useTranslation();
     const [entity, setEntity] = useState<any>();

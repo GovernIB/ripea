@@ -50,6 +50,7 @@ import UsuariGrid from "./pages/usuari/UsuariGrid.tsx";
 import Load from "./components/Load.tsx";
 import Inici, {PAGINA_ENTRADA_INICI} from "./pages/inici/Inici.tsx";
 import {RUTA_INICI} from "./pages/inici/rutaInici.ts";
+import {PermisEntitatPage} from "@src/pages/user/configurar/PermisEntitatGrid.tsx";
 
 const ProtectedRoute = ({ allowedRoles = [], params = [] }: any) => {
     const {value: user, isLoaded} = useUserSession();
@@ -214,7 +215,7 @@ const AppRoutes: React.FC = () => {
             <Route path="tipusDocumental" element={<TipusDocumentalGrid/>} />
             <Route path="organgestor" element={<OrganGestorGrid/>} />
             {/*<Route path="organgestor/:id/permis" element={<PermisOrganGestorGrid/>} />*/}
-            {/*<Route path="permis" element={<PermisEntitatGrid/>} />*/}
+            <Route path="permis" element={<PermisEntitatPage/>} />
             <Route path="domini" element={<DominiGrid/>} />
             <Route element={<ProtectedRoute params={['isUrlInstruccioEnabled']}/>}>
                 <Route path="urlInstruccio" element={<UrlInstruccioGrid/>} />
