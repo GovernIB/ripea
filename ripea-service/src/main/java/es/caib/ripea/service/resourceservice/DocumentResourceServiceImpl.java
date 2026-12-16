@@ -299,6 +299,7 @@ public class DocumentResourceServiceImpl extends BaseMutableResourceService<Docu
 
         // 4. Lógica específica para consultas MASSIU
         if (mapaNamedQueries.containsKey("MASSIU_PORTAFIRMES") ||
+            mapaNamedQueries.containsKey("MASSIU_DEFINITIU") ||
             mapaNamedQueries.containsKey("MASSIU_PASARELA") ||
             mapaNamedQueries.containsKey("MASSIU_PENDENT_ARXIU") ||
             mapaNamedQueries.containsKey("MASSIU_ENLLAC_CSV")) {
@@ -342,15 +343,23 @@ public class DocumentResourceServiceImpl extends BaseMutableResourceService<Docu
                         FilterBuilder.equal(DocumentResource.Fields.estat, DocumentEstatEnumDto.DEFINITIU.toString())
                     ));
                 } else {
-                    // PORTAFIRMES o PASARELA
+                    // PORTAFIRMES, PASARELA o DEFINITIU
                     activeFilters.add(FilterBuilder.equal(DocumentResource.Fields.estat, DocumentEstatEnumDto.REDACCIO.toString())); // ESBORRANY
-                    activeFilters.add(FilterBuilder.or(
-                        FilterBuilder.like(DocumentResource.Fields.fitxerNom, "%.pdf"),
-                        FilterBuilder.like(DocumentResource.Fields.fitxerNom, "%.docx"),
-                        FilterBuilder.like(DocumentResource.Fields.fitxerNom, "%.odt")
-                    ));
+                    if (!mapaNamedQueries.containsKey("MASSIU_DEFINITIU")) {
+                        // Enviar a Portafirmes i firma al navegador converteixen el document a PDF: només els formats que el
+                        // plugin de conversió configurat pot convertir (la resta fallaria). Marcar com a definitiu no converteix.
+                        // El LIKE de spring-filter no distingeix majúscules (upper als dos costats).
+                        activeFilters.add(FilterBuilder.or(
+                            pluginHelper.conversioExtensionsConvertiblesPdf().stream()
+                                .sorted()
+                                .map(extensio -> FilterBuilder.like(DocumentResource.Fields.fitxerNom, "%." + extensio))
+                                .collect(Collectors.toList())
+                        ));
+                    }
 
-                    if (mapaNamedQueries.containsKey("MASSIU_PORTAFIRMES")) {
+                    // Marcar com a definitiu: mateixos documents que l'enviament a Portafirmes (com el JSP, que fa servir
+                    // DocumentRepository.findDocumentsPerFirmaMassiu per a totes dues pantalles), sense el filtre de format
+                    if (mapaNamedQueries.containsKey("MASSIU_PORTAFIRMES") || mapaNamedQueries.containsKey("MASSIU_DEFINITIU")) {
                         String portafirmesField = DocumentResource.Fields.metaDocument + "." + MetaDocumentResource.Fields.firmaPortafirmesActiva;
                         activeFilters.add(FilterBuilder.equal(portafirmesField, true));
                     } else if (mapaNamedQueries.containsKey("MASSIU_PASARELA")) {

@@ -13,7 +13,8 @@ import { useGridApiRef as useMuiDatagridApiRef } from '@mui/x-data-grid-pro';
 import {UsuariCell} from '@src/components/PersonaCell.tsx';
 import { formatDate } from '../../../util/dateUtils.ts';
 
-const namedQueries: string[] = ['MASSIU_PORTAFIRMES'];
+// Mateixos documents que l'enviament a Portafirmes, però sense el filtre de formats convertibles a PDF
+const namedQueries: string[] = ['MASSIU_DEFINITIU'];
 // La perspectiva RESUM omple createdByFullName amb "Nom (codi)"; sense ella
 // la columna només mostra el codi de l'usuari.
 const perspectives: string[] = ['RESUM'];
