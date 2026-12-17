@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chip } from '@mui/material';
 import { GridPage, MuiDialog, useBaseAppContext, useMuiDataGridApiRef, useResourceApiService, type MuiDataGridColDef } from 'reactlib';
+import type { GridSortDirection } from '@mui/x-data-grid-pro';
 import { tonal, tonalNeutre } from '../../../util/tonal.ts';
 import { icons } from '../../../util/icons.ts';
 import TonalLinearProgress from '../../../components/TonalLinearProgress.tsx';
@@ -9,6 +10,7 @@ import ScreenFrame from '../../../components/ScreenFrame.tsx';
 import { ScreenFrameContext } from '../../../components/ScreenFrameContext.ts';
 import GridDialogBody, { gridDialogProps } from '../../../components/GridDialogBody.tsx';
 import StyledMuiGrid, { ToolbarButton } from '../../../components/StyledMuiGrid.tsx';
+import { ExecucioMassivaFilter } from './ExecucioMassivaFilter.tsx';
 import Load from '../../../components/Load.tsx';
 import { formatDate } from '../../../util/dateUtils.ts';
 import * as builder from '../../../util/springFilterUtils.ts';
@@ -16,6 +18,7 @@ import { iniciaDescargaBlob } from '../../expedient/details/CommonActions.tsx';
 import { useCloseDialogButtons, useConfirmDialogButtons } from '../../../util/buttonsOverride.tsx';
 import { ExecucioMassivaContingutEstat, ExecucioMassivaEstat } from './ExecucioMassivaEstat.tsx';
 import {UsuariCell} from '@src/components/PersonaCell.tsx';
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 const RESOURCE_NAME = 'execucioMassivaResource';
 const RESOURCE_NAME_CONTINGUT = 'execucioMassivaContingutResource';
@@ -226,6 +229,7 @@ const ExecucioMassivaGrid = () => {
     const { t } = useTranslation();
     const gridApiRef = useMuiDataGridApiRef();
     const [autoRefresh, setAutoRefresh] = useState(false);
+    const [springFilter, setSpringFilter] = useState<string>();
     const { download, cancelar } = useActions();
     const { handleOpen: mostrarDetall, dialog: dialogContingut, refresh: refrescaDetall } = useExecucioMassivaContingut();
 
@@ -280,7 +284,6 @@ const ExecucioMassivaGrid = () => {
                 flex: 0.7,
                 minWidth: 150,
                 maxWidth: 170,
-                sortable: false,
                 renderCell: (params: any) => (
                     <ExecucioMassivaEstat
                         value={params?.row?.estat}
@@ -338,7 +341,14 @@ const ExecucioMassivaGrid = () => {
             },
             { field: 'dataInici', flex: 0.8, minWidth: 150, valueFormatter: (value: any) => formatDate(value) },
             { field: 'dataFi', flex: 0.8, minWidth: 150, valueFormatter: (value: any) => formatDate(value) },
-            { field: 'createdByFullName', flex: 1, minWidth: 180, renderCell: (params: any) => <UsuariCell codi={params?.row?.createdBy} text={params?.row?.createdByFullName} /> },
+            {
+                field: 'createdByFullName',
+                flex: 1,
+                minWidth: 180,
+                renderCell: (params: any) => <UsuariCell codi={params?.row?.createdBy} text={params?.row?.createdByFullName} />,
+                // createdByFullName es calcula al servidor: s'ordena pel codi d'usuari (createdBy)
+                sortProcessor: (_field: string, sort: GridSortDirection) => [{ field: 'createdBy', sort }],
+            },
             { field: 'documentNom', flex: 0.8, minWidth: 140 },
         ],
         [t]
@@ -349,12 +359,15 @@ const ExecucioMassivaGrid = () => {
     return (
         <GridPage>
             <ScreenFrame icon={icons.massiva} title={t('navigate.massiu.execucions')}>
+                <ExecucioMassivaFilter onSpringFilterChange={setSpringFilter} />
                 <StyledMuiGrid
                     readOnly
                     resourceName={RESOURCE_NAME}
                     apiRef={gridApiRef}
                     columns={columns}
-                    staticSortModel={sortModel}
+                    filter={springFilter}
+                    toolbarShowFilterCount
+                    sortModel={sortModel}
                     rowAdditionalActions={actions}
                     onRowClick={(params: any) => mostrarDetall(params?.row?.id)}
                     toolbarElementsWithPositions={[
