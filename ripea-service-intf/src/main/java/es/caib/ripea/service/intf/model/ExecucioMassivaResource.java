@@ -1,4 +1,5 @@
 package es.caib.ripea.service.intf.model;
+import java.io.Serializable;
 import java.util.Date;
 
 import org.springframework.data.annotation.Transient;
@@ -7,6 +8,7 @@ import es.caib.ripea.service.intf.base.annotation.ResourceArtifact;
 import es.caib.ripea.service.intf.base.annotation.ResourceConfig;
 import es.caib.ripea.service.intf.base.model.BaseAuditableResource;
 import es.caib.ripea.service.intf.base.model.ResourceArtifactType;
+import es.caib.ripea.service.intf.base.model.ResourceReference;
 import es.caib.ripea.service.intf.dto.ExecucioMassivaProcesEstatDto;
 import es.caib.ripea.service.intf.dto.ExecucioMassivaTipusDto;
 import es.caib.ripea.service.intf.dto.FileNameOption;
@@ -27,13 +29,18 @@ import lombok.experimental.FieldNameConstants;
                         type = ResourceArtifactType.ACTION,
                         code = ExecucioMassivaResource.ACTION_CANCELAR,
                         requiresId = true),
+                @ResourceArtifact(
+                        type = ResourceArtifactType.FILTER,
+                        code = ExecucioMassivaResource.FILTER_CODE,
+                        formClass = ExecucioMassivaResource.ExecucioMassivaFormFilter.class),
         })
 public class ExecucioMassivaResource extends BaseAuditableResource<Long> {
 
     public static final String ACTION_CANCELAR = "CANCELAR";
+    public static final String FILTER_CODE = "FILTER_EXECUCIO_MASSIVA";
 
 	private static final long serialVersionUID = -316479369072429836L;
-	
+
     private ExecucioMassivaTipusDto tipus;
     private Date dataInici;
     private Date dataFi;
@@ -76,4 +83,14 @@ public class ExecucioMassivaResource extends BaseAuditableResource<Long> {
 
     @Transient
     private double executades;
+
+    @Getter
+    @Setter
+    @FieldNameConstants
+    public static class ExecucioMassivaFormFilter implements Serializable {
+        private ExecucioMassivaTipusDto tipus;
+        private Date createdDateInici;
+        private Date createdDateFi;
+        private ResourceReference<UsuariResource, String> createdBy;
+    }
 }

@@ -58,7 +58,7 @@ public final class FilesLlistesInici {
 		fila.put("id", expedient.getId());
 		fila.put("numero", expedient.getNumero());
 		fila.put("nom", expedient.getNom());
-		fila.put("procediment", expedient.getMetaExpedient() != null ? expedient.getMetaExpedient().getNom() : null);
+		fila.put("procediment", expedient.getMetaExpedientNom());
 		fila.put("createdDate", expedient.getCreatedDate());
 		return fila;
 	}

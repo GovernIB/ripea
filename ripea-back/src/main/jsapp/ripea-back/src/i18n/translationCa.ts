@@ -304,7 +304,7 @@ const translationCa = {
             canviPrioritats: "Acció massiva: Canvi de prioritat d'expedients",
             expedientPeticioCanviEstatDistribucio: "Acció massiva: Actualitzar estat de les anotacions a Distribució",
             procesarAnnexosPendents: "Acció massiva: Adjuntar annexos pendents d'anotacions acceptades",
-            execucions: "Execucions massives",
+            execucions: "Consulta accions massives",
         },
     },
     page: {

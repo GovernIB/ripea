@@ -86,7 +86,9 @@ const UserHeadToolbar = () => {
             // componentProps: { color: '#ff9523' },
             onClick: () => {
                 if (location.pathname.includes('/tasca/')) {
-                    const url = location.pathname.replace('/tasca/', '?tascaId=') + '&origenTasques=true';
+                    // Perquè la interfície clàssica torni al mateix lloc: el llistat de tasques o l'expedient
+                    const origenTasques = !location.state?.origen?.startsWith('/contingut/');
+                    const url = location.pathname.replace('/tasca/', '?tascaId=') + (origenTasques ? '&origenTasques=true' : '');
                     toProgramaAntic(url);
                     return;
                 }

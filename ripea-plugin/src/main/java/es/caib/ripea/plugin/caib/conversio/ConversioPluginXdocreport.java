@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.util.List;
 import java.util.Properties;
+import java.util.Set;
 
 import org.apache.poi.xwpf.usermodel.IBodyElement;
 import org.apache.poi.xwpf.usermodel.IRunElement;
@@ -55,7 +56,10 @@ public class ConversioPluginXdocreport extends RipeaAbstractPluginProperties imp
 	private static final int BARCODE_POSITION_LEFT = 2;
 	private static final int BARCODE_POSITION_RIGHT = 3;
 
-	
+	// Ha de coincidir amb isExtensioPdf i getDocumentKind
+	private static final Set<String> EXTENSIONS_CONVERTIBLES_PDF = Set.of("pdf", "docx", "odt");
+
+
 	public ConversioPluginXdocreport() {
 		super();
 	}
@@ -97,6 +101,12 @@ public class ConversioPluginXdocreport extends RipeaAbstractPluginProperties imp
 		if (nomOriginal == null || nomOriginal.lastIndexOf(".") == -1)
 			return nomOriginal;
 		return nomOriginal.substring(0, nomOriginal.lastIndexOf(".")) + ".pdf";
+	}
+
+	/** El PDF es retorna tal qual; la resta, segons getDocumentKind. */
+	@Override
+	public Set<String> getExtensionsConvertiblesPdf() {
+		return EXTENSIONS_CONVERTIBLES_PDF;
 	}
 
 

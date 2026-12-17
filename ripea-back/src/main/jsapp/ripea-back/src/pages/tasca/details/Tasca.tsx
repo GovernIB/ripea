@@ -1,6 +1,6 @@
 import { useResourceApiService, GridPage } from 'reactlib';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import React, { useEffect, useState } from 'react';
 import Load from '../../../components/Load.tsx';
 import { Button, Icon, Typography, Box, useTheme, Divider } from '@mui/material';
@@ -63,9 +63,12 @@ const TascaActions = (props: any) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const { changeEstat } = useActions();
+    const { state } = useLocation();
+    // Es torna a la pantalla des d'on s'ha obert la tramitació. Si no se sap, al llistat de tasques
+    const tornar = () => navigate(state?.origen ?? '/usuariTasca', { state: { tab: 'tasques' } });
     return (
         <>
-            <Button variant="outlined" onClick={() => navigate('/usuariTasca')}>
+            <Button variant="outlined" onClick={tornar}>
                 <Icon>arrow_back</Icon>
                 {t('common.back')}
             </Button>
@@ -84,7 +87,7 @@ const TascaActions = (props: any) => {
                 <Button
                     variant="outlined"
                     onClick={() => {
-                        changeEstat(tasca?.id, 'FINALITZADA', t('page.tasca.action.finalitzar.ok'), () => navigate('/usuariTasca'));
+                        changeEstat(tasca?.id, 'FINALITZADA', t('page.tasca.action.finalitzar.ok'), tornar);
                     }}
                 >
                     <Icon>check</Icon>

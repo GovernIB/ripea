@@ -6,12 +6,15 @@ package es.caib.ripea.plugin.caib.conversio;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.Collections;
+import java.util.List;
 import java.util.Properties;
+import java.util.Set;
+import java.util.TreeSet;
 
 import com.artofsolving.jodconverter.DefaultDocumentFormatRegistry;
 import com.artofsolving.jodconverter.DocumentConverter;
 import com.artofsolving.jodconverter.DocumentFormat;
-import com.artofsolving.jodconverter.DocumentFormatRegistry;
 import com.artofsolving.jodconverter.openoffice.connection.SocketOpenOfficeConnection;
 import com.artofsolving.jodconverter.openoffice.converter.StreamOpenOfficeDocumentConverter;
 import com.lowagie.text.Chunk;
@@ -49,7 +52,8 @@ public class ConversioPluginOpenOffice extends RipeaAbstractPluginProperties imp
 	private static final int BARCODE_POSITION_RIGHT = 3;
 
 	private DocumentConverter documentConverter;
-	private DocumentFormatRegistry documentFormatRegistry = new DefaultDocumentFormatRegistry();
+	private final RegistreFormats documentFormatRegistry = new RegistreFormats();
+	private final Set<String> extensionsConvertiblesPdf = documentFormatRegistry.getExtensionsConvertiblesPdf();
 
 	public ConversioPluginOpenOffice() {
 		super();
@@ -90,6 +94,12 @@ public class ConversioPluginOpenOffice extends RipeaAbstractPluginProperties imp
 	@Override
 	public String getNomArxiuConvertitPdf(String nomOriginal) {
 		return nomOriginal.substring(0, nomOriginal.lastIndexOf(".")) + ".pdf";
+	}
+
+	/** Els formats de la versió de JODConverter que es fa servir que es poden exportar a PDF, més el PDF (es retorna tal qual). */
+	@Override
+	public Set<String> getExtensionsConvertiblesPdf() {
+		return extensionsConvertiblesPdf;
 	}
 
 
@@ -274,6 +284,28 @@ public class ConversioPluginOpenOffice extends RipeaAbstractPluginProperties imp
 			endpoint = getOpenOfficeHost();
 		}
 		return endpoint;
+	}
+
+
+	/**
+	 * Registre per defecte de JODConverter. La llibreria no exposa la llista de formats (getDocumentFormats és
+	 * protegit): aquesta subclasse en calcula les extensions convertibles a PDF.
+	 */
+	private static class RegistreFormats extends DefaultDocumentFormatRegistry {
+		Set<String> getExtensionsConvertiblesPdf() {
+			DocumentFormat pdf = getFormatByFileExtension("pdf");
+			Set<String> extensions = new TreeSet<>();
+			extensions.add("pdf");
+			for (Object format : (List<?>) getDocumentFormats()) {
+				DocumentFormat documentFormat = (DocumentFormat) format;
+				// Es pot llegir (té familia) i la familia es pot exportar a PDF. isImportable primer: isExportableTo amb
+				// familia nul·la afegiria una entrada buida a les opcions d'exportació del format PDF
+				if (documentFormat.isImportable() && documentFormat.isExportableTo(pdf)) {
+					extensions.add(documentFormat.getFileExtension().toLowerCase());
+				}
+			}
+			return Collections.unmodifiableSet(extensions);
+		}
 	}
 
 }

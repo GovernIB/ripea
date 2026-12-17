@@ -265,127 +265,132 @@ public class DocumentResourceServiceImpl extends BaseMutableResourceService<Docu
 
     @Override
     protected String additionalSpringFilter(String currentSpringFilter, String[] namedQueries) {
-
         String entitatActualCodi = configHelper.getEntitatActualCodi();
-        String rolActual		 = configHelper.getRolActual();
-    	EntitatEntity entitat = TempsTraca.mesura("entityComprovarHelper.comprovarEntitat", () -> entityComprovarHelper.comprovarEntitat(entitatActualCodi, false, false, false, true,false));
+        String rolActual = configHelper.getRolActual();
 
-        Filter filtreBase = FilterBuilder.and(
-                FilterBuilder.equal(ContingutResource.Fields.entitat + "." + EntitatResource.Fields.codi,
-                		entitatActualCodi != null?entitatActualCodi:"................................................................................")
+        EntitatEntity entitat = TempsTraca.mesura("entityComprovarHelper.comprovarEntitat",
+            () -> entityComprovarHelper.comprovarEntitat(entitatActualCodi, false, false, false, true, false));
+
+        // 1. Lista centralizada de filtros activos
+        List<Filter> activeFilters = new ArrayList<>();
+
+        // 2. Filtro base (siempre se añade)
+        Filter filtreBase = FilterBuilder.equal(
+            ContingutResource.Fields.entitat + "." + EntitatResource.Fields.codi,
+            entitatActualCodi != null ? entitatActualCodi : "................................................................................"
         );
+        activeFilters.add(filtreBase);
 
-        //Filtres opcionals, dependran de la namedQuery
-        Filter filtreMetaExpedientsPermesos = null;
-        Filter filtreAgafats = null;
-        Filter filtreEstatDocument = null;
-        Filter filtrePfActiu = null;
-        Filter filtreExpedientObert = null;
-        Filter filtreNoAdjunt = null;
-        Filter filtreArxiuPendents = null;
-        Filter filtreNoEsborrat = null;
-        Filter filtreTipusDoc = null;
+        Map<String, String> mapaNamedQueries = Utils.namedQueriesToMap(namedQueries);
+        if (mapaNamedQueries.isEmpty()) {
+            return activeFilters.get(0).generate();
+        }
 
-        Map<String, String> mapaNamedQueries =  Utils.namedQueriesToMap(namedQueries);
-    	if (mapaNamedQueries.size()>0) {
+        // 3. Comprobación de permisos
+        List<MetaExpedientEntity> metaExpedientsPermesos = TempsTraca.mesura("metaExpedientHelper.findPermesosAccioMassiva",
+            () -> metaExpedientHelper.findPermesosAccioMassiva(entitat.getId(), rolActual));
 
-    		List<MetaExpedientEntity> metaExpedientsPermesos = TempsTraca.mesura("metaExpedientHelper.findPermesosAccioMassiva", () -> metaExpedientHelper.findPermesosAccioMassiva(entitat.getId(), rolActual));
-    		boolean nomesAgafats = RolHelper.isNotAdminNiAdminOrgan(rolActual);
-    		String codiUsuariActual = SecurityContextHolder.getContext().getAuthentication().getName();
+        if (metaExpedientsPermesos == null || metaExpedientsPermesos.isEmpty()) {
+            return FilterBuilder.equal("id", 0).generate(); // Sense permisos
+        }
 
-    		if (metaExpedientsPermesos==null || metaExpedientsPermesos.size()==0) {
-				//Sense permisos
-				return FilterBuilder.equal("id", 0).generate();
-			}
+        boolean nomesAgafats = RolHelper.isNotAdminNiAdminOrgan(rolActual);
+        String codiUsuariActual = SecurityContextHolder.getContext().getAuthentication().getName();
 
-    		if (mapaNamedQueries.containsKey("MASSIU_PORTAFIRMES") ||
-    			mapaNamedQueries.containsKey("MASSIU_PASARELA") ||
-    			mapaNamedQueries.containsKey("MASSIU_PENDENT_ARXIU") ||
-    			mapaNamedQueries.containsKey("MASSIU_ENLLAC_CSV")) {
+        // 4. Lógica específica para consultas MASSIU
+        if (mapaNamedQueries.containsKey("MASSIU_PORTAFIRMES") ||
+            mapaNamedQueries.containsKey("MASSIU_DEFINITIU") ||
+            mapaNamedQueries.containsKey("MASSIU_PASARELA") ||
+            mapaNamedQueries.containsKey("MASSIU_PENDENT_ARXIU") ||
+            mapaNamedQueries.containsKey("MASSIU_ENLLAC_CSV")) {
 
-				List<Long> metaExpedientsPermesosIds = new ArrayList<Long>();
-				for (MetaExpedientEntity mex: metaExpedientsPermesos) {
-					metaExpedientsPermesosIds.add(mex.getId());
-				}
-    			String procedimentId = DocumentResource.Fields.expedient + "." + ExpedientResource.Fields.metaExpedient + ".id";
-		    	List<String> permesosClausulesIn = Utils.getIdsEnGruposMil(metaExpedientsPermesosIds);
-		        for (String aux: permesosClausulesIn) {
-			        if (aux != null && !aux.isEmpty()) {
-			        	filtreMetaExpedientsPermesos = FilterBuilder.or(filtreMetaExpedientsPermesos, Filter.parse(procedimentId + " IN (" + aux + ")"));
-			        }
-		        }
+            // 4.1. Filtro de MetaExpedients Permesos (Común a todos los MASSIU)
+            List<Long> metaExpedientsPermesosIds = metaExpedientsPermesos.stream()
+                .map(MetaExpedientEntity::getId)
+                .collect(Collectors.toList());
 
-    			if (mapaNamedQueries.containsKey("MASSIU_PENDENT_ARXIU")) {
+            String procedimentId = DocumentResource.Fields.expedient + "." + ExpedientResource.Fields.metaExpedient + ".id";
+            Filter filtreMeta = buildInFilter(procedimentId, Utils.getIdsEnGruposMil(metaExpedientsPermesosIds));
+            if (filtreMeta != null) {
+                activeFilters.add(filtreMeta);
+            }
 
-    				//Mateixes condicions que DocumentRepository.findIdsArxiuPendents (JSP). La condició de document
-    				//pendent de guardar a l'Arxiu (amb la subconsulta d'annexos) l'afegeix additionalSpecification.
-    				String expedientField = DocumentResource.Fields.expedient + ".";
-    				filtreNoEsborrat = FilterBuilder.equal(ContingutResource.Fields.esborrat, 0);
-    				filtreExpedientObert = FilterBuilder.and(
-    						FilterBuilder.equal(expedientField + ContingutResource.Fields.esborrat, 0),
-    						FilterBuilder.equal(expedientField + ExpedientResource.Fields.estat, ExpedientEstatEnumDto.OBERT));
-    				if (nomesAgafats) {
-    					filtreAgafats = FilterBuilder.equal(
-    							expedientField + ExpedientResource.Fields.agafatPer + "." + UsuariResource.Fields.codi,
-    							codiUsuariActual);
-    				}
+            // 4.2. Ramificación según el tipo de MASSIU
+            if (mapaNamedQueries.containsKey("MASSIU_PENDENT_ARXIU")) {
 
-        		} else {
+                activeFilters.add(FilterBuilder.equal(ContingutResource.Fields.esborrat, 0));
+                activeFilters.add(FilterBuilder.and(
+                    FilterBuilder.equal(DocumentResource.Fields.expedient + "." + ContingutResource.Fields.esborrat, 0),
+                    FilterBuilder.equal(DocumentResource.Fields.expedient + "." + ExpedientResource.Fields.estat, ExpedientEstatEnumDto.OBERT)
+                ));
 
-			        String documentEsborratField = ContingutResource.Fields.esborrat;
-			        filtreNoEsborrat = FilterBuilder.equal(documentEsborratField, 0); //NO BORRAT
+                if (nomesAgafats) {
+                    activeFilters.add(FilterBuilder.equal(
+                        DocumentResource.Fields.expedient + "." + ExpedientResource.Fields.agafatPer + "." + UsuariResource.Fields.codi,
+                        codiUsuariActual));
+                }
 
-			        String documentTipusField = DocumentResource.Fields.documentTipus;
-			        filtreTipusDoc = FilterBuilder.equal(documentTipusField, DocumentTipusEnumDto.DIGITAL.toString()); //DIGITAL
+            } else {
+                // Filtros comunes a ENLLAC_CSV, PORTAFIRMES y PASARELA
+                activeFilters.add(FilterBuilder.equal(ContingutResource.Fields.esborrat, 0)); // NO BORRAT
+                activeFilters.add(FilterBuilder.equal(DocumentResource.Fields.documentTipus, DocumentTipusEnumDto.DIGITAL.toString())); // DIGITAL
+                activeFilters.add(FilterBuilder.isNull(DocumentResource.Fields.gesDocAdjuntId));
 
-			        if (mapaNamedQueries.containsKey("MASSIU_ENLLAC_CSV")) {
-			        	String documentEstatField = DocumentResource.Fields.estat;
-			        	filtreEstatDocument = FilterBuilder.or(
-			        		FilterBuilder.equal(documentEstatField, DocumentEstatEnumDto.FIRMAT.toString()),
-			        		FilterBuilder.equal(documentEstatField, DocumentEstatEnumDto.CUSTODIAT.toString()),
-			        		FilterBuilder.equal(documentEstatField, DocumentEstatEnumDto.DEFINITIU.toString())
-	    				);
+                if (mapaNamedQueries.containsKey("MASSIU_ENLLAC_CSV")) {
+                    activeFilters.add(FilterBuilder.or(
+                        FilterBuilder.equal(DocumentResource.Fields.estat, DocumentEstatEnumDto.FIRMAT.toString()),
+                        FilterBuilder.equal(DocumentResource.Fields.estat, DocumentEstatEnumDto.CUSTODIAT.toString()),
+                        FilterBuilder.equal(DocumentResource.Fields.estat, DocumentEstatEnumDto.DEFINITIU.toString())
+                    ));
+                } else {
+                    // PORTAFIRMES, PASARELA o DEFINITIU
+                    activeFilters.add(FilterBuilder.equal(DocumentResource.Fields.estat, DocumentEstatEnumDto.REDACCIO.toString())); // ESBORRANY
+                    if (!mapaNamedQueries.containsKey("MASSIU_DEFINITIU")) {
+                        // Enviar a Portafirmes i firma al navegador converteixen el document a PDF: només els formats que el
+                        // plugin de conversió configurat pot convertir (la resta fallaria). Marcar com a definitiu no converteix.
+                        // El LIKE de spring-filter no distingeix majúscules (upper als dos costats).
+                        activeFilters.add(FilterBuilder.or(
+                            pluginHelper.conversioExtensionsConvertiblesPdf().stream()
+                                .sorted()
+                                .map(extensio -> FilterBuilder.like(DocumentResource.Fields.fitxerNom, "%." + extensio))
+                                .collect(Collectors.toList())
+                        ));
+                    }
 
-				        String docAdjuntField = DocumentResource.Fields.gesDocAdjuntId;
-				        filtreNoAdjunt = FilterBuilder.isNull(docAdjuntField);
+                    // Marcar com a definitiu: mateixos documents que l'enviament a Portafirmes (com el JSP, que fa servir
+                    // DocumentRepository.findDocumentsPerFirmaMassiu per a totes dues pantalles), sense el filtre de format
+                    if (mapaNamedQueries.containsKey("MASSIU_PORTAFIRMES") || mapaNamedQueries.containsKey("MASSIU_DEFINITIU")) {
+                        String portafirmesField = DocumentResource.Fields.metaDocument + "." + MetaDocumentResource.Fields.firmaPortafirmesActiva;
+                        activeFilters.add(FilterBuilder.equal(portafirmesField, true));
+                    } else if (mapaNamedQueries.containsKey("MASSIU_PASARELA")) {
+                        String pasarelaField = DocumentResource.Fields.metaDocument + "." + MetaDocumentResource.Fields.firmaPassarelaActiva;
+                        activeFilters.add(FilterBuilder.equal(pasarelaField, true));
+                    }
+                }
+            }
+        }
 
-			        } else {
+        if (activeFilters.size() == 1) {
+            return TempsTraca.mesura("Filter.generate", () -> activeFilters.get(0).generate());
+        }
+        Filter resultat = FilterBuilder.and(activeFilters.toArray(new Filter[0]));
+        return TempsTraca.mesura("Filter.generate", () -> resultat.generate());
+    }
 
-				        String documentEstatField = DocumentResource.Fields.estat;
-				        filtreEstatDocument = FilterBuilder.equal(documentEstatField, DocumentEstatEnumDto.REDACCIO.toString()); //ESBORRANY
+    /**
+     * Construye un filtro IN agrupado, manejando los nulls y vacíos de forma segura.
+     * Evita la duplicación del bucle 'for' que hacía el FilterBuilder.or.
+     */
+    private Filter buildInFilter(String fieldName, List<String> gruposIds) {
+        if (gruposIds == null) return null;
 
-				        if (mapaNamedQueries.containsKey("MASSIU_PORTAFIRMES")) {
-				        	String metaDocPortafirmes = DocumentResource.Fields.metaDocument + "." + MetaDocumentResource.Fields.firmaPortafirmesActiva;
-				        	filtrePfActiu = FilterBuilder.equal(metaDocPortafirmes, true); //ENVIAMENT A PF ACTIU EN EL PROCEDIMENT
-					        String docAdjuntField = DocumentResource.Fields.gesDocAdjuntId;
-					        filtreNoAdjunt = FilterBuilder.isNull(docAdjuntField);
-				        } else if (mapaNamedQueries.containsKey("MASSIU_PASARELA")) {
-				        	String metaDocPortafirmes = DocumentResource.Fields.metaDocument + "." + MetaDocumentResource.Fields.firmaPassarelaActiva;
-				        	filtrePfActiu = FilterBuilder.equal(metaDocPortafirmes, true); //ENVIAMENT A PF ACTIU EN EL PROCEDIMENT
-					        String docAdjuntField = DocumentResource.Fields.gesDocAdjuntId;
-					        filtreNoAdjunt = FilterBuilder.isNull(docAdjuntField);
-				        }
-			        }
-        		}
-
-		        Filter resultat = FilterBuilder.and(
-		        		filtreBase, //Entitat (el filtre de l'usuari ja l'aplica la consulta base)
-		        		filtreMetaExpedientsPermesos,
-		        		filtreAgafats,
-		        		filtreEstatDocument,
-		        		filtreNoEsborrat,
-		        		filtreNoAdjunt,
-		        		filtreTipusDoc,
-		        		filtrePfActiu,
-		        		filtreExpedientObert,
-		        		filtreArxiuPendents);
-		        
-		        return TempsTraca.mesura("Filter.generate", () -> resultat.generate());
-
-    		}
-    	}
-        
-        return TempsTraca.mesura("Filter.generate", () -> filtreBase.generate());
+        Filter orFilter = null;
+        for (String aux : gruposIds) {
+            if (aux != null && !aux.isEmpty()) {
+                orFilter = FilterBuilder.or(orFilter, Filter.parse(fieldName + " IN (" + aux + ")"));
+            }
+        }
+        return orFilter;
     }
 
     @Override

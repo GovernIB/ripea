@@ -12,12 +12,14 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.collections4.CollectionUtils;
@@ -4271,6 +4273,22 @@ public class PluginHelper {
 
 	public String conversioConvertirPdfArxiuNom(String nomOriginal) {
 		return getConversioPlugin().getNomArxiuConvertitPdf(nomOriginal);
+	}
+
+	/**
+	 * Extensions (en minúscules) que el plugin de conversió de l'entitat actual pot convertir a PDF, "pdf" inclòs.
+	 * Es fa servir el plugin de l'entitat (o general), no el dels òrgans. Si no es pot obtenir el plugin, només "pdf".
+	 */
+	public Set<String> conversioExtensionsConvertiblesPdf() {
+		String entitatCodi = configHelper.getEntitatActualCodi();
+		try {
+			if (entitatCodi != null) {
+				return getConversioPlugin(entitatCodi, null).getExtensionsConvertiblesPdf();
+			}
+		} catch (Exception ex) {
+			logger.warn("No s'ha pogut obtenir el plugin de conversió per saber les extensions convertibles a PDF (entitat=" + entitatCodi + "): " + ex.getMessage());
+		}
+		return Collections.singleton("pdf");
 	}
 
 	public FitxerDto conversioConvertirPdf(FitxerDto original, String urlPerEstampar) {

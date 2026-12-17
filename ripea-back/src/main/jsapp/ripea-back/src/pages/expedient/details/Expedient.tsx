@@ -1,5 +1,5 @@
 import {useTranslation} from 'react-i18next';
-import {useNavigate, useParams, Link as RrLink} from 'react-router-dom';
+import {useLocation, useNavigate, useParams, Link as RrLink} from 'react-router-dom';
 import {GridPage, useBaseAppContext, useResourceApiService} from 'reactlib';
 import React, {useState, useEffect, useRef} from "react";
 import {Typography, Grid, Icon, IconButton, Link, Alert, Button, Box, alpha, Paper, Divider, Tooltip, Badge, useTheme} from '@mui/material';
@@ -418,6 +418,7 @@ const CARPETA_PATH_PERSPECTIVES = ['PATH', 'RESTRICCIONS', 'RESPONSABLE_RESTRICC
 
 const perspectives = ['BASIC', 'AVISOS', 'COUNT', 'ESTAT', 'AMB_PINBAL', "META_EXPEDIENT", "PERMIS_CONTINGUT", "AUDITORIA"];
 const Expedient = () => {
+    const location = useLocation();
     const { t } = useTranslation();
     const { id } = useParams();
     const navigate = useNavigate();
@@ -719,6 +720,7 @@ const Expedient = () => {
                             <Box>
                                 <TabComponent
                                     tabs={tabs}
+                                    defaultValue={location.state?.tab}
                                     variant="scrollable"
                                     headerAdditionalData={expedient?.potModificar ? <ExpedientComment entity={expedient} /> : <></>}
                                 />

@@ -3,6 +3,9 @@
  */
 package es.caib.ripea.plugin.conversio;
 
+import java.util.Collections;
+import java.util.Set;
+
 import es.caib.ripea.plugin.RipeaEndpointPluginInfo;
 import es.caib.ripea.plugin.SistemaExternException;
 
@@ -51,5 +54,15 @@ public interface ConversioPlugin extends RipeaEndpointPluginInfo {
 	 */
 	public String getNomArxiuConvertitPdf(
 			String nomOriginal);
+
+	/**
+	 * Retorna les extensions (en minúscules i sense punt) dels arxius que aquest plugin pot
+	 * convertir a PDF, incloent-hi "pdf" (que no es converteix). Per defecte, només "pdf".
+	 *
+	 * @return les extensions convertibles a PDF.
+	 */
+	public default Set<String> getExtensionsConvertiblesPdf() {
+		return Collections.singleton("pdf");
+	}
 
 }

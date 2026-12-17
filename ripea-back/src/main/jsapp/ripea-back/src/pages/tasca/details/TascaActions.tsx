@@ -10,7 +10,7 @@ import useCambiarDataLimit from "../actions/CambiarDataLimit.tsx";
 import useCambiarPrioritat from "../actions/CambiarPrioritat.tsx";
 import {useUserSession} from "../../../components/Session.tsx";
 import useRetomar from "../actions/Retomar.tsx";
-import {useNavigate} from "react-router-dom";
+import {useLocation, useNavigate} from "react-router-dom";
 import useHistoric, {HistoricContingutTipusEnum} from "../../Historic.tsx";
 import { useConfirmDialogButtons } from "@src/util/buttonsOverride.tsx";
 
@@ -59,6 +59,7 @@ export const useActions = (refresh?: () => void) => {
 const useTascaActions = (entity:any, refresh?: () => void) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
+    const location = useLocation();
     const {changeEstat, cancelar} = useActions(refresh)
     const { value: user } = useUserSession();
 
@@ -105,7 +106,7 @@ const useTascaActions = (entity:any, refresh?: () => void) => {
             label: t('page.tasca.action.tramitar.label'),
             icon: "folder",
             showInMenu: true,
-            onClick: (id:any, row:any) => navigate(tascaTramitacioRoute(row?.expedient?.id, id)),
+            onClick: (id:any, row:any) => navigate(tascaTramitacioRoute(row?.expedient?.id, id), { state: { origen: location.pathname } }),
             disabled: disableResponsable,
             hidden: (row: any) => hiddenTramitable(row) || !entity?.potModificar,
         },

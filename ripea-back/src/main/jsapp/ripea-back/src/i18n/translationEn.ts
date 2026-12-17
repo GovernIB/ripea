@@ -299,7 +299,7 @@ const translationEn = {
             canviPrioritats: "Mass action: Change case priority",
             expedientPeticioCanviEstatDistribucio: "Mass action: Update the status of records in Distribution",
             procesarAnnexosPendents: "Mass action: Attach pending annexes from accepted entries",
-            execucions: "Mass executions",
+            execucions: "View massive actions",
         },
     },
     page: {
