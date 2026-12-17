@@ -122,7 +122,7 @@ const DocumentsGridForm = ({ setDisabled }:any) => {
         {
             value: "scaner",
             label: t('page.document.tabs.scaner'),
-            content: !data?.funcionariHabilitatDigitalib
+            content: data?.funcionariHabilitatDigitalib
                 ? <ScanerTabForm />
                 : <Alert severity={"warning"} sx={{ width: '100%' }}>{t('page.document.alert.funcionariHabilitatDigitalib')}</Alert>,
         }
