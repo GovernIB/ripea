@@ -2507,6 +2507,33 @@ public class ContingutHelper {
 		}
 	}
 
+    /** Procès recursiu per a desar els continguts pares no presents, abans de l'element sol·licitat. */
+    public String assegurarArbreParesSincronitzat(ContingutEntity contingut) {
+        ContingutEntity pare = contingut.getPare();
+        if (pare == null) {
+            return null;
+        }
+        if (ContingutTipusEnumDto.EXPEDIENT.equals(pare.getTipus())) {
+            ExpedientEntity expedient = (ExpedientEntity) pare;
+            if (expedient.getArxiuUuid() == null) {
+                pluginHelper.arxiuExpedientActualitzar(expedient);
+            }
+            return expedient.getArxiuUuid();
+        }
+        if (ContingutTipusEnumDto.CARPETA.equals(pare.getTipus())) {
+            if (isCarpetaLogica()) {
+                return assegurarArbreParesSincronitzat(pare);
+            }
+            CarpetaEntity carpetaPare = (CarpetaEntity) pare;
+            if (carpetaPare.getArxiuUuid() == null) {
+                assegurarArbreParesSincronitzat(carpetaPare);
+                pluginHelper.arxiuCarpetaActualitzar(carpetaPare, carpetaPare.getPare());
+            }
+            return carpetaPare.getArxiuUuid();
+        }
+        return null;
+    }
+
 	public void arxiuPropagarModificacio(ExpedientEntity expedient) {
 		pluginHelper.arxiuExpedientActualitzar(expedient);
 	}
@@ -2515,6 +2542,7 @@ public class ContingutHelper {
 			CarpetaEntity carpeta) {
 		boolean utilitzarCarpetesEnArxiu = !isCarpetaLogica();
 		if (utilitzarCarpetesEnArxiu) {
+            assegurarArbreParesSincronitzat(carpeta);
 				pluginHelper.arxiuCarpetaActualitzar(
 						carpeta,
 						carpeta.getPare());
@@ -2534,6 +2562,7 @@ public class ContingutHelper {
 
 				try {
 					expedientHelper.concurrencyCheckExpedientJaTancat(carpeta.getExpedient());
+                    assegurarArbreParesSincronitzat(carpeta);
 					pluginHelper.arxiuCarpetaActualitzar(
 							carpeta,
 							carpeta.getPare());
@@ -2557,6 +2586,7 @@ public class ContingutHelper {
 			ArxiuEstatEnumDto arxiuEstat) {
 
 		try {
+            assegurarArbreParesSincronitzat(document);
 			pluginHelper.arxiuDocumentActualitzar(
 					document,
 					fitxer,
