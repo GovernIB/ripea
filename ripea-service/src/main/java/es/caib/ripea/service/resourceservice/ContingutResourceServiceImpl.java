@@ -113,8 +113,8 @@ implements ContingutResourceService {
                     DocumentEntity documentActual = documentRepository.findById(entity.getId()).get();
                     // El justificant pendent de moure és a la sèrie de Regweb i no es mou de l'Arxiu: només es mou a RIPEA
                     if (Utils.hasValue(documentActual.getArxiuUuid()) && !documentActual.isJustificantMoureError()) {
-	                    contingutHelper.arxiuDocumentPropagarMoviment(
-	                            entity.getArxiuUuid(),
+	                    contingutHelper.arxiuDocumentPropagarMovimentAmbFirmaSeparada(
+	                            documentActual,
 	                            documentActual.getPare(),
 	                            entity.getExpedient().getArxiuUuid());
                     }

@@ -2137,8 +2137,8 @@ public class ContingutHelper {
 		if (contingutOrigen instanceof DocumentEntity){
 			// El justificant pendent de moure és a la sèrie de Regweb i no es mou de l'Arxiu: només es mou a RIPEA
 			if (!((DocumentEntity) contingutOrigen).isJustificantMoureError()) {
-				arxiuDocumentPropagarMoviment(
-						contingutOrigen.getArxiuUuid(),
+				arxiuDocumentPropagarMovimentAmbFirmaSeparada(
+						(DocumentEntity) contingutOrigen,
 						contingutDesti,
 						expedientDesti.getArxiuUuid());
 			}
@@ -2201,10 +2201,21 @@ public class ContingutHelper {
 		for (ContingutEntity fill : fills) {
 			// El justificant pendent de moure és a la sèrie de Regweb i no es mou de l'Arxiu
 			if (fill instanceof DocumentEntity && !((DocumentEntity) fill).isJustificantMoureError()) {
-				 pluginHelper.arxiuDocumentMoure(
-						fill.getArxiuUuid(),
+				DocumentEntity document = (DocumentEntity) fill;
+				pluginHelper.arxiuDocumentMoure(
+						document.getArxiuUuid(),
 						null,
 						uuidExpedientDesti);
+				// Firma separada d'un esborrany: és un node a part a l'expedient i ha d'anar al mateix lloc
+				if (Utils.hasValue(document.getArxiuUuidFirma())) {
+					String nouUuidFirma = pluginHelper.arxiuDocumentMoure(
+							document.getArxiuUuidFirma(),
+							null,
+							uuidExpedientDesti);
+					if (nouUuidFirma != null) {
+						document.setArxiuUuidFirma(nouUuidFirma);
+					}
+				}
 			}
 
 			if (fill instanceof CarpetaEntity) {
@@ -2711,6 +2722,31 @@ public class ContingutHelper {
 					contingut.getId(),
 					contingut.getClass(),
 					"Només es pot enllaçar un contingut del tipus document");
+		}
+	}
+
+	/**
+	 * Propaga a l'Arxiu el moviment d'un document. Si és un esborrany amb firma separada, la firma està desada en un
+	 * node a part de l'Arxiu (veure {@link PluginHelper#arxiuPropagarFirmaSeparada}, creat a la mateixa carpeta pare
+	 * que el document) i també s'ha de moure al mateix destí; si no, es quedaria a la carpeta d'origen.
+	 */
+	public void arxiuDocumentPropagarMovimentAmbFirmaSeparada(
+			DocumentEntity document,
+			ContingutEntity desti,
+			String uuidExpedientDesti) {
+		arxiuDocumentPropagarMoviment(
+				document.getArxiuUuid(),
+				desti,
+				uuidExpedientDesti);
+		if (Utils.hasValue(document.getArxiuUuidFirma())) {
+			String nouUuidFirma = arxiuDocumentPropagarMoviment(
+					document.getArxiuUuidFirma(),
+					desti,
+					uuidExpedientDesti);
+			// Només canvia d'UUID si el destí és d'una altra sèrie documental (l'Arxiu crea un node nou)
+			if (nouUuidFirma != null) {
+				document.setArxiuUuidFirma(nouUuidFirma);
+			}
 		}
 	}
 
