@@ -142,6 +142,20 @@ public class UsuariResourceController extends BaseMutableResourceController<Usua
         return ResponseEntity.ok(userPermissionInfo);
     }
 
+    /**
+     * Comprovació lleugera de la sessió per a la interfície REACT (sessioCaducada.tsx): la manté viva mentre
+     * l'usuari escriu sense fer cap altra crida a l'API i en detecta la caducitat quan torna a la pestanya.
+     * El mètode no fa res: si no hi ha sessió, Spring respon 401 abans d'arribar-hi (JBossWebSecurityConfig);
+     * si n'hi ha, la mateixa petició ja n'allarga la vida i, si cal, l'adaptador renova el token de Keycloak.
+     * No es fa servir securityInfo perquè calcula permisos, òrgans i configuració de l'entitat.
+     */
+    @Hidden
+    @GetMapping("/actual/sessio")
+    @PreAuthorize("this.isPublic() or hasPermission(null, this.getResourceClass().getName(), this.getOperation('FIND'))")
+    public ResponseEntity<Void> comprovarSessio() {
+        return ResponseEntity.noContent().build();
+    }
+
     @Hidden
     @PostMapping("/actual/changeInfo")
     @PreAuthorize("this.isPublic() or hasPermission(null, this.getResourceClass().getName(), this.getOperation('FIND'))")
