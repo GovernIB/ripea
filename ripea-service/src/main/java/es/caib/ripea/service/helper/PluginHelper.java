@@ -1663,7 +1663,12 @@ public class PluginHelper {
 		ContingutEntity contingutPare = getContingutPare(document);
 
 		Document documentArxiu = new Document();
-		documentArxiu.setMetadades(new DocumentMetadades());
+		DocumentMetadades metadades = new DocumentMetadades();
+		// Igual que el document principal (getMetadades): sense sèrie, el plugin la cerca consultant el pare amb
+		// GET_FILE, que només funciona si el pare és l'expedient; dins una carpeta fallava amb "No s'ha pogut trobar
+		// la sèrie documental del contingut pare".
+		metadades.setSerieDocumental(document.getExpedient().getMetaExpedient().getSerieDocumental());
+		documentArxiu.setMetadades(metadades);
 		documentArxiu.setEstat(DocumentEstat.ESBORRANY);
 
 		String documentNomInArxiu = documentNomInArxiu(

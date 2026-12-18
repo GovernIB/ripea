@@ -1783,7 +1783,11 @@ public class DocumentHelper {
 			try {
 				
 				expedientHelper.concurrencyCheckExpedientJaTancat(documentEntity.getExpedient());
-				
+
+				// Crea a l'Arxiu les carpetes pare que hi manquin abans de res: la firma separada d'un
+				// esborrany (arxiuPropagarFirmaSeparada) es desa a la carpeta pare abans que el document.
+				contingutHelper.assegurarArbreParesSincronitzat(documentEntity);
+
 				FitxerDto fitxer = new FitxerDto();
 				fitxer.setNom(documentEntity.getFitxerNom());
 				fitxer.setContentType(documentEntity.getFitxerContentType());
