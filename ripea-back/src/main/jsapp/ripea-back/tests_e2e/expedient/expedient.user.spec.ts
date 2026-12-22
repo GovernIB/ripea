@@ -9,6 +9,7 @@ import {
     getRows,
     expectSuccessAlert,
     obrirMenuAccions,
+    getBotoDesa,
     esperarGridCarregat,
     waitApiGet,
     waitApiEntityLoad,
@@ -204,7 +205,7 @@ test.describe('Gestió d\'Expedients — usuari base', () => {
         await test.step('enviar el formulari', async () => {
             logInfo('  -> enviar el formulari');
             await page.waitForTimeout(SYSTEM_DELAY);
-            await page.locator('[role="dialog"]').getByRole('button').filter({ hasText: /\bdesa\b/i }).click();
+            await getBotoDesa(page.locator('[role="dialog"]')).click();
         });
 
         await test.step('verificar missatge d\'èxit', async () => {

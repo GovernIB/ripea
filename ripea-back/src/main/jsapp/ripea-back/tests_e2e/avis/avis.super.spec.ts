@@ -7,6 +7,7 @@ import {
     getRows,
     expectSuccessAlert,
     obrirMenuAccions,
+    getBotoDesa,
     confirmarDialeg,
     esperarGridCarregat,
     guardaAmbDelay,
@@ -126,7 +127,7 @@ const crearAvis = async (page: Page, dades: DadesAvis) => {
     const dialog = getDialog(page);
     await expect(dialog).toBeVisible();
     await omplirFormulari(page, dialog, dades);
-    await guardaAmbDelay(page, dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }));
+    await guardaAmbDelay(page, getBotoDesa(dialog));
     await expectSuccessAlert(page);
     await expect(dialog).toBeHidden();
 };
@@ -422,7 +423,7 @@ test.describe('Gestió d\'Avisos — IPA_SUPER', () => {
             await aplicarFiltreRapid(page, ASSUMPTE_CREAR, esGetLlistat);
             const dialog = await obrirModificacio(page, ASSUMPTE_CREAR);
             await omplirFormulari(page, dialog, dades);
-            await guardaAmbDelay(page, dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }));
+            await guardaAmbDelay(page, getBotoDesa(dialog));
             await expectSuccessAlert(page);
             await expect(dialog).toBeHidden();
         });

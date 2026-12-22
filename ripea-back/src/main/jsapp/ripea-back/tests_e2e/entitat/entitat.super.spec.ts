@@ -8,6 +8,7 @@ import {
     getRows,
     expectSuccessAlert,
     obrirMenuAccions,
+    getBotoDesa,
     confirmarDialeg,
     esperarGridCarregat,
     guardaAmbDelay,
@@ -275,7 +276,7 @@ test.describe('Gestió d\'Entitats — IPA_SUPER', () => {
                 await adjuntarImatge(page, dialog, camp, DADES_CREAR.imatges[camp]!);
             }
             await omplirColors(dialog, DADES_CREAR.colors);
-            await guardaAmbDelay(page, dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }));
+            await guardaAmbDelay(page, getBotoDesa(dialog));
             await expectSuccessAlert(page);
             await expect(dialog).toBeHidden();
         });
@@ -318,7 +319,7 @@ test.describe('Gestió d\'Entitats — IPA_SUPER', () => {
                 else await esborrarImatge(page, dialog, camp);
             }
             await omplirColors(dialog, DADES_MODIFICAR.colors);
-            await guardaAmbDelay(page, dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }));
+            await guardaAmbDelay(page, getBotoDesa(dialog));
             await expectSuccessAlert(page);
             await expect(dialog).toBeHidden();
         });
@@ -369,7 +370,7 @@ test.describe('Gestió d\'Entitats — IPA_SUPER', () => {
             await triaMuiSelect(page, dialog, 'principal', /^Rol$/i);
             await dialog.locator('input[name="sid"]').fill(SID_ROL_REACT);
             await checkBoxOcultClick(dialog, 'input[name="user"]');
-            await guardaAmbDelay(page, dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }));
+            await guardaAmbDelay(page, getBotoDesa(dialog));
             await expectSuccessAlert(page);
             await expect(dialog).toBeHidden();
             await expect(getFilesPermis().filter({ hasText: SID_ROL_REACT })).toHaveCount(1);

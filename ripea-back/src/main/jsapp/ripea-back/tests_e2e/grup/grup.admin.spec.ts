@@ -7,6 +7,7 @@ import {
     getRows,
     expectSuccessAlert,
     obrirMenuAccions,
+    getBotoDesa,
     confirmarDialeg,
     esperarGridCarregat,
     guardaAmbDelay,
@@ -76,7 +77,9 @@ const getBadgePermisos = (fila: Locator) => fila.locator('[data-field="permis"] 
 // la modal (getRows també inclouria les del llistat de fons).
 const getModalPermisos = (page: Page) => page.locator('[role="dialog"]').first();
 const getFilesPermis = (page: Page) => getModalPermisos(page).locator('.MuiDataGrid-row');
-const getFilaPermis = (page: Page, sid: string) => getFilesPermis(page).filter({ hasText: sid });
+// La cel·la mostra el nom de l'usuari (o el rol); el codi només és al title (PersonaCell.tsx).
+const getFilaPermis = (page: Page, sid: string) =>
+    getFilesPermis(page).filter({ has: page.locator(`[data-field="sid"] [title*="${sid}"]`) });
 
 // El text de l'òrgan és "CODI - Nom"; el quickFilter del desplegable cerca pel codi.
 const codiOrgan = (organ: string) => organ.split(' - ')[0];
@@ -153,7 +156,7 @@ const crearGrup = async (page: Page, codi: string, descripcio: string, ambOrgan:
     await dialog.locator('input[name="codi"]').fill(codi);
     await dialog.locator('textarea[name="descripcio"]').fill(descripcio);
     const organ = ambOrgan ? await seleccionarOpcioAutocompletament(page, dialog, SELECTOR_ORGAN) : '';
-    await guardaAmbDelay(page, dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }));
+    await guardaAmbDelay(page, getBotoDesa(dialog));
     await expectSuccessAlert(page);
     await expect(dialog).toBeHidden();
     return organ;
@@ -218,7 +221,7 @@ const crearPermis = async (page: Page, principal: RegExp, sid: string) => {
         page.getByRole('button').filter({ hasText: /nou perm|nuevo perm/i }));
     await triaMuiSelect(page, dialog, 'principal', principal);
     await dialog.locator('input[name="sid"]').fill(sid);
-    await guardaAmbDelay(page, dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }));
+    await guardaAmbDelay(page, getBotoDesa(dialog));
     await expectSuccessAlert(page);
     await expect(dialog).toBeHidden();
 };
@@ -370,7 +373,7 @@ test.describe('Gestió de Grups — IPA_ADMIN', () => {
             await aplicarFiltreGrups(page, { codi: CODI_A });
             await expect(getRows(page)).toHaveCount(1);
             await expect(getFilaGrup(page, CODI_A)).toHaveCount(1);
-            await expect(page.getByText(/filtres aplicats|filtros aplicados/i)).toBeVisible();
+            await expect(page.getByText(/filtres? aplicats?|filtros? aplicados?/i)).toBeVisible();
             organA = (await getFilaGrup(page, CODI_A).locator('[data-field="organGestor"]').textContent() ?? '').trim();
             expect(organA, 'el grup A s\'ha de crear amb òrgan gestor (test GRUP CREAR)').not.toBe('');
         });
@@ -416,7 +419,7 @@ test.describe('Gestió de Grups — IPA_ADMIN', () => {
             await expect(form.locator('input[name="codi"]')).toHaveValue('');
             await expect(form.locator('input[name="descripcio"]')).toHaveValue('');
             await expect(form.locator(SELECTOR_ORGAN)).toHaveValue('');
-            await expect(page.getByText(/filtres aplicats|filtros aplicados/i)).toHaveCount(0);
+            await expect(page.getByText(/filtres? aplicats?|filtros? aplicados?/i)).toHaveCount(0);
             await expect(getRows(page).first()).toBeVisible();
         });
 
@@ -441,7 +444,7 @@ test.describe('Gestió de Grups — IPA_ADMIN', () => {
             organM = await seleccionarOpcioAutocompletament(page, dialog, SELECTOR_ORGAN, 'second');
             expect(organM).not.toBe('');
             expect(organM).not.toBe(organAnterior);
-            await guardaAmbDelay(page, dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }));
+            await guardaAmbDelay(page, getBotoDesa(dialog));
             await expectSuccessAlert(page);
             await expect(dialog).toBeHidden();
         });

@@ -9,6 +9,8 @@ import {
     getRows,
     expectSuccessAlert,
     obrirMenuAccions,
+    getBotoDesa,
+    obrirCercaAvancada,
     esperarGridCarregat,
     guardaAmbDelay,
     triaMuiSelect,
@@ -106,7 +108,7 @@ const aplicarFiltreProcediments = async (page: Page, codi: string, permisDirecte
     logDebug('[Filtre] Listener registrat. Omplint formulari...');
     if (permisDirecte) {
         // El botó "Permís directe" només és a la cerca avançada (el filtre bàsic és d'una sola fila)
-        await page.locator('.styledFilter').getByRole('button', { name: /avançat|avanzado/i }).click();
+        await obrirCercaAvancada(page);
     }
     await page.locator('input[name="codi"]').fill(codi);
     const dialog = page.locator('.styledFilter');
@@ -174,8 +176,7 @@ const crearDocument = async (page: Page, codi: string, nom: string) => {
     await expect(dialog.locator('input[name="codi"]')).toBeVisible({ timeout: 5_000 });
     await dialog.locator('input[name="codi"]').fill(codi);
     await dialog.locator('input[name="nom"]').fill(nom);
-	await guardaAmbDelay(page, dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }));
-    //await dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }).click();
+	await guardaAmbDelay(page, getBotoDesa(dialog));
     await expectSuccessAlert(page);
 };
 
@@ -202,8 +203,7 @@ const crearMetaDada = async (page: Page, codi: string, nom: string, full = false
         }
 
     }
-	await guardaAmbDelay(page, dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }));
-    //await dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }).click();
+	await guardaAmbDelay(page, getBotoDesa(dialog));
     await expectSuccessAlert(page);
 };
 
@@ -229,8 +229,7 @@ const crearEstat = async (page: Page, codi: string, nom: string) => {
     await expect(dialog).toBeVisible({ timeout: 5_000 });
     await dialog.locator('input[name="codi"]').fill(codi);
     await dialog.locator('input[name="nom"]').fill(nom);
-	await guardaAmbDelay(page, dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }));
-    //await dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }).click();
+	await guardaAmbDelay(page, getBotoDesa(dialog));
     await expectSuccessAlert(page);
 };
 
@@ -293,8 +292,7 @@ const crearTasca = async (page: Page, codi: string, nom: string, full = false) =
         await dialog.locator('input[name="duracio"]').fill('5');
         await triaMuiSelect(page, dialog, 'prioritat', /alta/i);
     }
-	await guardaAmbDelay(page, dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }));
-    //await dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }).click();
+	await guardaAmbDelay(page, getBotoDesa(dialog));
     await expectSuccessAlert(page);
 };
 
@@ -322,7 +320,7 @@ const crearValidacioReact = async (page: Page, tipus: 'DADA' | 'DOCUMENT') => {
     await page.waitForSelector('[role="listbox"]', { timeout: 5_000 });
     await page.getByRole('option').first().click();
     await page.waitForSelector('[role="listbox"]', { state: 'detached', timeout: 3_000 }).catch(() => {});
-    await guardaAmbDelay(page, dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }));
+    await guardaAmbDelay(page, getBotoDesa(dialog));
     await expectSuccessAlert(page);
 };
 
@@ -509,8 +507,7 @@ test.describe('Gestió de Procediments — IPA_ADMIN', () => {
 
         await test.step('enviar el formulari', async () => {
             logInfo('  -> enviar el formulari');
-			await guardaAmbDelay(page, page.locator('[role="dialog"]').getByRole('button').filter({ hasText: /\bdesa\b/i }));
-            //await page.locator('[role="dialog"]').getByRole('button').filter({ hasText: /\bdesa\b/i }).click();
+			await guardaAmbDelay(page, getBotoDesa(page.locator('[role="dialog"]')));
         });
 
         await test.step('verificar missatge d\'èxit', async () => {
@@ -566,7 +563,7 @@ test.describe('Gestió de Procediments — IPA_ADMIN', () => {
 
         await test.step('guardar la modificació', async () => {
             logInfo('  -> guardar la modificació');
-			await guardaAmbDelay(page, page.locator('[role="dialog"]').getByRole('button').filter({ hasText: /\bdesa\b/i }));
+			await guardaAmbDelay(page, getBotoDesa(page.locator('[role="dialog"]')));
         });
 
         await test.step('verificar missatge d\'èxit', async () => {
@@ -582,6 +579,8 @@ test.describe('Gestió de Procediments — IPA_ADMIN', () => {
 
         await test.step('filtrar per codi, nom parcial i permís directe i verificar resultat', async () => {
             logInfo('  -> filtrar per codi i nom parcial');
+            // "Permís directe" només és a la cerca avançada
+            await obrirCercaAvancada(page);
             // El filtre s'aplica sol: el listener es registra abans d'interactuar amb el formulari
             const resp = waitApiGet(page, url => url.includes('/metaExpedient') && !url.includes('/metaExpedient/'));
             await page.locator('input[name="codi"]').fill(CODI_TEST);
@@ -680,7 +679,7 @@ test.describe('Gestió de Procediments — IPA_ADMIN', () => {
 
         await test.step('guardar la modificació', async () => {
             logInfo('  -> guardar la modificació');
-            await guardaAmbDelay(page, page.locator('[role="dialog"]').getByRole('button').filter({ hasText: /\bdesa\b/i }));
+            await guardaAmbDelay(page, getBotoDesa(page.locator('[role="dialog"]')));
             await expectSuccessAlert(page);
         });
 
@@ -783,8 +782,7 @@ test.describe('Gestió de Procediments — IPA_ADMIN', () => {
 
         await test.step('guardar la modificació', async () => {
             logInfo('  -> guardar la modificació');
-			await guardaAmbDelay(page, page.locator('[role="dialog"]').getByRole('button').filter({ hasText: /\bdesa\b/i }));
-            //await page.locator('[role="dialog"]').getByRole('button').filter({ hasText: /\bdesa\b/i }).click();
+			await guardaAmbDelay(page, getBotoDesa(page.locator('[role="dialog"]')));
             await expectSuccessAlert(page);
         });
 
@@ -939,8 +937,7 @@ test.describe('Gestió de Procediments — IPA_ADMIN', () => {
 
         await test.step('guardar la modificació', async () => {
             logInfo('  -> guardar la modificació');
-			await guardaAmbDelay(page, page.locator('[role="dialog"]').getByRole('button').filter({ hasText: /\bdesa\b/i }));
-            //await page.locator('[role="dialog"]').getByRole('button').filter({ hasText: /\bdesa\b/i }).click();
+			await guardaAmbDelay(page, getBotoDesa(page.locator('[role="dialog"]')));
             await expectSuccessAlert(page);
         });
 
@@ -1052,7 +1049,7 @@ test.describe('Gestió de Procediments — IPA_ADMIN', () => {
             logInfo('  -> re-seleccionar la meta-dada i guardar');
             const dialog = page.locator('[role="dialog"]');
             await seleccionarOpcioAutocompletament(page, dialog, '[name="metaDada"] input[type="text"]');
-            await guardaAmbDelay(page, dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }));
+            await guardaAmbDelay(page, getBotoDesa(dialog));
             await expectSuccessAlert(page);
         });
 
@@ -1157,8 +1154,7 @@ test.describe('Gestió de Procediments — IPA_ADMIN', () => {
 
         await test.step('guardar la modificació', async () => {
             logInfo('  -> guardar la modificació');
-			await guardaAmbDelay(page, page.locator('[role="dialog"]').getByRole('button').filter({ hasText: /\bdesa\b/i }));
-            //await page.locator('[role="dialog"]').getByRole('button').filter({ hasText: /\bdesa\b/i }).click();
+			await guardaAmbDelay(page, getBotoDesa(page.locator('[role="dialog"]')));
             await expectSuccessAlert(page);
         });
 
@@ -1250,8 +1246,7 @@ test.describe('Gestió de Procediments — IPA_ADMIN', () => {
 
         await test.step('guardar la modificació', async () => {
             logInfo('  -> guardar la modificació');
-			await guardaAmbDelay(page, page.locator('[role="dialog"]').getByRole('button').filter({ hasText: /\bdesa\b/i }));
-            //await page.locator('[role="dialog"]').getByRole('button').filter({ hasText: /\bdesa\b/i }).click();
+			await guardaAmbDelay(page, getBotoDesa(page.locator('[role="dialog"]')));
             await expectSuccessAlert(page);
         });
 
@@ -1359,7 +1354,7 @@ test.describe('Gestió de Procediments — IPA_ADMIN', () => {
             await dialog.locator('input[name="sid"]').fill(PRINCIPAL_NOM_TEST);
             await dialog.locator('span.MuiButtonBase-root:has(input[name="read"])').click();
             await expect(dialog.locator('input[name="read"]')).toBeChecked({ timeout: 3_000 });
-            await guardaAmbDelay(page, dialog.getByRole('button').filter({ hasText: /\bdesa\b/i }));
+            await guardaAmbDelay(page, getBotoDesa(dialog));
             await expectSuccessAlert(page);
         });
 

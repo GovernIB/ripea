@@ -83,6 +83,16 @@ export const checkBoxOcultClick = async (dialog: Locator, checkbox: string) => {
     await expect(dialog.locator(checkbox)).toBeChecked({ timeout: 3_000 });
 };
 
+// Botó "Desa" d'un diàleg. Es localitza pel nom accessible i no pel text: el botó porta una
+// icona i el seu text és "saveDesa" (la lligadura de la icona, que és aria-hidden, i l'etiqueta).
+export const getBotoDesa = (dialog: Locator) =>
+    dialog.getByRole('button', { name: /^(Desa|Guarda)$/ });
+
+// Desplega la cerca avançada del filtre de la pàgina. El panell comença sempre tancat en
+// carregar la pantalla i, en desplegar-se, torna a muntar els camps: cridar-ho ABANS d'omplir-los.
+export const obrirCercaAvancada = (page: Page) =>
+    page.locator('.styledFilter').getByRole('button', { name: /avançat|avanzado/i }).click();
+
 // Interacciona amb un MUI Select (native input ocult) i selecciona una opció per text/regex
 export const triaMuiSelect = async (page: Page, container: Locator, inputName: string, matcher: string | RegExp) => {
     const muiRoot = container.locator(`.MuiInputBase-root:has(input[name="${inputName}"])`);
