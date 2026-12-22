@@ -25,28 +25,28 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class InteressatResourceEntity extends BaseAuditableEntity<InteressatResource> {
-	
+
 	@Column(name = "dtype", length = 40)
 	@Enumerated(EnumType.STRING)
 	protected InteressatTipusEnum tipus;
-	
+
 	@Column(name = "nom", length = 30)
 	protected String nom;
 	@Column(name = "llinatge1", length = 30)
 	protected String llinatge1;
 	@Column(name = "llinatge2", length = 30)
 	protected String llinatge2;
-	
+
 	@Column(name = "rao_social", length = 80)
 	protected String raoSocial;
-	
+
 	@Column(name = "organ_codi", length = 9)
 	protected String organCodi;
 	@Column(name = "organ_nom", length = 256)
 	protected String organNom;
 	@Column(name = "amb_oficina_sir")
 	protected Boolean ambOficinaSir;
-	
+
 	@Column(name = "document_tipus", length = 40)
 	@Enumerated(EnumType.STRING)
 	protected InteressatDocumentTipusEnumDto documentTipus;
@@ -66,7 +66,7 @@ public class InteressatResourceEntity extends BaseAuditableEntity<InteressatReso
 	protected EntregaPostalTipusEnum adressaTipus = EntregaPostalTipusEnum.NACIONAL;
 	@Column(name = "ADRESSA_TIPUS_VIA", length = 15)
 	@Enumerated(EnumType.STRING)
-	protected EntregaPostalViaTipusEnum adressaTipusVia = EntregaPostalViaTipusEnum.CALLE;	
+	protected EntregaPostalViaTipusEnum adressaTipusVia = EntregaPostalViaTipusEnum.CALLE;
 	@Column(name = "ADRESA", length = 250)
 	protected String adresa;
 	@Column(name = "ADRESSA_NUM_CASA", length = 5)
@@ -91,7 +91,7 @@ public class InteressatResourceEntity extends BaseAuditableEntity<InteressatReso
 	protected String adresaComplement;
 	@Column(name = "ADRESSA_POBLACIO", length = 255)
 	protected String adresaPoblacio;
-	// FI ADRESSA NORMALITZADA //	
+	// FI ADRESSA NORMALITZADA //
 	@Column(name = "email", length = 160)
 	protected String email;
 	@Column(name = "telefon", length = 20)
@@ -104,13 +104,13 @@ public class InteressatResourceEntity extends BaseAuditableEntity<InteressatReso
 	@Column(name = "not_autoritzat")
 	protected boolean notificacioAutoritzat;
 	@Column(name = "es_representant")
-	protected boolean esRepresentant;	
+	protected boolean esRepresentant;
 	@Column(name = "entrega_deh")
 	protected Boolean entregaDeh;
 	@Column(name = "entrega_deh_obligat")
-	protected Boolean entregaDehObligat;	
+	protected Boolean entregaDehObligat;
 	@Column(name = "incapacitat")
-	protected Boolean incapacitat;	
+	protected Boolean incapacitat;
 	@Column(name = "arxiu_propagat")
 	protected boolean arxiuPropagat;
 	@Temporal(TemporalType.TIMESTAMP)
@@ -121,13 +121,13 @@ public class InteressatResourceEntity extends BaseAuditableEntity<InteressatReso
 
     @Version
     private long version = 0;
-	
+
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(
 			name = "expedient_id",
 			foreignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "interessat_expedient_fk"))
 	protected ExpedientResourceEntity expedient;
-	
+
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(
 			name = "representant_id",
@@ -136,8 +136,8 @@ public class InteressatResourceEntity extends BaseAuditableEntity<InteressatReso
 
     @OneToMany(mappedBy = "representant", cascade = {CascadeType.DETACH}, fetch = FetchType.LAZY)
     protected List<InteressatResourceEntity> representats;
-    
-    
+
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = BaseConfig.DB_PREFIX + "interessat_grup_rel",
@@ -147,7 +147,7 @@ public class InteressatResourceEntity extends BaseAuditableEntity<InteressatReso
             inverseForeignKey = @ForeignKey(name = BaseConfig.DB_PREFIX + "inter_gruprel_grup_fk")
     )
     protected List<InteressatGrupResourceEntity> grups = new ArrayList<>();
-	
+
 	public String getCodiNom() {
 		return Utils.getCodiNom(this.tipus, this.documentNum, this.nom, this.llinatge1, this.llinatge2, this.raoSocial, this.organNom);
     }
@@ -155,23 +155,27 @@ public class InteressatResourceEntity extends BaseAuditableEntity<InteressatReso
 	public String getNomComplet() {
 		return Utils.getNomComplet(this.tipus,this.nom, this.llinatge1, this.llinatge2, this.raoSocial, this.organNom);
 	}
-    
-    public boolean adressaCompleta() {
-		if (Utils.isEmpty(this.getPais()) || Utils.isEmpty(this.getProvincia()) ||
-			Utils.isEmpty(this.getMunicipi()) || Utils.isEmpty(this.getCodiPostal()) ||
-			Utils.isEmpty(this.getAdresa())) {
-				return false;
-		}
-		return true;
+
+    /** Qui rep la carta en una entrega postal: el representant si n'hi ha, i si no l'interessat mateix. */
+    public InteressatResourceEntity destinatariPostal() {
+    	return this.getRepresentant() != null ? this.getRepresentant() : this;
     }
-    
-    public boolean adressaNormalitzadaCompleta() {
-    	if(this.getAdressaTipus()!=null && !this.getAdressaTipus().equals(EntregaPostalTipusEnum.SENSE_NORMALITZAR) && Utils.isEmpty(this.getAdresaPoblacio())) {
-    		return false;
+
+    /** Camps d'adreça que falten perquè aquest interessat pugui rebre una entrega postal. */
+    public List<String> campsAdressaPostalPendents() {
+    	List<String> pendents = new ArrayList<>();
+    	if (Utils.isEmpty(this.getPais())) pendents.add(InteressatResource.Fields.pais);
+    	if (Utils.isEmpty(this.getProvincia())) pendents.add(InteressatResource.Fields.provincia);
+    	if (Utils.isEmpty(this.getMunicipi())) pendents.add(InteressatResource.Fields.municipi);
+    	if (Utils.isEmpty(this.getCodiPostal())) pendents.add(InteressatResource.Fields.codiPostal);
+    	if (Utils.isEmpty(this.getAdresa())) pendents.add(InteressatResource.Fields.adresa);
+    	if (this.getAdressaTipus() != null && !EntregaPostalTipusEnum.SENSE_NORMALITZAR.equals(this.getAdressaTipus())) {
+    		if (Utils.isEmpty(this.getAdresaPoblacio())) pendents.add(InteressatResource.Fields.adresaPoblacio);
+    		if (this.getAdressaTipusVia() == null) pendents.add(InteressatResource.Fields.adressaTipusVia);
     	}
-    	return true;
+    	return pendents;
     }
-    
+
     public List<InteressatGrupResourceEntity> getGrups() {
     	return this.grups;
     }

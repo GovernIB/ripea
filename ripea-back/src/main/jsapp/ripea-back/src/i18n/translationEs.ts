@@ -1231,6 +1231,18 @@ const translationEs = {
                     button: "Notifica",
                     title: "Crear notificación documento",
                     ok: "Notificación creada correctamente",
+                    enviament: "Envío",
+                    titular: "Titular",
+                    dadesPendents: "Faltan datos para la entrega postal: {{camps}}.",
+                    camps: {
+                        pais: "país",
+                        provincia: "provincia",
+                        municipi: "municipio",
+                        codiPostal: "código postal",
+                        adresa: "dirección",
+                        adresaPoblacio: "población",
+                        adressaTipusVia: "tipo de vía",
+                    },
                     entregaPostal: {
                         cieInactiu: "El procedimiento no tiene activa en NOTIB la entrega postal por CIE (Centro de Impresión y Ensobrado) para el órgano gestor del expediente",
                         cieNoVerificat: "No se ha podido verificar en NOTIB si el procedimiento tiene activa la entrega postal por CIE (Centro de Impresión y Ensobrado) para el órgano gestor del expediente. Si no la tiene, NOTIB rechazará el envío postal.",

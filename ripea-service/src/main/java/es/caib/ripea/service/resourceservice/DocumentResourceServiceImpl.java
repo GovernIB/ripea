@@ -1985,18 +1985,19 @@ public class DocumentResourceServiceImpl extends BaseMutableResourceService<Docu
                         anyInteressatIsAdministracio = true;
                     }
                     if (params.getEntregaPostal()!=null && params.getEntregaPostal()) {
-                    	if (!interessatResourceEntity.adressaCompleta()) {
+                    	InteressatResourceEntity destinatari = interessatResourceEntity.destinatariPostal();
+                    	List<String> campsPendents = destinatari.campsAdressaPostalPendents();
+                    	if (!campsPendents.isEmpty()) {
+	                        String camps = campsPendents.stream()
+	                        		.map(camp -> messageHelper.getMessage("notificacio.controller.reject.postal.camp." + camp))
+	                        		.collect(Collectors.joining(", "));
 	                        throw new ActionExecutionException(
-	                        		interessatResourceEntity.getClass(),
-	                        		interessatResourceEntity.getId(),
+	                        		InteressatResourceEntity.class,
+	                        		destinatari.getId(),
 	                        		code,
-	                        		messageHelper.getMessage("notificacio.controller.reject.postal"));
-                    	} else if (!interessatResourceEntity.adressaNormalitzadaCompleta()) {
-	                        throw new ActionExecutionException(
-	                        		interessatResourceEntity.getClass(),
-	                        		interessatResourceEntity.getId(),
-	                        		code,
-	                        		messageHelper.getMessage("notificacio.controller.reject.normalitzada"));
+	                        		messageHelper.getMessage(
+	                        				"notificacio.controller.reject.postal.interessat",
+	                        				new Object[] { destinatari.getNomComplet(), camps }));
                     	}
                     }
                 }

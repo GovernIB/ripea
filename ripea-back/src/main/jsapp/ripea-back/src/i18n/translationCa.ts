@@ -1233,6 +1233,18 @@ const translationCa = {
                     button: "Notifica",
                     title: "Crear notificació document",
                     ok: "Notificació creada correctament",
+                    enviament: "Enviament",
+                    titular: "Titular",
+                    dadesPendents: "Falten dades per a l'entrega postal: {{camps}}.",
+                    camps: {
+                        pais: "país",
+                        provincia: "província",
+                        municipi: "municipi",
+                        codiPostal: "codi postal",
+                        adresa: "adreça",
+                        adresaPoblacio: "població",
+                        adressaTipusVia: "tipus de via",
+                    },
                     entregaPostal: {
                         cieInactiu: "El procediment no té activa a NOTIB l'entrega postal per CIE (Centre d'Impressió i Ensobrat) per a l'òrgan gestor de l'expedient",
                         cieNoVerificat: "No s'ha pogut verificar a NOTIB si el procediment té activa l'entrega postal per CIE (Centre d'Impressió i Ensobrat) per a l'òrgan gestor de l'expedient. Si no la té, NOTIB rebutjarà l'enviament postal.",

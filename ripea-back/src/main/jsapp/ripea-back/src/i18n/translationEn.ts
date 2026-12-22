@@ -1220,6 +1220,18 @@ const translationEn = {
                     button: "Notify",
                     title: "Create document notification",
                     ok: "Notification created successfully",
+                    enviament: "Delivery",
+                    titular: "Holder",
+                    dadesPendents: "Data missing for postal delivery: {{camps}}.",
+                    camps: {
+                        pais: "country",
+                        provincia: "province",
+                        municipi: "municipality",
+                        codiPostal: "postal code",
+                        adresa: "address",
+                        adresaPoblacio: "town",
+                        adressaTipusVia: "street type",
+                    },
                     entregaPostal: {
                         cieInactiu: "The procedure does not have CIE (Printing and Enveloping Center) postal delivery active in NOTIB for the managing body of the file",
                         cieNoVerificat: "It could not be verified in NOTIB whether the procedure has CIE (Printing and Enveloping Center) postal delivery active for the managing body of the file. If it does not, NOTIB will reject the postal delivery.",

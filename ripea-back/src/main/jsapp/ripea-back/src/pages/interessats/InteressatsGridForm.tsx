@@ -3,7 +3,8 @@ import {useFormContext} from "reactlib";
 import {Grid} from "@mui/material";
 import GridFormField, {GridButtonField} from "../../components/GridFormField.tsx";
 import StyledMuiFilter from "../../components/StyledMuiFilter.tsx";
-import {useState} from "react";
+import {RefObject, useState} from "react";
+import useFocusCampPendent from "./useFocusCampPendent.ts";
 
 const InteressatsGridFormFilter = () => {
     const {data} = useFormContext()
@@ -19,10 +20,13 @@ const InteressatsGridFormFilter = () => {
     </>
 }
 
-export const InteressatsGridForm = () => {
+const sensePendents: RefObject<string[] | undefined> = {current: undefined};
+
+export const InteressatsGridForm = ({campsPendentsRef}: {campsPendentsRef?: RefObject<string[] | undefined>}) => {
     const { t } = useTranslation();
     const {data} = useFormContext()
     const [value, setValue] = useState<object>({})
+    const containerRef = useFocusCampPendent(campsPendentsRef ?? sensePendents, !!data?.id)
     const filterButtons = [
         {
             value: 'search',
@@ -34,7 +38,7 @@ export const InteressatsGridForm = () => {
         },
     ]
 
-    return <Grid container direction={"row"} columnSpacing={1} rowSpacing={1}>
+    return <Grid ref={containerRef} container direction={"row"} columnSpacing={1} rowSpacing={1}>
         <GridFormField name="tipus" required/>
 
         {!!data?.filter &&

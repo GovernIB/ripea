@@ -210,12 +210,12 @@ public class InteressatResourceServiceImpl extends BaseMutableResourceService<In
     	String entitatActualCodi = configHelper.getEntitatActualCodi();
         String rolActual		 = configHelper.getRolActual();
     	EntitatEntity entitat = entityComprovarHelper.comprovarEntitat(entitatActualCodi, false, false, false, true,false);
-    	
+
         Filter filtreBase = FilterBuilder.and(
-                FilterBuilder.equal(InteressatResource.Fields.expedient + "." +ContingutResource.Fields.entitat + "." + EntitatResource.Fields.codi, 
+                FilterBuilder.equal(InteressatResource.Fields.expedient + "." +ContingutResource.Fields.entitat + "." + EntitatResource.Fields.codi,
                 		entitatActualCodi != null?entitatActualCodi:"................................................................................")
         );
-        
+
         Map<String, String> mapaNamedQueries =  Utils.namedQueriesToMap(namedQueries);
         // Titulars d'una consulta PINBAL: no és una acció massiva, no necessita els permisos de la resta de consultes
         if (mapaNamedQueries.containsKey(InteressatResource.NAMED_QUERY_PINBAL_TITULAR)) {
@@ -224,24 +224,24 @@ public class InteressatResourceServiceImpl extends BaseMutableResourceService<In
                     filtreTitularsPinbal(mapaNamedQueries.remove(InteressatResource.NAMED_QUERY_PINBAL_TITULAR)));
         }
     	if (mapaNamedQueries.size()>0) {
-    		
+
     		List<MetaExpedientEntity> metaExpedientsPermesos = metaExpedientHelper.findPermesosAccioMassiva(entitat.getId(), rolActual);
-    		
+
     		if (metaExpedientsPermesos==null || metaExpedientsPermesos.size()==0) {
 				//Sense permisos
 				return FilterBuilder.equal("id", 0).generate();
 			}
-    		
+
     		Filter filtreMetaExpedientsPermesos	= null;
     		Filter filtreInteressatNoPropagat	= null;
     		Filter filtreExpedientNoEsborrat	= null;
     		if (mapaNamedQueries.containsKey("MASSIU_PENDENT_ARXIU")) {
-				List<Long> metaExpedientsPermesosIds = new ArrayList<Long>();			
-    			
+				List<Long> metaExpedientsPermesosIds = new ArrayList<Long>();
+
 				for (MetaExpedientEntity mex: metaExpedientsPermesos) {
 					metaExpedientsPermesosIds.add(mex.getId());
 				}
-				
+
     			String procedimentId = InteressatResource.Fields.expedient + "." + ExpedientResource.Fields.metaExpedient + ".id";
 		    	List<String> permesosClausulesIn = Utils.getIdsEnGruposMil(metaExpedientsPermesosIds);
 		        for (String aux: permesosClausulesIn) {
@@ -249,25 +249,25 @@ public class InteressatResourceServiceImpl extends BaseMutableResourceService<In
 			        	filtreMetaExpedientsPermesos = FilterBuilder.or(filtreMetaExpedientsPermesos, Filter.parse(procedimentId + " IN (" + aux + ")"));
 			        }
 		        }
-		        
+
 		        String expedientNoEsborratField = InteressatResource.Fields.expedient + "." + ContingutResource.Fields.esborrat;
 		        filtreExpedientNoEsborrat = FilterBuilder.equal(expedientNoEsborratField, 0);
-		        
+
 		        filtreInteressatNoPropagat = FilterBuilder.equal(InteressatResource.Fields.arxiuPropagat, 0);
     		}
-    		
+
     		Filter resultat = FilterBuilder.and(
 	        		filtreBase,
 	        		filtreMetaExpedientsPermesos,
 	        		filtreInteressatNoPropagat,
 	        		filtreExpedientNoEsborrat);
-    		
+
     		return resultat.generate();
     	}
-        
+
         return filtreBase.generate();
     }
-    
+
     @Override
     public List<InteressatResource> findBySpringFilter(String springFilter) {
         FilterSpecification<InteressatResourceEntity> spec = new FilterSpecification<>(springFilter);
@@ -495,7 +495,7 @@ public class InteressatResourceServiceImpl extends BaseMutableResourceService<In
     		throw ex;
     	}
     }
-    
+
     @Override
     public InteressatResource update(Long id, InteressatResource resource, Map<String, AnswerRequiredException.AnswerValue> answers) throws ResourceNotFoundException {
     	// Fora del try: el catch d'aquest mètode no propaga l'excepció, i el bloqueig ha d'arribar a l'usuari.
@@ -546,10 +546,10 @@ public class InteressatResourceServiceImpl extends BaseMutableResourceService<In
 					entity.getExpedient().getMetaExpedient().getNom()));
 		}
     }
-    
+
     private class AdressaPerspectiveApplicator implements PerspectiveApplicator<InteressatResourceEntity, InteressatResource> {
 
-        private void carregaDadesAdressa(InteressatResourceEntity entity, InteressatResource resource) {
+        private void carregaDadesAdressa(InteressatResource resource) {
             if (Utils.hasValue(resource.getPais())) {
             	Pais pais = null;
             	try {
@@ -582,9 +582,12 @@ public class InteressatResourceServiceImpl extends BaseMutableResourceService<In
 
         @Override
         public void applySingle(String code, InteressatResourceEntity entity, InteressatResource resource) throws PerspectiveApplicationException {
-            carregaDadesAdressa(entity, resource);
-            if (entity.getRepresentant() != null) {
-                carregaDadesAdressa(entity.getRepresentant(), resource);
+            carregaDadesAdressa(resource);
+            resource.setCampsAdressaPendents(entity.campsAdressaPostalPendents());
+            // La perspectiva REPRESENTANT, si s'ha demanat, s'aplica abans i ja n'ha informat les dades
+            if (entity.getRepresentant() != null && resource.getRepresentantInfo() != null) {
+                carregaDadesAdressa(resource.getRepresentantInfo());
+                resource.getRepresentantInfo().setCampsAdressaPendents(entity.getRepresentant().campsAdressaPostalPendents());
             }
         }
     }
@@ -670,7 +673,7 @@ public class InteressatResourceServiceImpl extends BaseMutableResourceService<In
 		                                target.setRaoSocial(interessatExistent.getRaoSocial());
 		                                break;
 		                        }
-		
+
 		                        // Adreça
 		                        target.setPais(interessatExistent.getPais());
 		                        target.setProvincia(interessatExistent.getProvincia());
@@ -679,7 +682,7 @@ public class InteressatResourceServiceImpl extends BaseMutableResourceService<In
 		                        target.setAdresa(interessatExistent.getAdresa());
 		                        target.setAdressaTipus(interessatExistent.getAdressaTipus());
 		                        target.setAdressaTipusVia(interessatExistent.getAdressaTipusVia());
-		
+
 		                        target.setAdressaNumCasa(interessatExistent.getAdressaNumCasa());
 		                        target.setAdresaQualificador(interessatExistent.getAdresaQualificador());
 		                        target.setAdresaPuntKm(interessatExistent.getAdresaPuntKm());
@@ -865,9 +868,9 @@ public class InteressatResourceServiceImpl extends BaseMutableResourceService<In
 
         @Override
         public Serializable exec(String code, InteressatResourceEntity entity, MassiveAction params) throws ActionExecutionException {
-        	
+
         	try {
-        		
+
 				if (params.isMassivo()) {
 					String entitatActual = configHelper.getEntitatActualCodi();
 					EntitatEntity entitatEntity = entityComprovarHelper.comprovarEntitat(entitatActual, false, false, false, true, false);
@@ -877,10 +880,10 @@ public class InteressatResourceServiceImpl extends BaseMutableResourceService<In
 							new Date(),
 							null,
 							configHelper.getRolActual());
-					execucioMassivaHelper.saveExecucioMassiva(entitatEntity, execMassDto, elementsMassiva, ElementTipusEnumDto.INTERESSAT);	        		
-	        		
+					execucioMassivaHelper.saveExecucioMassiva(entitatEntity, execMassDto, elementsMassiva, ElementTipusEnumDto.INTERESSAT);
+
 	        	} else {
-	        		
+
 	        		entity = interessatResourceRepository.findById(params.getIds().get(0)).get();
 	                Exception errorGuardant = expedientInteressatHelper.guardarInteressatsArxiu(entity.getExpedient().getId());
 	                if (errorGuardant != null) {
@@ -979,7 +982,7 @@ public class InteressatResourceServiceImpl extends BaseMutableResourceService<In
                             excepcioLogHelper.addExcepcio("/expedient/interessats/ImportarInteressatsActionExecutor/" + previous.getTipusImportacio() + ".onChange", e);
                             String message = messageHelper.getMessage("interessat.import.reject") + ": " + e.getMessage();
                             throw new AnswerRequiredException(
-                            		InteressatResource.ImportarInteressatsFormAction.class, 
+                            		InteressatResource.ImportarInteressatsFormAction.class,
                             		NOT_COMPATIBLE,
                             		message);
                         }

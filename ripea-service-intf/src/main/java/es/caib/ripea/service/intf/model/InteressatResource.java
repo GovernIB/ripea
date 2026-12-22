@@ -125,7 +125,7 @@ public class InteressatResource extends BaseAuditableResource<Long> {
 	@Size(max = 256)
 	protected String organNom;
 	protected Boolean ambOficinaSir;
-	
+
 	@NotNull
 	protected InteressatDocumentTipusEnumDto documentTipus = InteressatDocumentTipusEnumDto.NIF;
 	@Size(max = 36)
@@ -169,7 +169,7 @@ public class InteressatResource extends BaseAuditableResource<Long> {
 	protected String adresaComplement;
 	@Size(max = 255)
 	protected String adresaPoblacio;
-	
+
 	@Size(max = 160)
 	protected String email;
 	@Size(min = 9, max = 20)
@@ -188,11 +188,11 @@ public class InteressatResource extends BaseAuditableResource<Long> {
 	protected boolean arxiuPropagat;
 	protected Date arxiuIntentData;
 	protected int arxiuReintents;
-	
+
 	@NotNull
 	private ResourceReference<ExpedientResource, Long> expedient;
 	private ResourceReference<InteressatResource, Long> representant;
-    
+
 	@Transient private InteressatResource representantInfo;
     @JsonInclude(JsonInclude.Include.NON_NULL)
     @Transient private ResourceReference<InteressatResource, Long> representat;
@@ -206,11 +206,13 @@ public class InteressatResource extends BaseAuditableResource<Long> {
     @Transient private String paisNom;
     @Transient private String provinciaNom;
     @Transient private String municipiNom;
+    //Camps d'adreça que falten perquè l'interessat pugui rebre una entrega postal (perspectiva ADRESSA)
+    @Transient private List<String> campsAdressaPendents;
     @Transient private ResourceReference<MetaExpedientResource, Long> metaExpedient;
     @Transient private Long execucioMassivaCustodiarId;
-    
+
     protected List<ResourceReference<InteressatGrupResource, Long>> grups;
-    
+
     @Transient
 	public String getCodiNom() {
     	return Utils.getCodiNom(this.tipus, this.documentNum, this.nom, this.llinatge1, this.llinatge2, this.raoSocial, this.organNom);
@@ -220,7 +222,7 @@ public class InteressatResource extends BaseAuditableResource<Long> {
 	public String getNomComplet() {
     	return Utils.getNomComplet(this.tipus,this.nom, this.llinatge1, this.llinatge2, this.raoSocial, this.organNom);
 	}
-    
+
     @Getter
     @Setter
     @FieldNameConstants

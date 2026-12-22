@@ -5415,72 +5415,7 @@ public class PluginHelper {
 
 			// ########## ENTREGA POSTAL ###############
 			if (notificacioDto.isEntregaPostal()) {
-
-				enviament.setEntregaPostalActiva(true);
-
-				InteressatEntity interessatPerAdresa = interessat;
-				if (interessat.getRepresentant() != null) {
-					interessatPerAdresa = interessat.getRepresentant();
-				}
-
-				PaisDto pais = null;
-				if (interessatPerAdresa.getPais()!=null) {
-					pais = dadesExternesHelper.getPaisAmbCodi(interessatPerAdresa.getPais());
-					if (pais == null) {
-						throw new NotFoundException(interessatPerAdresa.getPais(), PaisDto.class);
-					}
-				} else {
-					throw new NotFoundException(interessatPerAdresa.getPais(), PaisDto.class);
-				}
-
-				ProvinciaDto provincia = null;
-				if (interessatPerAdresa.getProvincia()!=null) {
-					provincia = dadesExternesHelper.getProvinciaAmbCodi(interessatPerAdresa.getProvincia());
-					if (provincia == null) {
-						throw new NotFoundException(interessatPerAdresa.getProvincia(), ProvinciaDto.class);
-					}
-				} else {
-					throw new NotFoundException(interessatPerAdresa.getProvincia(), ProvinciaDto.class);
-				}
-
-				MunicipiDto municipi = null;
-				if (interessatPerAdresa.getMunicipi() != null) {
-					municipi = dadesExternesHelper.getMunicipiAmbCodi(interessatPerAdresa.getProvincia(), interessatPerAdresa.getMunicipi());
-					if (municipi == null) {
-						throw new NotFoundException(interessatPerAdresa.getMunicipi(), MunicipiDto.class);
-					}
-				} else {
-					throw new NotFoundException(interessatPerAdresa.getMunicipi(), MunicipiDto.class);
-				}
-
-				enviament.setEntregaPostalCodiPostal(interessatPerAdresa.getCodiPostal());
-				enviament.setEntregaPostalPaisCodi(pais.getAlfa2());
-				enviament.setEntregaPostalProvinciaCodi(provincia.getCodi());
-				enviament.setEntregaPostalMunicipiCodi(provincia.getCodi() + String.format("%04d",Integer.parseInt(municipi.getCodi())));
-
-				//Enviament postal sense normalitzar (versio classica de RIPEA abans de issue #1669
-				if (interessat.getAdressaTipus()==null || EntregaPostalTipusEnum.SENSE_NORMALITZAR.equals(interessat.getAdressaTipus())) {
-					enviament.setEntregaPostalTipus(EntregaPostalTipus.SENSE_NORMALITZAR);
-					String enviamentPostalLinia1 = interessatPerAdresa.getAdresa() + ", " + interessatPerAdresa.getCodiPostal() + ", "+ municipi.getNom();
-					String enviamentPostalLinia2 = provincia.getNom() + ", " + pais.getNom();
-					enviament.setEntregaPostalLinea1(Utils.abbreviate(enviamentPostalLinia1, 50));
-					enviament.setEntregaPostalLinea2(Utils.abbreviate(enviamentPostalLinia2, 50));
-				} else {
-					enviament.setEntregaPostalTipus(EntregaPostalTipus.valueOf(interessat.getAdressaTipus().name()));
-					enviament.setEntregaPostalViaTipus(EntregaPostalViaTipus.valueOf(interessat.getAdressaTipusVia().name()));
-					enviament.setEntregaPostalViaNom(Utils.abbreviate(interessat.getAdresa(), 50));
-					enviament.setEntregaPostalNumeroCasa(interessat.getAdressaNumCasa());
-					enviament.setEntregaPostalNumeroQualificador(interessat.getAdresaQualificador());
-					enviament.setEntregaPostalPuntKm(interessat.getAdresaPuntKm());
-					enviament.setEntregaPostalApartatCorreus(interessat.getAdresaApartatCorreus());
-					enviament.setEntregaPostalPortal(interessat.getAdresaPortal());
-					enviament.setEntregaPostalEscala(interessat.getAdresaEscala());
-					enviament.setEntregaPostalPlanta(interessat.getAdresaPlanta());
-					enviament.setEntregaPostalPorta(interessat.getAdresaPorta());
-					enviament.setEntregaPostalBloc(interessat.getAdresaBloc());
-					enviament.setEntregaPostalPoblacio(interessat.getAdresaPoblacio());
-					enviament.setEntregaPostalComplement(interessat.getAdresaComplement());
-				}
+				informarEntregaPostal(enviament, interessat);
 			}
 
 			// ########## ENVIAMENT DEH ###############
@@ -5524,6 +5459,81 @@ public class PluginHelper {
 					ex);
 			applicationHelper.stopTimer(sample, "METRICS@Integracions.notib", "resultado", "error", "endpoint", Utils.hasValue(endpoint)?endpoint:"N/D");
 			throw new SistemaExternException(IntegracioHelper.INTCODI_NOTIFICACIO, errorDescripcio, ex);
+		}
+	}
+
+	/**
+	 * Informa les dades d'entrega postal d'un enviament. Totes surten de la mateixa persona: el representant
+	 * si n'hi ha, i si no l'interessat.
+	 */
+	void informarEntregaPostal(Enviament enviament, InteressatEntity interessat) {
+
+		enviament.setEntregaPostalActiva(true);
+
+		InteressatEntity interessatPerAdresa = interessat;
+		if (interessat.getRepresentant() != null) {
+			interessatPerAdresa = interessat.getRepresentant();
+		}
+
+		PaisDto pais = null;
+		if (interessatPerAdresa.getPais()!=null) {
+			pais = dadesExternesHelper.getPaisAmbCodi(interessatPerAdresa.getPais());
+			if (pais == null) {
+				throw new NotFoundException(interessatPerAdresa.getPais(), PaisDto.class);
+			}
+		} else {
+			throw new NotFoundException(interessatPerAdresa.getPais(), PaisDto.class);
+		}
+
+		ProvinciaDto provincia = null;
+		if (interessatPerAdresa.getProvincia()!=null) {
+			provincia = dadesExternesHelper.getProvinciaAmbCodi(interessatPerAdresa.getProvincia());
+			if (provincia == null) {
+				throw new NotFoundException(interessatPerAdresa.getProvincia(), ProvinciaDto.class);
+			}
+		} else {
+			throw new NotFoundException(interessatPerAdresa.getProvincia(), ProvinciaDto.class);
+		}
+
+		MunicipiDto municipi = null;
+		if (interessatPerAdresa.getMunicipi() != null) {
+			municipi = dadesExternesHelper.getMunicipiAmbCodi(interessatPerAdresa.getProvincia(), interessatPerAdresa.getMunicipi());
+			if (municipi == null) {
+				throw new NotFoundException(interessatPerAdresa.getMunicipi(), MunicipiDto.class);
+			}
+		} else {
+			throw new NotFoundException(interessatPerAdresa.getMunicipi(), MunicipiDto.class);
+		}
+
+		enviament.setEntregaPostalCodiPostal(interessatPerAdresa.getCodiPostal());
+		enviament.setEntregaPostalPaisCodi(pais.getAlfa2());
+		enviament.setEntregaPostalProvinciaCodi(provincia.getCodi());
+		enviament.setEntregaPostalMunicipiCodi(provincia.getCodi() + String.format("%04d",Integer.parseInt(municipi.getCodi())));
+
+		//Enviament postal sense normalitzar (versio classica de RIPEA abans de issue #1669
+		if (interessatPerAdresa.getAdressaTipus()==null || EntregaPostalTipusEnum.SENSE_NORMALITZAR.equals(interessatPerAdresa.getAdressaTipus())) {
+			enviament.setEntregaPostalTipus(EntregaPostalTipus.SENSE_NORMALITZAR);
+			String enviamentPostalLinia1 = interessatPerAdresa.getAdresa() + ", " + interessatPerAdresa.getCodiPostal() + ", "+ municipi.getNom();
+			String enviamentPostalLinia2 = provincia.getNom() + ", " + pais.getNom();
+			enviament.setEntregaPostalLinea1(Utils.abbreviate(enviamentPostalLinia1, 50));
+			enviament.setEntregaPostalLinea2(Utils.abbreviate(enviamentPostalLinia2, 50));
+		} else {
+			enviament.setEntregaPostalTipus(EntregaPostalTipus.valueOf(interessatPerAdresa.getAdressaTipus().name()));
+			if (interessatPerAdresa.getAdressaTipusVia() != null) {
+				enviament.setEntregaPostalViaTipus(EntregaPostalViaTipus.valueOf(interessatPerAdresa.getAdressaTipusVia().name()));
+			}
+			enviament.setEntregaPostalViaNom(Utils.abbreviate(interessatPerAdresa.getAdresa(), 50));
+			enviament.setEntregaPostalNumeroCasa(interessatPerAdresa.getAdressaNumCasa());
+			enviament.setEntregaPostalNumeroQualificador(interessatPerAdresa.getAdresaQualificador());
+			enviament.setEntregaPostalPuntKm(interessatPerAdresa.getAdresaPuntKm());
+			enviament.setEntregaPostalApartatCorreus(interessatPerAdresa.getAdresaApartatCorreus());
+			enviament.setEntregaPostalPortal(interessatPerAdresa.getAdresaPortal());
+			enviament.setEntregaPostalEscala(interessatPerAdresa.getAdresaEscala());
+			enviament.setEntregaPostalPlanta(interessatPerAdresa.getAdresaPlanta());
+			enviament.setEntregaPostalPorta(interessatPerAdresa.getAdresaPorta());
+			enviament.setEntregaPostalBloc(interessatPerAdresa.getAdresaBloc());
+			enviament.setEntregaPostalPoblacio(interessatPerAdresa.getAdresaPoblacio());
+			enviament.setEntregaPostalComplement(interessatPerAdresa.getAdresaComplement());
 		}
 	}
 
