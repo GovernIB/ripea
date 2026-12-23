@@ -128,6 +128,13 @@ public class DocumentHelper {
 		return command;
 	}
 	
+	/**
+	 * Genera el ZIP dels documents indicats i les dades del document nou que l'ha de contenir, per
+	 * notificar-los conjuntament. Per nomes descarregar-los, {@link #comprimirDocuments}.
+	 *
+	 * @param metaDocumentId tipus de document triat per l'usuari; null per aplicar el tipus
+	 *        NOTIFICACIO_MULTIPLE del procediment.
+	 */
 	public DocumentGenericCommand generarFitxerZip(
 			Long entitatId,
 			Long contingutId,
@@ -135,7 +142,6 @@ public class DocumentHelper {
 			ContingutService contingutService,
 			EntitatDto entitatActual,
 			Set<Long> docsIdx,
-			ByteArrayOutputStream baos,
 			HttpServletRequest request,
 			Long metaDocumentId, 
 			Long tascaId,
@@ -147,42 +153,14 @@ public class DocumentHelper {
 		
 		MetaDocumentDto metaDocument = findMetaDocumentNotificacioMultiple(entitatId, contingutId, metaDocumentId);
 
-		
-		byte[] reportContent = null;
-		
-		if (baos == null)
-			baos = new ByteArrayOutputStream();
-		
-		ZipOutputStream zos = new ZipOutputStream(baos);
 		try {
 			if (docsIdx != null) {
-				for (Long docId: docsIdx) {
-					FitxerDto fitxer = null;
-					DocumentDto document = documentService.findAmbId(
-							docId,
-							RolHelper.getRolActual(request),
-							PermissionEnumDto.READ, 
-							tascaId);
-						fitxer = documentService.descarregar(
-								entitatActual.getId(),
-								docId,
-								null, 
-								null);
-					try {
-						ZipEntry entry = new ZipEntry(revisarContingutNom(document.getNom()) + "." + FilenameUtils.getExtension(fitxer.getNom()));
-						entry.setSize(fitxer.getContingut().length);
-						zos.putNextEntry(entry);
-						zos.write(fitxer.getContingut());
-						zos.closeEntry();
-					} catch (Exception ex) {
-						LOGGER.error(
-								"No s'ha generar el document a partir del contingut seleccionat",
-								ex);
-					}
-				}
-				zos.close();
-	
-				reportContent = baos.toByteArray();
+				byte[] reportContent = comprimirDocuments(
+						documentService,
+						entitatActual,
+						docsIdx,
+						request,
+						tascaId);
 				command.setNom("notificacio_" + randomUUID());
 				command.setData(new Date());
 				command.setMetaNodeId(metaDocument.getId()); //Notificació
@@ -202,6 +180,50 @@ public class DocumentHelper {
 		}
 		
 		return command;
+	}
+
+	/**
+	 * Comprimeix en un ZIP els fitxers originals dels documents indicats. No depen de cap tipus de
+	 * document del procediment, aixi que serveix per descarregar-los sense crear cap document nou.
+	 *
+	 * @param docsIdx ids dels documents; null equival a cap document.
+	 * @return el contingut del fitxer ZIP.
+	 */
+	public byte[] comprimirDocuments(
+			DocumentService documentService,
+			EntitatDto entitatActual,
+			Set<Long> docsIdx,
+			HttpServletRequest request,
+			Long tascaId) throws IOException {
+		ByteArrayOutputStream baos = new ByteArrayOutputStream();
+		try (ZipOutputStream zos = new ZipOutputStream(baos)) {
+			if (docsIdx != null) {
+				for (Long docId: docsIdx) {
+					DocumentDto document = documentService.findAmbId(
+							docId,
+							RolHelper.getRolActual(request),
+							PermissionEnumDto.READ, 
+							tascaId);
+					FitxerDto fitxer = documentService.descarregar(
+							entitatActual.getId(),
+							docId,
+							null, 
+							null);
+					try {
+						ZipEntry entry = new ZipEntry(revisarContingutNom(document.getNom()) + "." + FilenameUtils.getExtension(fitxer.getNom()));
+						entry.setSize(fitxer.getContingut().length);
+						zos.putNextEntry(entry);
+						zos.write(fitxer.getContingut());
+						zos.closeEntry();
+					} catch (Exception ex) {
+						LOGGER.error(
+								"No s'ha generar el document a partir del contingut seleccionat",
+								ex);
+					}
+				}
+			}
+		}
+		return baos.toByteArray();
 	}
 	
 	private static String randomUUID() {

@@ -11,6 +11,7 @@ import {useActions} from "./ContingutActions.tsx";
 import useErrorValidacio, { getResumErrorsText } from "../../expedient/details/ErrorValidacio.tsx";
 import {FieldData, MuiDetail} from "../../../components/MuiDetail.tsx";
 import { icons as iconsAppMenu } from '@src/util/icons';
+import { admetImprimible } from '@src/util/documentUtils';
 
 const Contenido = (props:any) => {
     const {entity, fields} = props;
@@ -271,7 +272,7 @@ const useDocumentDetail = (expedient:any, refresh?: () => void) => {
             value: 'descarregarImprimible',
             text: t('page.document.action.imprimible.label'),
             icon: 'download',
-            hidden: entity?.estat != 'CUSTODIAT'
+            hidden: entity?.estat != 'CUSTODIAT' || !admetImprimible(entity?.fitxerExtension)
         },
     ]
         .filter((button:any)=>!button?.hidden)

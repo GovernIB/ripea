@@ -125,6 +125,18 @@ public class DocumentDto extends NodeDto {
 	public boolean isFirmaParcial() {
 		return DocumentEstatEnumDto.FIRMA_PARCIAL.equals(estat);
 	}
+	/**
+	 * Indica si ConCSV sap generar la versio imprimible del format del fitxer (de xml i xsig no en
+	 * sap i respon un error 500). Mateix criteri que admetImprimible a REACT (documentUtils.ts).
+	 */
+	public boolean isFormatImprimible() {
+		String extensio = getFitxerExtension();
+		return !"xml".equalsIgnoreCase(extensio) && !"xsig".equalsIgnoreCase(extensio);
+	}
+	/** Indica si el document esta custodiat i se'n pot oferir la versio imprimible. */
+	public boolean isImprimibleDisponible() {
+		return isCustodiat() && isFormatImprimible();
+	}
 	public boolean isPdf() {
 		return (fitxerContentType != null && fitxerContentType.equals("application/pdf"));
 	}

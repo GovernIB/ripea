@@ -1,6 +1,5 @@
 package es.caib.ripea.back.controller;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.net.ConnectException;
@@ -1020,30 +1019,17 @@ public class ContingutDocumentController extends BaseUserOAdminOOrganController 
 		}
 		
 		
-		byte[] reportContent = null;
-		ByteArrayOutputStream baos = new ByteArrayOutputStream();
-		
 		@SuppressWarnings("unchecked")
 		Set<Long> docsIdx = (Set<Long>)RequestSessionHelper.obtenirObjecteSessio(
 				request,
 				SESSION_ATTRIBUTE_SELECCIO);
 		
-		documentHelper.generarFitxerZip(
-				entitatActual.getId(),
-				pareId,
-				documentService, 
-				contingutService,
-				entitatActual, 
+		byte[] reportContent = documentHelper.comprimirDocuments(
+				documentService,
+				entitatActual,
 				docsIdx,
-				baos,
-				request, 
-				null, 
-				tascaId,
-				null,
-				null,
-				null);
-		
-		reportContent = baos.toByteArray();
+				request,
+				tascaId);
 		response.setHeader("Content-Disposition", "attachment; filename=" + pare.getNom().replaceAll(" ", "_") + ".zip");
 		response.getOutputStream().write(reportContent);
 		response.getOutputStream().flush();
@@ -1463,7 +1449,6 @@ public class ContingutDocumentController extends BaseUserOAdminOOrganController 
 						contingutService,
 						entitatActual,
 						docsIdx,
-						null,
 						request,
 						metaDocumentId,
 						null,

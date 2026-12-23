@@ -6,6 +6,7 @@ import Iframe from "../../../components/Iframe.tsx";
 import {Firmes} from "../details/DocumentDetail.tsx";
 import {useToProgramaAntic} from "../../user/UserHeadToolbar.tsx";
 import {useActions} from "../details/ContingutActions.tsx";
+import {admetImprimible} from "@src/util/documentUtils.ts";
 import {defaultLayoutPlugin} from "@react-pdf-viewer/default-layout";
 
 const Visualitzar = (props: any) => {
@@ -78,7 +79,7 @@ const useVisualitzar = () => {
             value: 'descarregarImprimible',
             text: t('page.document.action.descarregarImprimible.label'),
             icon: 'download',
-            hidden: entity?.estat != 'CUSTODIAT'
+            hidden: entity?.estat != 'CUSTODIAT' || !admetImprimible(entity?.fitxerExtension)
         },
     ]
         .filter((button:any)=>!button?.hidden)

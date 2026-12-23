@@ -11,6 +11,7 @@ import usePublicar from "../actions/Publicar.tsx";
 import {useEnviarPortafirmes} from "../actions/EnviarPortafirmes.tsx";
 import useVisualitzar from "../actions/Visualitzar.tsx";
 import {icons} from "@src/util/icons.ts";
+import {admetImprimible} from "@src/util/documentUtils.ts";
 import useEnviarViaEmail from "../actions/EnviarViaEmail.tsx";
 import useSeguimentPortafirmes from "../actions/SeguimentPortafirmes.tsx";
 import useSeguimentViafirma from "../actions/SeguimentViafirma.tsx";
@@ -311,7 +312,7 @@ export const useContingutActions = (entity:any, apiRef:MuiDataGridApiRef, refres
             icon: "download",
             showInMenu: true,
 			onClick: (id:any) => apiDownload(id, 'imprimible', t('page.document.action.imprimible.ok')),
-            disabled: (row:any) => isInOptions(row?.fitxerExtension, 'xsig'),
+            disabled: (row:any) => !admetImprimible(row?.fitxerExtension),
             hidden: (row:any) => !isDigitalOrImportat(row) || !( (row?.arxiuEstat=='DEFINITIU' || row?.estat=='FIRMA_PARCIAL') || user?.sessionScope?.imprimibleNoFirmats),
         },
         {
