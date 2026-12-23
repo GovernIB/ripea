@@ -94,7 +94,7 @@ export const Firmes = (props:any) => {
 }
 
 const InfoArxiu = (props:any) => {
-    const { id, arxiu, setArxiu } = props;
+    const { id, arxiu, setArxiu, justificantMoureError } = props;
     const { t } = useTranslation();
     const {temporalMessageShow} = useBaseAppContext();
 
@@ -119,6 +119,12 @@ const InfoArxiu = (props:any) => {
 
     return <Load value={arxiu}>
         <Grid container sx={{wordWrap: "break-word" }} direction={"row"} columnSpacing={1} rowSpacing={1}>
+
+            {justificantMoureError &&
+                <Grid size={12}>
+                    <Alert severity={"warning"}>{t('page.document.alert.moureJustificant')}</Alert>
+                </Grid>
+            }
 
             <DetailExpandCard title={t('page.arxiu.detall.dades')} expanded>
                 <DetailCardContent title={t('page.arxiu.detall.arxiuUuid')}>{arxiu?.identificador}</DetailCardContent>
@@ -235,7 +241,7 @@ const useDocumentDetail = (expedient:any, refresh?: () => void) => {
         {
             value: "infoArxiu",
             label: t('page.contingut.tabs.infoArxiu'),
-            content: <InfoArxiu id={entity?.id} arxiu={arxiu} setArxiu={setArxiu} />,
+            content: <InfoArxiu id={entity?.id} arxiu={arxiu} setArxiu={setArxiu} justificantMoureError={entity?.justificantMoureError} />,
         },
         {
             value: "dades",

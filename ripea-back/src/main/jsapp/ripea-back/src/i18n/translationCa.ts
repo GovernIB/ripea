@@ -1333,7 +1333,7 @@ const translationCa = {
                 original: "Aquest document contenia signatures invàlides i s'ha clonat i signat en servidor per poder guardar-lo a l'Arxiu Digital. Es pot descarregar l'original des del menú d'accions",
                 custodiar: "Pendent de custodiar document signat de portafirmes",
                 moure: "El document de l'anotació està pendent de moure a la sèrie documental del procediment",
-                moureJustificant: "Pendent de moure el justificant a l'expedient documental de RIPEA. No afecta a la tramitació.",
+                moureJustificant: "Pendent de moure el document a la sèrie documental definitiva de l'expedient. No afecta a la tramitació.",
                 definitiu: "Document definitiu",
                 firmaPendent: "Pendent de signar",
                 firmaParcial: "Signat parcialment",
