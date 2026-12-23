@@ -42,7 +42,6 @@ import es.caib.pinbal.client.recobriment.model.SolicitudBaseSvdrrcc;
 import es.caib.pinbal.client.recobriment.model.SolicitudBaseSvdrrcc.FetRegistral;
 import es.caib.pinbal.client.recobriment.model.SolicitudBaseSvdrrcc.Lloc;
 import es.caib.pinbal.client.recobriment.model.SolicitudBaseSvdrrcc.TitularDadesAdicionals;
-import es.caib.pinbal.client.recobriment.v2.Entitat;
 import es.caib.pinbal.client.serveis.ServeiBasic;
 import es.caib.pinbal.client.recobriment.legacy.nivrenti.ClientNivrenti;
 import es.caib.pinbal.client.recobriment.legacy.nivrenti.ClientNivrenti.SolicitudNivrenti;
@@ -1361,84 +1360,11 @@ public class PinbalHelper {
 	}
 
 	/**
-	 * Consulta les entitats donades d'alta a PINBAL (API v2 de recobriment).
-	 *
-	 * @return les entitats amb el seu codi de PINBAL, nom i CIF.
-	 * @throws PinbalException si la consulta falla.
-	 */
-	public List<Entitat> getEntitats() throws PinbalException {
-		long t0 = System.currentTimeMillis();
-		String accioDescripcio = "Consulta de les entitats";
-		Map<String, String> accioParams = new HashMap<String, String>();
-		try {
-			List<Entitat> entitats = getClientRecobriment(TIMEOUT_LECTURA_CONSULTA_MS).getEntitats();
-			integracioHelper.addAccioOk(
-					IntegracioHelper.INTCODI_PINBAL,
-					accioDescripcio,
-					getPinbalEndpointName(),
-					accioParams,
-					IntegracioAccioTipusEnumDto.ENVIAMENT,
-					System.currentTimeMillis() - t0);
-			registrarMetrica(true, t0);
-			return entitats;
-		} catch (Exception ex) {
-			integracioHelper.addAccioError(
-					IntegracioHelper.INTCODI_PINBAL,
-					accioDescripcio,
-					getPinbalEndpointName(),
-					accioParams,
-					IntegracioAccioTipusEnumDto.ENVIAMENT,
-					System.currentTimeMillis() - t0,
-					"Excepció en la consulta de les entitats a PINBAL",
-					ex);
-			registrarMetrica(false, t0);
-			throw new PinbalException(ex, "getEntitats");
-		}
-	}
-
-	/**
-	 * Consulta els serveis d'una entitat de PINBAL (API v2 de recobriment), indicant per a cadascun si l'usuari
-	 * de RIPEA hi té permís.
-	 *
-	 * @param entitatCodi
-	 *            codi de l'entitat a PINBAL (no és el codi de l'entitat a RIPEA).
-	 * @return els serveis de l'entitat.
-	 * @throws PinbalException si la consulta falla.
-	 */
-	public List<ServeiBasic> getServeisPerEntitat(String entitatCodi) throws PinbalException {
-		long t0 = System.currentTimeMillis();
-		String accioDescripcio = "Consulta dels serveis d'una entitat";
-		Map<String, String> accioParams = new HashMap<String, String>();
-		accioParams.put("entitatCodi", entitatCodi);
-		try {
-			List<ServeiBasic> serveis = getClientRecobriment(TIMEOUT_LECTURA_CONSULTA_MS).getServeisPerEntitat(entitatCodi, true);
-			integracioHelper.addAccioOk(
-					IntegracioHelper.INTCODI_PINBAL,
-					accioDescripcio,
-					getPinbalEndpointName(),
-					accioParams,
-					IntegracioAccioTipusEnumDto.ENVIAMENT,
-					System.currentTimeMillis() - t0);
-			registrarMetrica(true, t0);
-			return serveis;
-		} catch (Exception ex) {
-			integracioHelper.addAccioError(
-					IntegracioHelper.INTCODI_PINBAL,
-					accioDescripcio,
-					getPinbalEndpointName(),
-					accioParams,
-					IntegracioAccioTipusEnumDto.ENVIAMENT,
-					System.currentTimeMillis() - t0,
-					"Excepció en la consulta dels serveis de l'entitat " + entitatCodi + " a PINBAL",
-					ex);
-			registrarMetrica(false, t0);
-			throw new PinbalException(ex, "getServeisPerEntitat");
-		}
-	}
-
-	/**
 	 * Consulta tots els serveis de PINBAL (API v2 de recobriment) amb els tipus de document permesos de cadascun. Els
 	 * tipus permesos són de la configuració del servei a PINBAL i no depenen de l'entitat.
+	 * <p>
+	 * Amb {@code ambPermisos=true} PINBAL no filtra cap servei: hi afegeix els tipus permesos i si l'usuari de RIPEA
+	 * té permís sobre el servei en alguna de les seves entitats actives de PINBAL. Els serveis inactius també hi són.
 	 *
 	 * @return els serveis de PINBAL.
 	 * @throws PinbalException si la consulta falla.

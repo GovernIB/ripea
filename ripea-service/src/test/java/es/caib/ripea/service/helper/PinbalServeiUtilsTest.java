@@ -11,36 +11,15 @@ import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 
-import es.caib.pinbal.client.recobriment.v2.Entitat;
 import es.caib.pinbal.client.recobriment.v2.Titular.DocumentTipus;
 import es.caib.pinbal.client.serveis.ServeiBasic;
 import es.caib.ripea.service.intf.dto.PinbalServeiDocPermesEnumDto;
 
 /**
- * Alta de serveis de PINBAL: quines entitats i serveis de PINBAL s'ofereixen i com es converteixen les seves dades
- * als camps del servei a RIPEA.
+ * Alta de serveis de PINBAL: quins serveis de PINBAL s'ofereixen i com es converteixen les seves dades als camps
+ * del servei a RIPEA.
  */
 class PinbalServeiUtilsTest {
-
-	@Test
-	void trobarEntitatPerCif_comparaSenseMajusculesNiEspais() {
-		List<Entitat> entitats = Arrays.asList(
-				entitat("GOVERN", "Govern de les Illes Balears", "S0711001H"),
-				entitat("CONSELL", "Consell Insular", " q0700528c "));
-
-		assertThat(PinbalServeiUtils.trobarEntitatPerCif(entitats, "s0711001h ").getCodi()).isEqualTo("GOVERN");
-		assertThat(PinbalServeiUtils.trobarEntitatPerCif(entitats, "Q0700528C").getCodi()).isEqualTo("CONSELL");
-	}
-
-	@Test
-	void trobarEntitatPerCif_senseCoincidenciaOAmbValorsNul_tornaNull() {
-		List<Entitat> entitats = Collections.singletonList(entitat("GOVERN", "Govern", "S0711001H"));
-
-		assertThat(PinbalServeiUtils.trobarEntitatPerCif(entitats, "Q0000000J")).isNull();
-		assertThat(PinbalServeiUtils.trobarEntitatPerCif(entitats, null)).isNull();
-		assertThat(PinbalServeiUtils.trobarEntitatPerCif(entitats, " ")).isNull();
-		assertThat(PinbalServeiUtils.trobarEntitatPerCif(null, "S0711001H")).isNull();
-	}
 
 	@Test
 	void filtrarServeisNous_nomesActiusIQueNoSiguinARipea_ordenatsPerCodi() {
@@ -66,6 +45,20 @@ class PinbalServeiUtilsTest {
 				null);
 
 		assertThat(resultat).extracting(ServeiBasic::getCodi).containsExactly("SCDCPAJU");
+	}
+
+	@Test
+	void filtrarServeisNous_codiRepetit_nomesElPrimerActiu() {
+		ServeiBasic inactiu = servei("SCDCPAJU", Boolean.FALSE, Boolean.FALSE);
+		ServeiBasic primerActiu = servei("SCDCPAJU", Boolean.TRUE, Boolean.TRUE);
+		ServeiBasic repetit = servei(" scdcpaju ", Boolean.TRUE, Boolean.FALSE);
+		ServeiBasic altre = servei("NIVRENTI", Boolean.TRUE, Boolean.FALSE);
+
+		List<ServeiBasic> resultat = PinbalServeiUtils.filtrarServeisNous(
+				Arrays.asList(inactiu, primerActiu, repetit, altre),
+				Collections.emptyList());
+
+		assertThat(resultat).containsExactly(altre, primerActiu);
 	}
 
 	@Test
@@ -154,14 +147,6 @@ class PinbalServeiUtilsTest {
 		ServeiBasic servei = servei(codi, true, null);
 		servei.setDocumentsTipusPermesos(Arrays.asList(docs));
 		return servei;
-	}
-
-	private static Entitat entitat(String codi, String nom, String cif) {
-		Entitat entitat = new Entitat();
-		entitat.setCodi(codi);
-		entitat.setNom(nom);
-		entitat.setCif(cif);
-		return entitat;
 	}
 
 	private static ServeiBasic servei(String codi, Boolean actiu, Boolean permis) {

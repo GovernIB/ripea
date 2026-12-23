@@ -44,14 +44,6 @@ public class PinbalServeiResource extends BaseAuditableResource<Long> {
     private List<PinbalServeiDocPermesEnumDto> pinbalServeiDocPermesEnum = new ArrayList<>();
 
     // Camps del formulari d'alta: el servei es tria entre els de PINBAL i no es desen.
-    /**
-     * Id d'una entitat o d'un òrgan gestor que consulta PINBAL amb el seu propi CIF (la seqüència d'ids és
-     * compartida, així que l'id identifica una sola unitat). Els serveis es consulten a l'entitat de PINBAL que té
-     * el mateix CIF.
-     */
-    @ResourceField(enumType = true, onChangeActive = true)
-    @Transient
-    private String unitatOrganitzativa;
     /** Codi del servei de PINBAL triat. En seleccionar-lo s'emplenen el codi, el nom, els documents i l'actiu. */
     @ResourceField(enumType = true, onChangeActive = true)
     @Transient

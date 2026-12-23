@@ -5,22 +5,21 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
 
-import es.caib.pinbal.client.recobriment.v2.Entitat;
 import es.caib.pinbal.client.recobriment.v2.Titular.DocumentTipus;
 import es.caib.pinbal.client.serveis.ServeiBasic;
 import es.caib.ripea.service.intf.dto.PinbalServeiDocPermesEnumDto;
 
 /**
- * Funcions sense estat per donar d'alta serveis de PINBAL a RIPEA a partir de les dades de l'API v2 de
- * recobriment (getEntitats i getServeisPerEntitat) i per mantenir-ne els tipus de document permesos (getServeis).
+ * Funcions sense estat per donar d'alta serveis de PINBAL a RIPEA i per mantenir-ne els tipus de document permesos,
+ * a partir dels serveis de l'API v2 de recobriment (getServeis).
  *
  * @author Limit Tecnologies <limit@limit.es>
  */
@@ -33,43 +32,33 @@ public final class PinbalServeiUtils {
 	}
 
 	/**
-	 * Entitat de PINBAL amb el CIF indicat (el d'una entitat de RIPEA). La comparació no distingeix majúscules
-	 * ni espais.
-	 *
-	 * @return l'entitat de PINBAL, o null si no n'hi ha cap amb aquest CIF.
-	 */
-	public static Entitat trobarEntitatPerCif(List<Entitat> entitatsPinbal, String cif) {
-		String cifNormalitzat = normalitzar(cif);
-		if (entitatsPinbal == null || cifNormalitzat == null) {
-			return null;
-		}
-		return entitatsPinbal.stream()
-				.filter(e -> e != null && e.getCodi() != null && cifNormalitzat.equals(normalitzar(e.getCif())))
-				.findFirst()
-				.orElse(null);
-	}
-
-	/**
 	 * Serveis actius de PINBAL que encara no estan donats d'alta a RIPEA. La comparació de codis no distingeix
-	 * majúscules ni espais.
+	 * majúscules ni espais. Si PINBAL torna un codi repetit (la seva BD no ho impedeix), només s'ofereix el primer
+	 * servei actiu amb aquest codi.
 	 *
 	 * @return els serveis nous, ordenats per codi.
 	 */
 	public static List<ServeiBasic> filtrarServeisNous(List<ServeiBasic> serveisPinbal, Collection<String> codisRipea) {
+		List<ServeiBasic> resultat = new ArrayList<>();
 		if (serveisPinbal == null) {
-			return new ArrayList<>();
+			return resultat;
 		}
-		Set<String> codis = codisRipea == null ? Set.of() : codisRipea.stream()
-				.map(PinbalServeiUtils::normalitzar)
-				.filter(Objects::nonNull)
-				.collect(Collectors.toSet());
-		return serveisPinbal.stream()
-				.filter(s -> s != null
-						&& normalitzar(s.getCodi()) != null
-						&& Boolean.TRUE.equals(s.getActiu())
-						&& !codis.contains(normalitzar(s.getCodi())))
-				.sorted(Comparator.comparing(ServeiBasic::getCodi))
-				.collect(Collectors.toList());
+		// Codis que no s'han d'oferir: els de RIPEA i, a mesura que s'afegeixen, els ja oferits.
+		Set<String> codisExclosos = new HashSet<>();
+		if (codisRipea != null) {
+			codisRipea.stream()
+					.map(PinbalServeiUtils::normalitzar)
+					.filter(Objects::nonNull)
+					.forEach(codisExclosos::add);
+		}
+		for (ServeiBasic servei: serveisPinbal) {
+			String codi = servei != null ? normalitzar(servei.getCodi()) : null;
+			if (codi != null && Boolean.TRUE.equals(servei.getActiu()) && codisExclosos.add(codi)) {
+				resultat.add(servei);
+			}
+		}
+		resultat.sort(Comparator.comparing(ServeiBasic::getCodi));
+		return resultat;
 	}
 
 	/**

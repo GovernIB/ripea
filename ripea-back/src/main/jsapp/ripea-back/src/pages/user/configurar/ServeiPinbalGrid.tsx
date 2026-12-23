@@ -1,4 +1,3 @@
-import {useMemo} from "react";
 import {GridPage, useFormContext} from "reactlib";
 import {Alert, Grid, Icon} from "@mui/material";
 import GridFormField from "../../../components/GridFormField.tsx";
@@ -6,23 +5,24 @@ import {useTranslation} from "react-i18next";
 import {CardPage} from "../../../components/CardData.tsx";
 import StyledMuiGrid from "../../../components/StyledMuiGrid.tsx";
 
+// L'opció d'error del desplegable de serveis (valor buit) no es pot triar.
+const serveiPinbalComponentProps = { getOptionDisabled: (option: any) => option?.id === '' };
+
 const ServeiPinbalGridForm = () => {
     const {data} = useFormContext()
     const alta = data?.id == null
 
-    // Memoritzat perquè el desplegable recarrega les opcions cada vegada que canvia la identitat de l'objecte.
-    const serveiRequestParams = useMemo(() => ({
-        unitatOrganitzativa: data?.unitatOrganitzativa,
-    }), [data?.unitatOrganitzativa]);
-
     return <Grid container direction={"row"} columnSpacing={1} rowSpacing={1}>
-        {/* En l'alta el servei es tria entre els de PINBAL: el codi, el nom, els documents i l'actiu s'emplenen sols */}
+        {/* En l'alta el servei es tria entre els de PINBAL: el codi, el nom, els documents i l'actiu s'emplenen sols.
+            Els serveis no queden lligats a cap entitat: es poden fer servir a qualsevol procediment. */}
         {alta && data?.avisPinbal &&
             <Grid size={12}>
                 <Alert severity="warning">{data.avisPinbal}</Alert>
             </Grid>}
-        {alta && <GridFormField name={'unitatOrganitzativa'} required/>}
-        {alta && <GridFormField name={'serveiPinbal'} requestParams={serveiRequestParams} disabled={!data?.unitatOrganitzativa} required/>}
+        {/* Amb autocomplete la llista es carrega un sol cop (una crida a PINBAL) i es filtra al navegador.
+            Si la consulta a PINBAL falla, el servidor torna una sola opció amb el missatge d'error i valor buit:
+            es mostra deshabilitada perquè no es pugui triar. */}
+        {alta && <GridFormField name={'serveiPinbal'} required autocomplete componentProps={serveiPinbalComponentProps}/>}
         <GridFormField name={'codi'} disabled/>
         <GridFormField name={'nom'} type={'textarea'}/>
         <GridFormField name={'pinbalServeiDocPermesEnum'} multiple/>
